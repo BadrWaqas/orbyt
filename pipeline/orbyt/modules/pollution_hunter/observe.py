@@ -91,7 +91,7 @@ def daily_fluxes(
                 flank_km=cfg["flank_km"],
             )
         )
-    return np.array(out)
+    return np.array(out) if out else np.empty((0, len(yr_km), len(t_hours)))
 
 
 SECTORS = (("N", 315.0, 45.0), ("E", 45.0, 135.0), ("S", 135.0, 225.0), ("W", 225.0, 315.0))
@@ -135,6 +135,8 @@ def run_estimate(
     flux: np.ndarray, t_hours: np.ndarray, yr_km: np.ndarray, speeds: list[float], cfg: dict
 ) -> tuple[dict | None, list[str]]:
     """The emission estimate and the names of the gates it fails."""
+    if len(speeds) == 0:
+        return None, failed_gates(None)
     # An all-NaN scene is a day the satellite could not see the plume, not an error.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
@@ -159,6 +161,8 @@ def run_estimate(
 
 def profile_of(flux: np.ndarray, t_hours: np.ndarray, yr_km: np.ndarray, speeds: list[float]):
     """The stacked profile and the fan used, as the estimate saw them."""
+    if len(speeds) == 0:
+        return np.full(len(t_hours), np.nan), fan_half_width(t_hours, 0.0)
     hw = fan_half_width(t_hours, float(np.mean(speeds)))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
