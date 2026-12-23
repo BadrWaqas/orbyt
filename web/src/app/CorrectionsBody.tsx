@@ -18,7 +18,7 @@ const CORRECTIONS: readonly Correction[] = [
     date: "2026-12-23",
     what: "The panel for Auvere in Estonia gave the wrong number of facilities behind its reported total.",
     change: "Before: 5 facilities add up to 1,616 t. Now: 4 facilities. The 1,616 t is unchanged.",
-    versions: "Data 2026-11, method ph-emg-1.2.",
+    versions: "Data 2026-12, method ph-emg-1.2.",
   },
   {
     date: "2026-11-20",

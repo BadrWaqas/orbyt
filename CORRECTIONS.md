@@ -4,7 +4,7 @@ Log of corrections to published figures and text, newest first. The same entries
 
 ## 2026-12-23: Auvere, Estonia
 
-The panel gave the wrong number of facilities behind the reported total. Before: 5 facilities add up to 1,616 t. Now: 4 facilities. The 1,616 t is unchanged. Data 2026-11, method ph-emg-1.2.
+The panel gave the wrong number of facilities behind the reported total. Before: 5 facilities add up to 1,616 t. Now: 4 facilities. The 1,616 t is unchanged. Data 2026-12, method ph-emg-1.2.
 
 ## 2026-11-20: wind at 500 m instead of 100 m
 
