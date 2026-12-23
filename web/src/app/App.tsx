@@ -380,7 +380,7 @@ export function App() {
       <OrbitRing half="near" diameter={layout.diameter} />
 
       {!page && <Home shown={view === "home"} layout={layout} onEnter={enterModule} onHue={setHue} failure={globeFailure} />}
-      {page && <Page view={page} />}
+      {page && <Page view={page} findings={findings} />}
       {inStory && globeFailure && <GlobeNotice failure={globeFailure} className="story-notice" />}
       {inStory && (
         <Story
