@@ -1,4 +1,4 @@
-import { loadRegisterDetail, loadRegisterIndex } from "../data/register";
+import { loadRegisterDetail, siteOf } from "../data/register";
 import type { Finding, FindingDetail, FindingsPayload, Manifest } from "../data/types";
 import { drawReport, type DrawnReport } from "./draw";
 import { buildReport, type ReportModel } from "./model";
@@ -15,14 +15,13 @@ async function getJson<T>(path: string): Promise<T> {
 }
 
 export async function makeReport(siteId: string, now = new Date()): Promise<DrawnReport & { model: ReportModel }> {
-  const [register, detail, findings, manifest] = await Promise.all([
-    loadRegisterIndex(),
+  const [detail, findings, manifest] = await Promise.all([
     loadRegisterDetail(siteId),
     getJson<FindingsPayload>(`${BASE}/pollution-hunter/findings.json`),
     getJson<Manifest>(`${BASE}/manifest.json`),
   ]);
-  const site = register.sites.find((s) => s.id === siteId);
-  if (!site || !detail) throw new Error(`no register site ${siteId}`);
+  if (!detail) throw new Error(`no register site ${siteId}`);
+  const site = siteOf(siteId, detail);
   const finding: Finding | null = findings.findings.find((f) => f.subject.id === site.ph_id) ?? null;
   const findingDetail = finding?.verdict
     ? await getJson<FindingDetail>(`${BASE}/pollution-hunter/finding/${finding.id}.json`)
@@ -33,7 +32,8 @@ export async function makeReport(siteId: string, now = new Date()): Promise<Draw
   const model = buildReport({
     site,
     detail,
-    register,
+    source: findings.source,
+    lastYear: Number(findings.period),
     finding,
     findingDetail,
     dataVersion: manifest.data_version,

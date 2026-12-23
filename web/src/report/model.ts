@@ -17,6 +17,9 @@ import { VERDICT_LABEL } from "../panels/VerdictBlock";
 // `plain`, so a brace in a name can never be read as one.
 
 export const SITE_URL = "https://orbyt-earth.pages.dev";
+/** The register's dataset page. */
+const REGISTER_URL =
+  "https://www.eea.europa.eu/en/datahub/datahubitem-view/9405f714-8015-4b5b-a63c-280b82861b3d";
 /** The register's first reporting year. */
 export const FIRST_YEAR = 2007;
 
@@ -84,7 +87,9 @@ export interface ReportModel {
 export interface ReportInput {
   site: RegisterSite;
   detail: RegisterDetail;
-  register: { source: string; source_url: string; licence: string; latest_year: number };
+  /** The register release, as findings.json names it, and its last reporting year. */
+  source: string;
+  lastYear: number;
   finding: Finding | null;
   findingDetail: FindingDetail | null;
   dataVersion: string;
@@ -162,7 +167,7 @@ export function noEstimateReason(
       return "The register gives no location for this site, so the satellite data cannot be matched to it.";
     case "too_small":
       return near
-        ? `All NO{x} reported within ${near.footprint_km} km adds up to ${tonnes(near.footprint_t)} for ${near.year}. Below about 6,000 t a year the plume is too faint for this method to measure reliably.`
+        ? `All NO{x} reported within ${near.footprint_km} km adds up to ${tonnes(near.footprint_t)} for ${near.year}. Below about ${tonnes(near.min_reliable_t)} a year the plume is too faint for this method to measure reliably.`
         : "The reported NO{x} is below what this method can measure reliably.";
     case "near_others": {
       const parts: string[] = [];
@@ -254,7 +259,7 @@ function isoDay(date: Date): string {
 }
 
 export function buildReport(input: ReportInput): ReportModel {
-  const { site, detail, register, finding, findingDetail, now } = input;
+  const { site, detail, finding, findingDetail, now } = input;
   const title = tidy(site.name);
   const registerName = tidy(detail.register_name);
   const observed = finding?.observed ?? null;
@@ -313,7 +318,7 @@ export function buildReport(input: ReportInput): ReportModel {
     country: site.country,
     position: site.lat !== null && site.lon !== null ? { lat: site.lat, lon: site.lon } : null,
     firstYear: FIRST_YEAR,
-    lastYear: register.latest_year,
+    lastYear: input.lastYear,
     nox,
     co2: {
       ...co2,
@@ -333,7 +338,7 @@ export function buildReport(input: ReportInput): ReportModel {
       "This page says nothing about permits or compliance.",
     ],
     sources: [
-      `Reported emissions: European Environment Agency, ${register.source.replace(/^EEA /, "")} (${register.source_url})`,
+      `Reported emissions: European Environment Agency, ${input.source.replace(/^EEA /, "")} (${REGISTER_URL})`,
       ...(tested ? [`Satellite NO{2}: ${NO2_ATTRIBUTION}`, `Wind: ${ERA5_ATTRIBUTION}`] : []),
       "Map: Natural Earth",
     ],

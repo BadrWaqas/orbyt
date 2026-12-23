@@ -18,9 +18,9 @@ const { project, clipToSquare } = await vite.ssrLoadModule("/src/report/map.ts")
 
 const json = async (path) =>
   JSON.parse(await readFile(new URL(`../public/data/v1/${path}`, import.meta.url), "utf8"));
-const { rows, columns, ...register } = await json("register/index.json");
+const { rows, columns } = await json("register/index.json");
 const sites = rows.map((row) => Object.fromEntries(columns.map((c, i) => [c, row[i]])));
-const { findings } = await json("pollution-hunter/findings.json");
+const { findings, source, period } = await json("pollution-hunter/findings.json");
 const shards = new Map();
 for (let i = 0; i < 256; i += 1) {
   const key = i.toString(16).padStart(2, "0");
@@ -32,7 +32,8 @@ async function report(site) {
   return buildReport({
     site,
     detail: shards.get(site.id.slice(0, 2))[site.id],
-    register,
+    source,
+    lastYear: Number(period),
     finding,
     findingDetail: finding?.verdict ? await json(`pollution-hunter/finding/${finding.id}.json`) : null,
     dataVersion: "2026-11",
