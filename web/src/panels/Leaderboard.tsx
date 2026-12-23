@@ -4,7 +4,7 @@ import { GapBar } from "../charts/GapBar";
 import { Link } from "../app/Link";
 import { hrefFor, selectFacility } from "../app/route";
 import type { FindingsState } from "../data/findings";
-import { countryName, formatRatio, formatTonnes } from "../data/format";
+import { cityName, countryName, formatRatio, formatTonnes } from "../data/format";
 import { leaderboardRows, type Row } from "../data/leaderboard";
 import { VERDICT_LABEL, VerdictIcon, verdictColour } from "./VerdictBlock";
 
@@ -30,39 +30,48 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
     selectFacility(f.subject.id);
   };
   return (
-    <tr>
-      <td className="num">{rank ?? ""}</td>
-      <th scope="row">
+    <tr role="row">
+      <td role="cell" className="rank">{rank ?? ""}</td>
+      <th role="rowheader" scope="row">
         <a href={hrefFor("module", f.subject.id)} onClick={open} className="nav-link">
           {title}
         </a>
         {f.subject.kind === "cluster" && <span className="row-tag">cluster</span>}
         <span className="row-sub">
-          {[f.subject.city, countryName(f.subject.country)].filter(Boolean).join(", ")}
+          {[cityName(f.subject.city), countryName(f.subject.country)].filter(Boolean).join(", ")}
         </span>
       </th>
-      <td className="num">{f.claimed ? `${formatTonnes(f.claimed.value)} t` : "None"}</td>
-      <td className="num">
-        {f.observed ? `${formatTonnes(f.observed.value)} t` : "No estimate"}
-        {f.observed && (
-          <span className="row-sub">
-            {formatTonnes(f.observed.lo)} to {formatTonnes(f.observed.hi)}
-          </span>
-        )}
+      <td role="cell" className="num cell-reported" data-label="Reported">
+        {f.claimed ? `${formatTonnes(f.claimed.value)} t` : <span className="none">None</span>}
       </td>
-      <td>
-        {ratio ? (
-          <div className="ratio-cell">
-            <GapBar ratio={ratio} mini neutral={kind === "test"} />
-            <span>
-              {formatRatio(ratio.value)} <span className="text-text-3">({formatRatio(ratio.lo)} to {formatRatio(ratio.hi)})</span>
+      <td role="cell" className="num cell-measured" data-label="Satellite estimate">
+        {f.observed ? (
+          <>
+            {formatTonnes(f.observed.value)} t
+            <span className="row-sub">
+              {formatTonnes(f.observed.lo)} to {formatTonnes(f.observed.hi)}
             </span>
-          </div>
+          </>
         ) : (
-          <span className="text-text-3">Not compared</span>
+          <span className="none">No estimate</span>
         )}
       </td>
-      <td>
+      <td role="cell" className="gap-cell" data-empty={!ratio}>
+        {ratio ? (
+          <>
+            <GapBar ratio={ratio} mini neutral={kind === "test"} />
+            <span className="gap-cell-text">
+              {formatRatio(ratio.value)}{" "}
+              <span className="text-text-3">
+                ({formatRatio(ratio.lo)} to {formatRatio(ratio.hi)})
+              </span>
+            </span>
+          </>
+        ) : (
+          <span className="none">Not compared</span>
+        )}
+      </td>
+      <td role="cell" className="cell-verdict">
         {f.verdict ? (
           <span className="verdict-inline" style={{ color: verdictColour(f.verdict) }}>
             <VerdictIcon verdict={f.verdict} />
@@ -72,7 +81,7 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
           <span className="text-text-2">Test site</span>
         )}
       </td>
-      <td>{f.grade ?? ""}</td>
+      <td role="cell" className="cell-grade">{f.grade ? <span className="row-tag">Grade {f.grade}</span> : ""}</td>
     </tr>
   );
 }
@@ -86,15 +95,24 @@ export function Leaderboard({ findings }: { findings: FindingsState }) {
   const [sector, setSector] = useState("all");
   const [verdict, setVerdict] = useState<VerdictFilter>("all");
 
-  if (findings.status === "loading") return <p className="text-text-3">Loading the checked sources.</p>;
+  if (findings.status === "loading") {
+    return (
+      <div role="status" aria-label="Loading the checked sources" className="space-y-3">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="skeleton-block h-14" />
+        ))}
+      </div>
+    );
+  }
   if (findings.status === "error") {
     return (
-      <p>
-        Could not load the data.{" "}
-        <button type="button" className="text-button underline underline-offset-4" onClick={findings.retry}>
+      <div className="notice" role="alert">
+        <p className="notice-title">The checked sources did not load</p>
+        <p>Check your connection, then try again.</p>
+        <button type="button" className="button-secondary" onClick={findings.retry}>
           Try again
         </button>
-      </p>
+      </div>
     );
   }
 
@@ -152,27 +170,50 @@ export function Leaderboard({ findings }: { findings: FindingsState }) {
         </label>
       </div>
       <div className="table-wrap">
-        <table className="leaderboard">
+        <table role="table" className="leaderboard">
           <caption className="sr-only">Checked sources, most cautious gap first</caption>
-          <thead>
-            <tr>
+          <thead role="rowgroup">
+            <tr role="row">
               <th scope="col">#</th>
               <th scope="col">Source</th>
               <th scope="col">Reported</th>
               <th scope="col">Satellite estimate</th>
-              <th scope="col">Ratio, 95% interval</th>
+              <th scope="col" className="gap-head">
+                Satellite against reported, 95% interval
+                <span className="gap-axis" aria-hidden="true">
+                  {["0.5×", "1×", "2×"].map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </span>
+              </th>
               <th scope="col">Verdict</th>
               <th scope="col">Grade</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {shown.map((r) => (
               <Cells key={r.finding.id} row={r} rank={rank.get(r) ?? null} />
             ))}
           </tbody>
         </table>
       </div>
-      {shown.length === 0 && <p className="text-text-3">Nothing matches these filters.</p>}
+      {shown.length === 0 && (
+        <div className="notice">
+          <p className="notice-title">No checked source matches these filters</p>
+          <p>Only {rows.length} sources have been checked so far, so some combinations are empty.</p>
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={() => {
+              setCountry("all");
+              setSector("all");
+              setVerdict("all");
+            }}
+          >
+            Clear the filters
+          </button>
+        </div>
+      )}
       <p className="text-[12px] leading-4 text-text-3">
         The interval under each estimate covers sampling noise only. The ratio&apos;s interval adds the 40%
         systematic uncertainty for European sites, but not for US test sites, which are compared with

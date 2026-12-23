@@ -3,48 +3,64 @@ import type { PointerEvent } from "react";
 
 import { formatTonnes } from "../data/format";
 import type { ReportedPoint, RollingWindow } from "../data/types";
-import { GUTTER_LEFT_PX, GUTTER_RIGHT_PX, useWidth } from "./useWidth";
+import { ReportedSeriesTable } from "./ReportedSeries";
+import { GUTTER_LEFT_PX, useWidth } from "./useWidth";
 
-// EstimateSeries (PLAN.md 9.6): the satellite estimate for every rolling 12-month window as a
-// 2 px line in a 20% band, and the reported annual values as steps in the ledger colour. One y
-// axis from zero, a hover readout, and a table of the same data.
+// EstimateSeries (PLAN.md 9.6 and 9.8): the satellite estimate for every 12 months, stepped by one
+// month, as a 2 px line in a band for its interval, over the reported annual values as steps. One
+// y axis from zero. A window that failed a quality check has no estimate and leaves a gap.
 //
-// A window sits at its middle, so the window that is a calendar year lands in the middle of that
-// year's step. A window that failed a quality check has no number and leaves a gap.
+// An estimate covers a whole year, so it is drawn at the middle of its 12 months. The one for a
+// calendar year then sits in the middle of that year's reported step.
 
-const HEIGHT_PX = 196;
-const MARGIN = { top: 12, bottom: 24 };
+const HEIGHT_PX = 232;
+const MARGIN = { top: 30, right: 8, bottom: 24 };
+const YEARS_SHOWN = 10; // enough of the record to see its trend, with room for the estimates
+const DOT_OUTLINE = { stroke: "var(--panel-solid)", strokeWidth: 2 };
 
 interface Point {
-  window: RollingWindow;
-  /** The middle of the window, in years: 2024.5 is the middle of 2024. */
-  t: number;
+  at: number;
+  label: string;
+  value: number;
+  lo: number;
+  hi: number;
+  calendarYear: number | null;
 }
 
-type Measured = Point & { value: number; lo: number; hi: number };
-
-function inYears(isoDate: string): number {
-  const [year, month] = isoDate.split("-").map(Number);
-  return year + (month - 1) / 12;
+/** A date as a fraction of its year: 2024-07-01 is about 2024.5. */
+function yearFraction(iso: string): number {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return d.getUTCFullYear() + (d.getUTCMonth() + (d.getUTCDate() - 1) / 31) / 12;
 }
 
-/** Runs of neighbouring windows that all have a number. */
-function runsOf(points: Point[]): Measured[][] {
-  const runs: Measured[][] = [];
-  let run: Measured[] = [];
-  for (const p of points) {
-    const { value, lo, hi } = p.window;
-    if (value !== null && lo !== null && hi !== null) {
-      if (run.length === 0) runs.push(run);
-      run.push({ ...p, value, lo, hi });
-    } else {
-      run = [];
+/** Runs of neighbouring windows with an estimate. */
+function toRuns(rolling: RollingWindow[]): Point[][] {
+  const runs: Point[][] = [];
+  let open = false;
+  for (const w of rolling) {
+    if (!w.passed || w.value === null || w.lo === null || w.hi === null) {
+      open = false;
+      continue;
     }
+    if (!open) runs.push([]);
+    open = true;
+    runs[runs.length - 1].push({
+      at: (yearFraction(w.start) + yearFraction(w.end)) / 2,
+      label: w.label,
+      value: w.value,
+      lo: w.lo,
+      hi: w.hi,
+      calendarYear: w.calendar_year,
+    });
   }
   return runs;
 }
 
-/** A step from 1, 2, 2.5, 5 (times a power of ten) that gives at most four intervals. */
+/** Whether there is any estimate over time to draw. */
+export function hasEstimates(rolling: RollingWindow[] | null | undefined): rolling is RollingWindow[] {
+  return !!rolling?.some((w) => w.passed && w.value !== null);
+}
+
 function niceStep(max: number): number {
   const raw = max / 4;
   const power = 10 ** Math.floor(Math.log10(raw));
@@ -52,221 +68,204 @@ function niceStep(max: number): number {
   return (fraction > 5 ? 10 : fraction > 2.5 ? 5 : fraction > 2 ? 2.5 : fraction > 1 ? 2 : 1) * power;
 }
 
-function Chart({ points, reported }: { points: Point[]; reported: ReportedPoint[] }) {
+interface Props {
+  series: ReportedPoint[];
+  rolling: RollingWindow[];
+}
+
+export function EstimateSeriesChart({ series, rolling }: Props) {
   const [ref, width] = useWidth();
-  const [hover, setHover] = useState<number | null>(null);
-  const runs = useMemo(() => runsOf(points), [points]);
+  const [hoverAt, setHoverAt] = useState<number | null>(null);
+  const runs = useMemo(() => toRuns(rolling), [rolling]);
+  const points = runs.flat();
 
-  const first = Math.floor(points[0].t);
-  const last = Math.ceil(points[points.length - 1].t);
-  const steps = reported.filter((r) => r.year >= first && r.year < last);
-  const high = Math.max(...runs.flat().map((p) => p.hi), ...steps.map((r) => r.value));
-  const step = niceStep(high);
-  const top = Math.ceil(high / step) * step;
+  const last = Math.max(Math.floor(points[points.length - 1].at), series[series.length - 1]?.year ?? 0);
+  const first = last - YEARS_SHOWN + 1;
+  const reported = series.filter((p) => p.year >= first);
+  const highest = Math.max(...reported.map((p) => p.value), ...points.map((p) => p.hi));
+  const step = niceStep(highest);
+  const top = Math.ceil(highest / step) * step;
 
-  const left = GUTTER_LEFT_PX;
-  const right = Math.max(width - GUTTER_RIGHT_PX, left + 1);
-  const bottom = HEIGHT_PX - MARGIN.bottom;
-  const x = (t: number) => left + ((t - first) / (last - first)) * (right - left);
-  const y = (v: number) => bottom - (v / top) * (bottom - MARGIN.top);
-  const at = (t: number, v: number) => `${x(t).toFixed(1)},${y(v).toFixed(1)}`;
+  const plotLeft = GUTTER_LEFT_PX;
+  const plotRight = Math.max(width - MARGIN.right, plotLeft + 1);
+  const plotBottom = HEIGHT_PX - MARGIN.bottom;
+  const x = (at: number) => plotLeft + ((at - first) / (last + 1 - first)) * (plotRight - plotLeft);
+  const y = (value: number) => plotBottom - (value / top) * (plotBottom - MARGIN.top);
+  const xy = (at: number, value: number) => `${x(at).toFixed(1)},${y(value).toFixed(1)}`;
 
-  const yTicks: number[] = [];
-  for (let v = 0; v <= top + step / 2; v += step) yTicks.push(v);
+  let steps = "";
+  reported.forEach((p, i) => {
+    const joined = i > 0 && reported[i - 1].year === p.year - 1;
+    steps += `${joined ? "V" + y(p.value).toFixed(1) : "M" + xy(p.year, p.value)}H${x(p.year + 1).toFixed(1)}`;
+  });
 
   const onPointer = (e: PointerEvent<SVGRectElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
-    const t = first + ((e.clientX - box.left) / box.width) * (last - first);
-    let best = 0;
-    points.forEach((p, i) => {
-      if (Math.abs(p.t - t) < Math.abs(points[best].t - t)) best = i;
-    });
-    setHover(best);
+    setHoverAt(first + ((e.clientX - box.left) / box.width) * (last + 1 - first));
   };
-  const active = hover === null ? null : points[hover];
-  const passed = runs.flat().length;
+  // The nearest estimate, or the reported year where there is no estimate close by.
+  const nearest =
+    hoverAt === null ? null : points.reduce((a, b) => (Math.abs(b.at - hoverAt) < Math.abs(a.at - hoverAt) ? b : a));
+  const hovered = nearest && hoverAt !== null && Math.abs(nearest.at - hoverAt) < 0.35 ? nearest : null;
+  const hoveredYear = hoverAt === null ? null : (reported.find((p) => p.year === Math.floor(hovered?.at ?? hoverAt)) ?? null);
+
+  const yTicks: number[] = [];
+  for (let v = 0; v <= top + step / 2; v += step) yTicks.push(v);
+  const years = Array.from({ length: YEARS_SHOWN }, (_, i) => first + i).filter((year) => (last - year) % 2 === 0);
+
+  const summary =
+    `Reported NOx by year from ${reported[0]?.year ?? first}, and the satellite estimate for each 12 months ` +
+    `from ${points[0].label} to ${points[points.length - 1].label}: ` +
+    `${formatTonnes(Math.min(...points.map((p) => p.value)))} to ${formatTonnes(Math.max(...points.map((p) => p.value)))} tonnes.`;
 
   return (
     <div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] leading-4 text-text-2" aria-hidden="true">
-        <li className="flex items-center gap-1.5">
-          <svg width="16" height="12" viewBox="0 0 16 12">
-            <rect width="16" height="12" className="fill-no2" opacity="0.2" />
-            <line x1="0" x2="16" y1="6" y2="6" className="stroke-no2" strokeWidth="2" />
+      <ul className="chart-legend" aria-hidden="true">
+        <li>
+          <svg width="16" height="10" viewBox="0 0 16 10">
+            <path d="M0 7h8V3h8" className="fill-none stroke-ledger" strokeWidth="2" />
           </svg>
-          Satellite estimate, 95% interval
+          Reported each year
         </li>
-        <li className="flex items-center gap-1.5">
-          <svg width="16" height="12" viewBox="0 0 16 12">
-            <line x1="0" x2="16" y1="6" y2="6" className="stroke-ledger" strokeWidth="2" />
+        <li>
+          <svg width="16" height="10" viewBox="0 0 16 10">
+            <rect width="16" height="10" className="fill-no2" opacity="0.2" />
+            <path d="M0 5h16" className="stroke-no2" strokeWidth="2" />
           </svg>
-          Reported, by year
+          Satellite, 12 months at a time
         </li>
       </ul>
-      <div ref={ref} className="mt-1" style={{ height: HEIGHT_PX }}>
+      <div ref={ref} className="relative" style={{ height: HEIGHT_PX }}>
         {width > 0 && (
-          <svg
-            width={width}
-            height={HEIGHT_PX}
-            role="img"
-            aria-label={`Satellite estimate for ${points.length} rolling 12-month windows, ${points[0].window.label} to ${points[points.length - 1].window.label}. ${passed} passed every quality check. The table view has the numbers.`}
-            className="block"
-          >
+          <svg width={width} height={HEIGHT_PX} role="img" aria-label={summary} className="block">
             {yTicks.map((v) => (
               <g key={v}>
-                <line x1={left} x2={right} y1={y(v)} y2={y(v)} className="stroke-hairline" />
-                <text x={left - 8} y={y(v)} dy="0.32em" textAnchor="end" className="chart-axis">
+                <line x1={plotLeft} x2={plotRight} y1={y(v)} y2={y(v)} className="stroke-hairline" />
+                <text x={plotLeft - 8} y={y(v)} dy="0.32em" textAnchor="end" className="chart-axis">
                   {formatTonnes(v)}
                 </text>
               </g>
             ))}
-            {Array.from({ length: last - first }, (_, i) => first + i).map((year) => (
+            {years.map((year) => (
               <text key={year} x={x(year + 0.5)} y={HEIGHT_PX - 6} textAnchor="middle" className="chart-axis">
                 {year}
               </text>
             ))}
+
             {runs.map((run) => (
               <path
-                key={run[0].window.start}
+                key={`band-${run[0].at}`}
+                d={`M${run.map((p) => xy(p.at, p.hi)).join("L")}L${[...run].reverse().map((p) => xy(p.at, p.lo)).join("L")}Z`}
                 className="fill-no2"
-                opacity="0.2"
-                d={`M${run.map((p) => at(p.t, p.hi)).join("L")}L${[...run].reverse().map((p) => at(p.t, p.lo)).join("L")}Z`}
+                opacity={0.2}
               />
             ))}
-            {steps.map((r) => (
-              <line
-                key={r.year}
-                x1={x(r.year)}
-                x2={x(r.year + 1)}
-                y1={y(r.value)}
-                y2={y(r.value)}
-                className="stroke-ledger"
-                strokeWidth={2}
-              />
-            ))}
+            <path d={steps} className="fill-none stroke-ledger" strokeWidth={2} strokeLinejoin="round" />
             {runs.map((run) => (
               <path
-                key={run[0].window.start}
+                key={`line-${run[0].at}`}
+                d={`M${run.map((p) => xy(p.at, p.value)).join("L")}`}
                 className="fill-none stroke-no2"
-                strokeWidth={run.length > 1 ? 2 : 6}
-                strokeLinecap="round"
+                strokeWidth={2}
                 strokeLinejoin="round"
-                // A window alone between two gaps is a dot: a line of no length with round ends.
-                d={run.length > 1 ? `M${run.map((p) => at(p.t, p.value)).join("L")}` : `M${at(run[0].t, run[0].value)}h0.01`}
+                strokeLinecap="round"
               />
             ))}
-            {active && (
-              <line
-                x1={x(active.t)}
-                x2={x(active.t)}
-                y1={MARGIN.top}
-                y2={bottom}
-                className="stroke-text-3"
-                strokeDasharray="2 3"
-              />
-            )}
-            {active && active.window.value !== null && (
-              <circle
-                cx={x(active.t)}
-                cy={y(active.window.value)}
-                r={4}
-                className="fill-no2"
-                style={{ stroke: "var(--panel-solid)", strokeWidth: 2 }}
-              />
+            {/* The windows that are a calendar year: the only ones set against the register. */}
+            {points
+              .filter((p) => p.calendarYear !== null)
+              .map((p) => (
+                <circle key={p.at} cx={x(p.at)} cy={y(p.value)} r={4} className="fill-no2" style={DOT_OUTLINE} />
+              ))}
+
+            {(hovered || hoveredYear) && (
+              <g>
+                <line
+                  x1={x(hovered?.at ?? hoveredYear!.year + 0.5)}
+                  x2={x(hovered?.at ?? hoveredYear!.year + 0.5)}
+                  y1={MARGIN.top - 4}
+                  y2={plotBottom}
+                  className="stroke-text-3"
+                  strokeDasharray="2 3"
+                />
+                {hovered && <circle cx={x(hovered.at)} cy={y(hovered.value)} r={5} className="fill-no2" style={DOT_OUTLINE} />}
+                {hoveredYear && !hovered && (
+                  <circle cx={x(hoveredYear.year + 0.5)} cy={y(hoveredYear.value)} r={4} className="fill-ledger" style={DOT_OUTLINE} />
+                )}
+              </g>
             )}
             <rect
-              x={left}
+              x={plotLeft}
               y={0}
-              width={right - left}
-              height={bottom}
+              width={plotRight - plotLeft}
+              height={plotBottom}
               fill="transparent"
               style={{ touchAction: "pan-y" }}
               onPointerMove={onPointer}
               onPointerDown={onPointer}
+              onPointerLeave={() => setHoverAt(null)}
             />
           </svg>
         )}
-      </div>
-      {/* A fixed line and not a floating box: it never covers the curve or a finger. */}
-      <p className="mt-1 min-h-8 text-[12px] leading-4 text-text-2">
-        {active ? (
-          <>
-            {active.window.label}:{" "}
-            {active.window.value !== null && active.window.lo !== null && active.window.hi !== null
-              ? `${formatTonnes(active.window.value)} t (${formatTonnes(active.window.lo)} to ${formatTonnes(active.window.hi)})`
-              : "inconclusive, a quality check failed"}
-          </>
-        ) : (
-          "Point at or tap the chart to read a window."
+        {(hovered || hoveredYear) && (
+          <p className="chart-readout">
+            {hovered ? (
+              <>
+                <span className="axis-text">{hovered.label}</span>{" "}
+                <span className="text-no2">{formatTonnes(hovered.value)} t</span>{" "}
+                <span className="axis-text">
+                  {formatTonnes(hovered.lo)} to {formatTonnes(hovered.hi)}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="axis-text">{hoveredYear!.year}</span>{" "}
+                <span className="record-source">{formatTonnes(hoveredYear!.value)} t reported</span>
+              </>
+            )}
+          </p>
         )}
-      </p>
+      </div>
     </div>
   );
 }
 
-function Table({ points }: { points: Point[] }) {
+export function EstimateSeriesTable({ series, rolling }: Props) {
   return (
-    <div className="max-h-72 overflow-y-auto" tabIndex={0} role="region" aria-label="Estimates by window">
-      <table className="w-full border-collapse">
-        <caption className="sr-only">Satellite estimate by rolling 12-month window, newest first</caption>
+    <>
+      <ReportedSeriesTable series={series} />
+      <table className="mt-6 w-full border-collapse">
+        <caption className="sr-only">Satellite estimate for each 12 months, newest first</caption>
         <thead>
           <tr>
             <th scope="col" className="axis-text py-1.5 text-left">
               12 months
             </th>
             <th scope="col" className="axis-text py-1.5 text-right">
-              Satellite estimate, tonnes
+              Satellite, tonnes
+            </th>
+            <th scope="col" className="axis-text w-[34%] py-1.5 text-right">
+              95% interval
             </th>
           </tr>
         </thead>
         <tbody>
-          {[...points].reverse().map(({ window: w }) => (
-            <tr key={w.start} className="border-t border-hairline align-top">
-              <td className="axis-text py-1.5">{w.label}</td>
-              <td className="axis-text py-1.5 text-right">
-                {w.value !== null && w.lo !== null && w.hi !== null ? (
-                  <>
-                    <span className="text-text">{formatTonnes(w.value)}</span> ({formatTonnes(w.lo)} to{" "}
-                    {formatTonnes(w.hi)})
-                  </>
-                ) : (
-                  "Inconclusive"
-                )}
-              </td>
-            </tr>
-          ))}
+          {[...rolling].reverse().map((w) => {
+            const ok = w.passed && w.value !== null && w.lo !== null && w.hi !== null;
+            return (
+              <tr key={w.start} className="border-t border-hairline">
+                <td className="axis-text py-1.5">{w.label}</td>
+                <td className="py-1.5 text-right text-[14px] leading-5 tabular-nums text-text">
+                  {ok ? formatTonnes(w.value as number) : "Inconclusive"}
+                </td>
+                <td className="axis-text py-1.5 text-right">
+                  {ok ? `${formatTonnes(w.lo as number)} to ${formatTonnes(w.hi as number)}` : ""}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
-    </div>
-  );
-}
-
-/** The panel section: the estimate over time, as a chart or a table. */
-export function EstimateSeries({ rolling, reported }: { rolling: RollingWindow[]; reported: ReportedPoint[] }) {
-  const [view, setView] = useState<"chart" | "table">("chart");
-  const points = useMemo(
-    () => rolling.map((window) => ({ window, t: (inYears(window.start) + inYears(window.end)) / 2 })),
-    [rolling],
-  );
-  if (!points.some((p) => p.window.value !== null)) return null;
-  return (
-    <section className="mt-5 border-t border-hairline pt-2">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="label">Satellite estimate over time, tonnes</h3>
-        <div role="group" aria-label="Show as" className="-mr-2 flex">
-          {(["chart", "table"] as const).map((v) => (
-            <button key={v} type="button" className="text-button" aria-pressed={view === v} onClick={() => setView(v)}>
-              {v === "chart" ? "Chart" : "Table"}
-            </button>
-          ))}
-        </div>
-      </div>
-      {view === "chart" ? <Chart points={points} reported={reported} /> : <Table points={points} />}
-      <p className="mt-2 text-[12px] leading-4 text-text-3">
-        Each point covers 12 months and sits at their middle, so neighbours share 11 months. A gap means a
-        quality check failed. The band is sampling noise only. Verdicts use calendar years, the only
-        windows the register can be compared with.
-      </p>
-    </section>
+    </>
   );
 }

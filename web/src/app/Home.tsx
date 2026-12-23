@@ -1,16 +1,20 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { modules, type HueName, type ModuleEntry } from "../modules/registry";
+import { formatTonnes, ratioText } from "../data/format";
+import type { Finding } from "../data/types";
+import { limb } from "../globe/limb";
+import { modules, type HueName } from "../modules/registry";
+import { VERDICT_LABEL, VerdictIcon, verdictColour } from "../panels/VerdictBlock";
 import { GlobeNotice, type GlobeFailure } from "./GlobeNotice";
 import type { HomeLayout } from "./layout";
 import { Link } from "./Link";
 
-// The home screen: the Earth turning in space, the name and the tagline, and the six modules as
-// glowing cards around the globe, each in its own hue (PLAN.md 9.2). The live module opens with a
-// dive toward the Earth. The others are dimmed and marked "soon".
+// The home screen: the night Earth turning with its plumes glowing, the two hero lines, one
+// sentence on what the site does, and three buttons. Under them one real check, so the idea is
+// clear before anything is pressed. The planned modules are one quiet line at the end.
 //
-// The pieces sit at different depths, so app/App.tsx places them: the halo and the far half of
-// the orbit behind the map, the near half of the orbit and the cards in front of it.
+// The pieces sit at different depths, so app/App.tsx places them: the light at the limb and the
+// far half of the orbit behind the map, the near half and the words in front of it.
 // Styles are in design/index.css under "The home screen".
 
 // The orbit drawn around the Earth, as shares of the globe's diameter.
@@ -19,17 +23,23 @@ const ORBIT_RY = 0.19;
 
 const css = (vars: Record<string, string>) => vars as CSSProperties;
 
-/**
- * The light around the Earth's limb, and a dark sphere that stands in for the Earth until the
- * live map has drawn its first frame. The light takes the hue of the module the pointer is on.
- */
-export function EarthHalo({ hue }: { hue: HueName | null }) {
+/** The light at the edge of the Earth. globe/limb.ts keeps it on the globe once the map draws. */
+export function EarthLimb() {
   return (
     <div
-      className="earth-halo"
+      ref={(el) => {
+        limb.current = el;
+      }}
+      className="earth-limb"
       aria-hidden="true"
-      style={hue ? css({ "--halo": `var(--hue-${hue}-glow)` }) : undefined}
-    >
+    />
+  );
+}
+
+/** A dark sphere with the poster on it, in the Earth's place until the live map has drawn. */
+export function EarthPoster() {
+  return (
+    <div className="earth-halo" aria-hidden="true">
       <div className="earth-poster" />
     </div>
   );
@@ -110,67 +120,58 @@ const ICONS: Record<HueName, ReactNode> = {
   ),
 };
 
-/** Chemical formulas with their subscripts. */
-function chem(text: string): ReactNode {
-  return text.split(/(NOx|NO2)/).map((part, i) =>
-    part === "NOx" || part === "NO2" ? (
-      <span key={i}>
-        NO<sub>{part.slice(2)}</sub>
-      </span>
-    ) : (
-      part
-    ),
-  );
+/**
+ * A button that goes to a page by its address. The router reads the address when it hears a
+ * popstate, so a page works here as soon as app/route.ts knows its path.
+ */
+function goTo(e: React.MouseEvent<HTMLAnchorElement>) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  window.history.pushState(null, "", e.currentTarget.href);
+  window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
-interface CardProps {
-  module: ModuleEntry;
-  onEnter: () => void;
-  onHue: (hue: HueName | null) => void;
-}
-
-function ModuleCard({ module, onEnter, onHue }: CardProps) {
-  const live = module.status === "live";
-  const style = css({
-    "--mark": `var(--hue-${module.hue}-mark)`,
-    "--glow": `var(--hue-${module.hue}-glow)`,
-  });
-  const light = {
-    onPointerEnter: () => onHue(module.hue),
-    onPointerLeave: () => onHue(null),
-    onFocus: () => onHue(module.hue),
-    onBlur: () => onHue(null),
-  };
-  // A module chip always shows an icon and a name next to its colour (PLAN.md 9.2).
-  const body = (
-    <>
-      <svg className="module-icon" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
-        {ICONS[module.hue]}
-      </svg>
-      <span className="module-name">{module.title}</span>
-      <span className="module-status">
-        {live && <span className="live-dot" aria-hidden="true" />}
-        {live ? "Live" : "Soon"}
-      </span>
-      <span className="module-line">{chem(module.line)}</span>
-      {live && (
-        <svg className="module-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M3 8h9.5M8.5 4l4 4-4 4" />
-        </svg>
-      )}
-    </>
-  );
-  if (!live) {
-    return (
-      <div className="module-card" data-status="soon" style={style} {...light}>
-        {body}
-      </div>
-    );
-  }
+/**
+ * One real check, in the two voices. The interval is the full one the verdict rests on, as a
+ * ratio. The narrower sampling interval, in tonnes, is explained in the facility panel.
+ */
+function ExampleCheck({ finding, onOpen }: { finding: Finding | null; onOpen: (id: string) => void }) {
+  const { claimed, observed, verdict, ratio } = finding ?? {};
+  if (!finding || !claimed || !observed || !verdict || !ratio) return <div className="home-check" aria-hidden="true" />;
+  const { subject, period } = finding;
   return (
-    <Link to="module" onNavigate={onEnter} className="module-card" data-status="live" style={style} {...light}>
-      {body}
-    </Link>
+    <button type="button" className="home-check" data-ready="true" onClick={() => onOpen(subject.id)}>
+      <span className="home-check-name">
+        {subject.display_name ?? subject.name}, {period.label}
+      </span>
+      <span className="pair">
+        <span>
+          <span className="label">Reported</span>
+          <span className="pair-record">
+            {formatTonnes(claimed.value)}
+            <span className="unit">t</span>
+          </span>
+          <span className="home-check-note record-source">
+            NO<sub>x</sub>, {claimed.source.replace("Industrial Reporting database", "register")}
+          </span>
+        </span>
+        <span>
+          <span className="label">Satellite estimate</span>
+          <span className="pair-instrument">
+            {formatTonnes(observed.value)}
+            <span className="unit">t</span>
+          </span>
+          <span className="home-check-note instrument-note">
+            {ratioText(ratio)}
+          </span>
+        </span>
+      </span>
+      <span className="home-check-verdict" style={{ color: verdictColour(verdict) }}>
+        <VerdictIcon verdict={verdict} />
+        {VERDICT_LABEL[verdict]}
+        <span className="home-check-open">See the plume</span>
+      </span>
+    </button>
   );
 }
 
@@ -178,16 +179,18 @@ interface Props {
   /** False while another view is on screen. The pieces then fall away and cannot be reached. */
   shown: boolean;
   layout: HomeLayout;
-  /** The visitor opened the live module. */
+  /** The first story facility, shown as the example. Null until the findings have loaded. */
+  example: Finding | null;
+  /** The visitor asked for the globe. */
   onEnter: () => void;
-  /** The module the pointer or the keyboard focus is on, for the light around the Earth. */
-  onHue: (hue: HueName | null) => void;
+  /** The visitor opened the example. */
+  onOpen: (subjectId: string) => void;
   /** Set when the live globe could not be shown and the poster stands in for it. */
   failure: GlobeFailure | null;
 }
 
-export function Home({ shown, layout, onEnter, onHue, failure }: Props) {
-  const orbit = layout.kind === "orbit";
+export function Home({ shown, layout, example, onEnter, onOpen, failure }: Props) {
+  const item = (order: number) => css({ "--stagger": `${120 + order * 110}ms` });
   return (
     <section
       className="home"
@@ -198,33 +201,47 @@ export function Home({ shown, layout, onEnter, onHue, failure }: Props) {
       style={css({ "--home-title-top": `${Math.round(layout.titleTop)}px` })}
     >
       <div className="home-flow">
-        <div className="home-title home-item" style={css({ "--away": "translateY(18px)" })}>
-          <h1 className="home-name">Orbyt Earth</h1>
-          <p className="home-tagline">Fact-checking the world from space.</p>
-          {shown && failure && <GlobeNotice failure={failure} />}
+        <h1 className="hero-title home-item" style={item(0)}>
+          <span className="voice-record block">Reported on paper.</span>
+          <span className="voice-instrument hero-glow block">Measured from orbit.</span>
+        </h1>
+        <p className="home-lead home-item" style={item(1)}>
+          Orbyt checks the pollution that power stations and factories report against what a satellite
+          sees over them.
+        </p>
+        <div className="home-actions home-item" style={item(2)}>
+          <a className="button-primary" href="/check" onClick={goTo}>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M8 13.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM12 12l4 4" />
+            </svg>
+            Check a company
+          </a>
+          <a className="button-secondary" href="/near" onClick={goTo}>
+            What&apos;s near me
+          </a>
+          <Link to="module" onNavigate={onEnter} className="button-secondary">
+            Explore the globe
+          </Link>
         </div>
-        <ul className="home-modules" aria-label="Modules">
-          {modules.map((module, i) => {
-            const slot = orbit ? layout.cards[i] : null;
-            // On the way out the cards move away from the Earth, as if the camera passed them.
-            const away = slot ? `translateX(${slot.side === "left" ? -40 : 40}px)` : "translateY(16px)";
-            const order = slot ? i % 3 : i;
-            return (
-              <li
-                key={module.id}
-                className="module-slot"
-                style={slot ? { left: slot.left, top: slot.middle, width: layout.cardWidth } : undefined}
-              >
-                <div
-                  className="home-item"
-                  style={css({ "--away": away, "--stagger": `${160 + order * 80}ms` })}
-                >
-                  <ModuleCard module={module} onEnter={onEnter} onHue={onHue} />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        {shown && failure && <GlobeNotice failure={failure} className="mt-4" />}
+        <div className="home-item" style={item(3)}>
+          <ExampleCheck finding={example} onOpen={onOpen} />
+        </div>
+        <div className="home-planned home-item" style={item(4)}>
+          <p>Pollution is the first record we check. Planned next:</p>
+          <ul>
+            {modules
+              .filter((module) => module.status === "soon")
+              .map((module) => (
+                <li key={module.id} style={css({ "--mark": `var(--hue-${module.hue}-mark)` })}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                    {ICONS[module.hue]}
+                  </svg>
+                  {module.title}
+                </li>
+              ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

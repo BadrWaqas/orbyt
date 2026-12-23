@@ -50,22 +50,21 @@ function whyNone(finding: Finding): string {
 /** The gap bar, the verdict with its icon, and the grade. */
 export function VerdictBlock({ finding }: { finding: Finding }) {
   const { verdict, ratio, grade } = finding;
-  if (!verdict || !finding.observed) return null;
+  if (!verdict || (!finding.observed && verdict !== "inconclusive")) return null;
   const compared = ratio !== null && verdict !== "inconclusive" && verdict !== "unpaired";
   return (
-    <section className="mt-5 border-t border-hairline pt-3" aria-label="Verdict">
-      <p className="label">Gap</p>
-      {ratio && compared && <GapBar ratio={ratio} />}
+    <section className="panel-verdict" aria-label="Verdict">
       <p className="verdict-line" style={{ color: verdictColour(verdict) }}>
         <VerdictIcon verdict={verdict} />
         <span>{VERDICT_LABEL[verdict]}</span>
         {grade && (
           <abbr className="grade-badge" title={`Grade ${grade}. ${GRADE_TEXT[grade]}`}>
-            {grade}
+            Grade {grade}
           </abbr>
         )}
       </p>
-      {!compared && <p className="mt-1 text-[12px] leading-4 text-text-3">{whyNone(finding)}</p>}
+      {ratio && compared && <GapBar ratio={ratio} />}
+      {!compared && <p className="mt-1 text-[14px] leading-5 text-text-2">{whyNone(finding)}</p>}
     </section>
   );
 }

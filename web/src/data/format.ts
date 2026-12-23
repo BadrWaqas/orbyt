@@ -56,6 +56,22 @@ export function compassWord(deg: number): string {
   return COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 }
 
+const SMALL_WORDS = new Set(["a", "d'", "de", "del", "della", "di", "do", "du", "el", "en", "la", "le", "les", "sur", "y"]);
+
+/**
+ * The register writes many towns in capitals. Those are set in ordinary case for reading, and any
+ * other name is left as it is. Only for display: the data keeps the register's own spelling.
+ */
+export function cityName(city: string | null | undefined): string | null {
+  if (!city) return null;
+  if (city !== city.toLocaleUpperCase()) return city;
+  return city
+    .toLocaleLowerCase()
+    .split(/(?<=[\s(\-,.'/])/)
+    .map((part, i) => (i > 0 && SMALL_WORDS.has(part.trim()) ? part : part.charAt(0).toLocaleUpperCase() + part.slice(1)))
+    .join("");
+}
+
 /** A ratio with one decimal and a multiplication sign: "1.1x" in the plan's wording (PLAN.md 9.9). */
 export function formatRatio(value: number): string {
   return `${oneDecimal.format(value)}\u00d7`;

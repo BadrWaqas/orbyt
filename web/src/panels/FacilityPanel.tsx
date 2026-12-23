@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-import { EstimateSeries } from "../charts/EstimateSeries";
+import { EstimateSeriesChart, EstimateSeriesTable, hasEstimates } from "../charts/EstimateSeries";
+import { PlumeHero } from "../charts/PlumeHero";
 import { ReportedSeriesChart, ReportedSeriesTable } from "../charts/ReportedSeries";
 import { useFindingDetail } from "../data/findings";
-import { BASIS_LABEL, countryName, formatTonnes } from "../data/format";
+import { BASIS_LABEL, cityName, countryName, formatTonnes } from "../data/format";
 import { sharePath } from "../data/slug.mjs";
 import type { Finding } from "../data/types";
 import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
@@ -155,17 +156,20 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
   const detail = useFindingDetail(finding.id);
   const [view, setView] = useState<"chart" | "table">("chart");
 
-  const place = [subject.city, countryName(subject.country)].filter(Boolean).join(", ");
+  const place = [cityName(subject.city), countryName(subject.country)].filter(Boolean).join(", ");
   const meta = [subject.operator, subject.sector, place].filter(Boolean).join(" · ");
   const title = subject.display_name ?? subject.name;
   const basis = claimed ? BASIS_LABEL[claimed.basis].toLowerCase() : "";
   const us = finding.validation_site === true;
+  const ready = detail.status === "ready" && detail.data.id === finding.id ? detail.data : null;
+  const evidence = ready?.evidence ?? null;
+  const rolling = ready && observed && !us && hasEstimates(ready.rolling) ? ready.rolling : null;
 
   return (
     <>
       <header className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[21px] font-semibold leading-[26px] [overflow-wrap:anywhere]">{title}</h2>
+          <h2 className="panel-title [overflow-wrap:anywhere]">{title}</h2>
           {/* The register's own name, in full, wherever the title is a short one. */}
           {subject.display_name && (
             <p className="mt-1 text-[12px] leading-4 text-text-3 [overflow-wrap:anywhere]">{subject.name}</p>
@@ -183,13 +187,22 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
         </div>
       </header>
 
-      <div className="number-pair mt-6 grid grid-cols-2 gap-x-6">
+      {/* Its place is held while the picture's address is on the way, so nothing below it jumps. */}
+      {observed &&
+        (evidence ? (
+          <PlumeHero src={evidence.stack_image} stack={evidence.stack} year={period.label} />
+        ) : (
+          detail.status === "loading" && <div className="plume-hero plume-hero-wait skeleton-block" />
+        ))}
+
+      <div className="pair mt-5">
         <div className="min-w-0">
           <p className="label">{us ? "Stack monitors" : "Reported"}</p>
           {claimed ? (
             <>
-              <p className="voice-record pair-number mt-1 whitespace-nowrap">
-                {formatTonnes(claimed.value)} t
+              <p className="pair-record">
+                {formatTonnes(claimed.value)}
+                <span className="unit">t</span>
               </p>
               <p className="record-source mt-2">
                 NO<sub>x</sub> to air, {period.label}
@@ -198,14 +211,17 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
               <p className="record-source">Basis: {basis}</p>
             </>
           ) : (
-            <p className="mt-1 flex h-12 items-center text-text-3">Nothing reported</p>
+            <p className="pair-none">Nothing reported</p>
           )}
         </div>
         <div className="min-w-0">
           <p className="label">Satellite estimate</p>
           {observed ? (
             <>
-              <p className="observed-number pair-number mt-1 whitespace-nowrap">{formatTonnes(observed.value)} t</p>
+              <p className="pair-instrument">
+                {formatTonnes(observed.value)}
+                <span className="unit">t</span>
+              </p>
               <p className="instrument-note mt-2">
                 {formatTonnes(observed.lo)} to {formatTonnes(observed.hi)}
               </p>
@@ -219,7 +235,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
               )}
             </>
           ) : (
-            <p className="mt-1 flex h-12 items-center text-text-3">No estimate</p>
+            <p className="pair-none">No estimate</p>
           )}
         </div>
       </div>
@@ -231,7 +247,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
         </p>
       )}
       <VerdictBlock finding={finding} />
-      <GapCaveat finding={finding} detail={detail.status === "ready" && detail.data.id === finding.id ? detail.data : null} />
+      <GapCaveat finding={finding} detail={ready} />
       {finding.cluster && <ClusterNote cluster={finding.cluster} />}
       <MethodDrawer finding={finding} />
       {finding.detection && <DetectionNote detection={finding.detection} />}
@@ -255,15 +271,10 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
           />
         )}
 
-      {/* Only where the year on show has a number: an inconclusive finding stays without one. */}
-      {observed && detail.status === "ready" && detail.data.id === finding.id && detail.data.rolling && (
-        <EstimateSeries rolling={detail.data.rolling} reported={detail.data.reported_series} />
-      )}
-
       <section className="mt-5 border-t border-hairline pt-2">
         <div className="flex items-center justify-between gap-2">
           <h3 className="label">
-            {us ? "Monitored" : "Reported"} NO<sub>x</sub> by year, tonnes
+            {us ? "Monitored " : rolling ? "" : "Reported "}NO<sub>x</sub> by year, tonnes
           </h3>
           <div role="group" aria-label="Show as" className="-mr-2 flex">
             <button
@@ -303,7 +314,13 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
         )}
         {detail.status === "ready" && detail.data.id === finding.id && (
           <>
-            {view === "chart" ? (
+            {rolling ? (
+              view === "chart" ? (
+                <EstimateSeriesChart series={detail.data.reported_series} rolling={rolling} />
+              ) : (
+                <EstimateSeriesTable series={detail.data.reported_series} rolling={rolling} />
+              )
+            ) : view === "chart" ? (
               <ReportedSeriesChart
                 series={detail.data.reported_series}
                 firstYear={us ? MONITORS_FIRST_YEAR : REGISTER_FIRST_YEAR}
@@ -319,6 +336,8 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
           {us
             ? "Hourly stack measurements summed over the calendar year, for every monitored power plant within 20 km."
             : "The register flags each value as measured, calculated or estimated. The public data files for this release leave that flag out."}
+          {rolling &&
+            " Each satellite point covers 12 months and sits at their middle, so neighbours share 11 months. A gap means a quality check failed. The band is sampling noise only. Verdicts use calendar years, marked with a dot, the only windows the register can be compared with. The table has every year."}
         </p>
       </section>
 

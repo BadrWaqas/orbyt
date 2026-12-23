@@ -7,8 +7,8 @@ import type { DayRow, Evidence as EvidenceData, Observed, PlumeProfileData } fro
 
 // The evidence tabs of the VerdictPanel (PLAN.md 9.6): plume image, curve, flipbook.
 const TABS = [
+  { id: "curve", label: "Curve" }, // first: the picture itself is already at the top of the panel
   { id: "plume", label: "Plume" },
-  { id: "curve", label: "Curve" },
   { id: "flipbook", label: "Flipbook" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
@@ -22,13 +22,13 @@ interface Props {
 }
 
 export function Evidence({ evidence, profile, days, observed, year }: Props) {
-  const [tab, setTab] = useState<TabId>("plume");
+  const [tab, setTab] = useState<TabId>("curve");
   const [curveView, setCurveView] = useState<"chart" | "table">("chart");
 
   return (
     <section className="mt-5 border-t border-hairline pt-2">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="label">What the satellite saw</h3>
+        <h3 className="label">How the number comes out</h3>
         <div role="group" aria-label="Evidence" className="-mr-2 flex">
           {TABS.map((t) => (
             <button

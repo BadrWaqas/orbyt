@@ -10,9 +10,9 @@ export const SHEET_HEIGHT_FRACTION = 0.56;
 
 // The hero lines grow with the window (PLAN.md 9.3: 72 px on a desktop, 40 px on a phone, here
 // held a little smaller so each line stays on one line). The CSS twin is ".hero-title" in
-// design/index.css: clamp(24px, min(6.4vw, 8vh), 64px).
-const HERO_FONT_MIN_PX = 24;
-const HERO_FONT_MAX_PX = 64;
+// design/index.css: clamp(26px, min(8.6vw, 8.4vh), 72px), the token --size-display.
+const HERO_FONT_MIN_PX = 26;
+const HERO_FONT_MAX_PX = 72;
 const HERO_LINES_PER_FONT = 2.12; // two lines at a line height of 1.06
 const HERO_REST_PX = 140; // the tagline, the button and the space under them
 
@@ -20,7 +20,7 @@ const HERO_REST_PX = 140; // the tagline, the button and the space under them
 export function heroHeightPx(viewportWidth: number, viewportHeight: number): number {
   const font = Math.min(
     HERO_FONT_MAX_PX,
-    Math.max(HERO_FONT_MIN_PX, Math.min(viewportWidth * 0.064, viewportHeight * 0.08)),
+    Math.max(HERO_FONT_MIN_PX, Math.min(viewportWidth * 0.086, viewportHeight * 0.084)),
   );
   return Math.round(font * HERO_LINES_PER_FONT + HERO_REST_PX);
 }
@@ -37,84 +37,39 @@ export const STORY_SIDE_MIN_WIDTH_PX = 768;
 export const STORY_COLUMN_PX = 440;
 export const STORY_SHEET_FRACTION = 0.38;
 
-// The home screen. The Earth sits in the middle with the six module cards around it. On a wide
-// window the cards stand either side of the globe on a shallow arc ("orbit"). Where there is no
-// room for that, they form a grid under it ("stack"). The camera (globe/Globe.tsx) and the page
-// (app/Home.tsx and design/index.css) both read these numbers, so the globe, its halo and the
-// cards always agree on where the Earth is. index.html repeats the globe's three numbers in a
-// few lines of script, to place the poster of the Earth before the app has loaded.
+// The home screen. On a wide window the Earth stands large at the right and the words at the left,
+// running a little way over its dark side ("wide"). On a narrow one the Earth fills the top and the
+// words sit under it ("stack"). The camera (globe/Globe.tsx) and the page (app/Home.tsx and
+// design/index.css) both read these numbers, so the globe, its light and the words always agree on
+// where the Earth is. index.html repeats them in a few lines of script, to place the poster of the
+// Earth before the app has loaded.
 
-const HOME_ORBIT_MIN_WIDTH_PX = 900;
-const HOME_ORBIT_TOP_PX = 72; // the header
-const HOME_ORBIT_TITLE_PX = 150; // the name and the tagline under the globe
-const HOME_ORBIT_BOTTOM_PX = 32;
-const HOME_CARD_MAX_WIDTH_PX = 280;
-const HOME_CARD_MIN_WIDTH_PX = 220;
-const HOME_CARD_ROW_PX = 132; // from one card's middle to the next
-const HOME_CARD_EDGE_PX = 24; // kept clear between a card and the window edge
-const HOME_STACK_TOP_PX = 56;
-const HOME_STACK_GLOBE_MAX_PX = 300;
-
-export interface HomeCardSlot {
-  /** Left edge of the card and the height of its middle, px from the window's top left. */
-  left: number;
-  middle: number;
-  side: "left" | "right";
-}
+const HOME_WIDE_MIN_WIDTH_PX = 900;
+const HOME_STACK_TOP_PX = 60; // the header
 
 export interface HomeLayout {
-  kind: "orbit" | "stack";
+  kind: "wide" | "stack";
   /** Centre and diameter of the globe, px from the window's top left. */
   cx: number;
   cy: number;
   diameter: number;
-  /** Where the name starts, px from the top. */
+  /** Stack only: where the words start, px from the top. */
   titleTop: number;
-  /** Orbit only: the cards' width and places, in module order. Empty for the stack. */
-  cardWidth: number;
-  cards: HomeCardSlot[];
 }
 
 export function homeLayout(viewportWidth: number, viewportHeight: number): HomeLayout {
   const w = viewportWidth;
   const h = viewportHeight;
-  const cx = w / 2;
-
-  // Orbit: the globe takes the space between the header and the name.
-  const room = h - HOME_ORBIT_TOP_PX - HOME_ORBIT_TITLE_PX - HOME_ORBIT_BOTTOM_PX;
-  const diameter = Math.min(0.5 * h, 0.36 * w, room - 16);
-  // The cards' inner edges lie on a circle this far from the globe's centre.
-  const reach = diameter / 2 + Math.max(56, 0.17 * diameter);
-  const cardWidth = Math.min(HOME_CARD_MAX_WIDTH_PX, Math.floor(cx - reach - HOME_CARD_EDGE_PX));
-  const fits =
-    w >= HOME_ORBIT_MIN_WIDTH_PX &&
-    room >= 3 * HOME_CARD_ROW_PX &&
-    cardWidth >= HOME_CARD_MIN_WIDTH_PX;
-
-  if (fits) {
-    const cy = HOME_ORBIT_TOP_PX + room / 2;
-    const cards: HomeCardSlot[] = [];
-    for (const side of ["left", "right"] as const) {
-      for (const row of [-1, 0, 1]) {
-        const dy = row * HOME_CARD_ROW_PX;
-        const dx = Math.sqrt(reach * reach - dy * dy);
-        cards.push({ left: side === "left" ? cx - dx - cardWidth : cx + dx, middle: cy + dy, side });
-      }
-    }
-    return { kind: "orbit", cx, cy, diameter, titleTop: HOME_ORBIT_TOP_PX + room, cardWidth, cards };
+  if (w >= HOME_WIDE_MIN_WIDTH_PX) {
+    return { kind: "wide", cx: 0.71 * w, cy: 0.51 * h, diameter: Math.min(0.9 * h, 0.56 * w), titleTop: 0 };
   }
-
-  // Stack: a smaller globe at the top, then the name, then the cards two abreast.
-  const small = Math.max(96, Math.min(0.68 * w, 0.34 * h, HOME_STACK_GLOBE_MAX_PX));
-  const top = HOME_STACK_TOP_PX + 8;
+  const diameter = Math.max(150, Math.min(0.9 * w, 0.42 * h));
   return {
     kind: "stack",
-    cx,
-    cy: top + small / 2,
-    diameter: small,
-    titleTop: top + small + 12,
-    cardWidth: 0,
-    cards: [],
+    cx: w / 2,
+    cy: HOME_STACK_TOP_PX + diameter / 2,
+    diameter,
+    titleTop: HOME_STACK_TOP_PX + 0.93 * diameter,
   };
 }
 
@@ -148,7 +103,7 @@ export function posterLayout(
 }
 
 // From the home screen into a module (PLAN.md 9.7 and 9.11): the camera dives toward the Earth,
-// the cards fall away and the module's own light comes up. The hero lines arrive as it settles.
+// and the words fall away.
 export const DIVE_MS = 2400;
 /** Added in full when the globe has to turn half way round to bring Europe to the front. */
 export const DIVE_TURN_MS = 1000;

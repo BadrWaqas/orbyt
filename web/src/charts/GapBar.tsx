@@ -38,6 +38,7 @@ export function GapBar({ ratio, mini = false, neutral = false }: Props) {
   return (
     <figure className={mini ? "gap-bar gap-bar-mini" : "gap-bar"} aria-label={label}>
       <div className="gap-track" role="img" aria-label={label}>
+        {!mini && <span className="gap-one" style={{ left: `${at(1)}%` }} />}
         <span
           className="gap-band"
           style={{ left: `${at(BAND_LO)}%`, width: `${at(BAND_HI) - at(BAND_LO)}%` }}
@@ -57,9 +58,20 @@ export function GapBar({ ratio, mini = false, neutral = false }: Props) {
               </span>
             ))}
           </div>
+          <div className="gap-ends" aria-hidden="true">
+            <span>satellite lower</span>
+            <span className="gap-reported" style={{ left: `${at(1)}%` }}>
+              reported
+            </span>
+            <span>satellite higher</span>
+          </div>
           <figcaption className="gap-caption">
-            {ratioText(ratio)}
-            {clipped && <span className="text-text-3"> The interval runs past the ends of the bar.</span>}
+            {ratioText(ratio)}.
+            <span className="text-text-3">
+              {" "}
+              The dot is the estimate, the line its 95% interval, the shaded part 0.8 to 1.25 times reported.
+              {clipped && " The interval runs past the ends of the bar."}
+            </span>
           </figcaption>
         </>
       )}

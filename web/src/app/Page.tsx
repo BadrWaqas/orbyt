@@ -88,8 +88,8 @@ export function Page({ view, findings }: { view: BodyView; findings: FindingsSta
   useEffect(() => title.current?.focus({ preventScroll: true }), [view]);
 
   return (
-    <article className="page" key={view}>
-      <div className={view === "leaderboard" || view === "near" ? "page-column page-column-wide" : "page-column"}>
+    <article className="page" data-page={view} key={view}>
+      <div className={`page-column${["leaderboard", "method", "near"].includes(view) ? " page-column-wide" : ""}`}>
         <h1 ref={title} tabIndex={-1} className="page-title">
           {PAGE_TITLES[view]}
         </h1>
@@ -97,11 +97,11 @@ export function Page({ view, findings }: { view: BodyView; findings: FindingsSta
           {view === "leaderboard" ? <Leaderboard findings={findings} /> : BODIES[view]}
         </div>
         <p className="mt-8 flex flex-wrap items-center gap-2">
-          <Link to="module" className="glass quiet-button">
-            Open Pollution Hunter
+          <Link to="module" className="button-secondary">
+            Explore the globe
           </Link>
           <Link to="home" className="text-button nav-link">
-            Back to the globe
+            Back to the start
           </Link>
         </p>
         <SiteFooter />

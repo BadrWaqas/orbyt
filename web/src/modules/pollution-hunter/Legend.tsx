@@ -31,6 +31,8 @@ export function Legend({ visible, site = null }: Props) {
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
+      {/* On a small window an open facility needs the room, so only its own day is named. */}
+      <div className={site ? "hidden lg:block" : undefined}>
       <p className="text-[14px] leading-5 text-text">
         Mean NO<sub>2</sub> in the lower atmosphere, {month ? monthLabel(month) : NO2_YEAR}
       </p>
@@ -58,8 +60,32 @@ export function Legend({ visible, site = null }: Props) {
           );
         })}
       </div>
-      {site && <SiteDay site={site} />}
+      </div>
+      {site ? <SiteDay site={site} /> : <MarkerKey />}
     </aside>
+  );
+}
+
+/** What the circles on the globe stand for. */
+function MarkerKey() {
+  return (
+    <ul className="legend-markers">
+      <li>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <circle cx="9" cy="9" r="6.5" className="fill-none stroke-ledger" strokeWidth="1.5" />
+        </svg>
+        <span>
+          A site, sized by its reported NO<sub>x</sub>
+        </span>
+      </li>
+      <li>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <circle cx="9" cy="9" r="6.5" className="fill-none stroke-ledger" strokeWidth="1.5" />
+          <circle cx="9" cy="9" r="3" className="fill-no2" />
+        </svg>
+        <span>Also has a satellite estimate</span>
+      </li>
+    </ul>
   );
 }
 
@@ -70,7 +96,7 @@ function SiteDay({ site }: { site: SiteDays }) {
   return (
     // The date changes several times a second, so it is kept from screen readers. The flipbook
     // in the panel says the same thing in a form they can step through.
-    <div className="mt-3 border-t border-hairline pt-3" aria-hidden="true">
+    <div className="border-hairline lg:mt-3 lg:border-t lg:pt-3" aria-hidden="true">
       <p className="text-[12px] leading-4 text-text-2">Around the open facility, one clear day at a time</p>
       <p className="mt-1 text-[14px] leading-5 text-no2 [font-variant-numeric:tabular-nums]">{formatDay(day.date)}</p>
       <p className="mt-1 hidden text-[12px] leading-4 text-text-3 lg:block">
