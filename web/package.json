@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"tests/*.test.mjs\"",
+    "test": "node --test \"tests/**/*.test.{mjs,ts}\"",
     "build": "tsc --noEmit && vite build && node scripts/make-share-pages.mjs && node scripts/make-site-pages.mjs",
     "preview": "vite preview",
     "poster": "node scripts/make-poster.mjs",

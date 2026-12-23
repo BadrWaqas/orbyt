@@ -9,6 +9,7 @@ import { useSyncExternalStore } from "react";
 //   /story                               the scroll story, over the same globe
 //   /leaderboard, /method, /validation, /data, /about, /corrections  pages
 //   /check, /site/<name>-<id>            look up a site in the register (web/src/check/)
+//   /near?town=<town>&r=<km>&gas=co2     what is near me, see near/address.ts
 //
 // A link that names a facility always opens Pollution Hunter, whatever its path. Links shared
 // before the home screen existed look like /?f=<id>, and they keep working.
@@ -21,7 +22,8 @@ export type PageView =
   | "validation"
   | "data"
   | "about"
-  | "corrections";
+  | "corrections"
+  | "near";
 export type View = "home" | "module" | "story" | PageView;
 
 export interface Route {
@@ -44,6 +46,7 @@ const PAGE_PATHS: Record<PageView, string> = {
   data: "/data",
   about: "/about",
   corrections: "/corrections",
+  near: "/near",
 };
 const SHARE_PATH = /^\/f\/(?:.*-)?(ph-[a-z]+-[0-9a-z]+)$/; // see data/slug.mjs
 const PAGE_VIEWS = Object.keys(PAGE_PATHS) as PageView[];

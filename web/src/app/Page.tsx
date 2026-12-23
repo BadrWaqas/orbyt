@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
@@ -13,6 +13,8 @@ import type { PageView } from "./route";
 import { SiteFooter } from "./SiteFooter";
 import { ValidationBody } from "./ValidationBody";
 
+const NearBody = lazy(() => import("../near/NearBody").then((m) => ({ default: m.NearBody })));
+
 // The pages behind the quiet links of the home screen. They are placeholders for now: each says
 // what the page will hold and nothing more (AGENTS.md rule 6, no invented numbers). The full
 // pages are milestones of their own in PLAN.md section 6: M6.4, M6.7 and M8.3.
@@ -26,6 +28,7 @@ export const PAGE_TITLES: Record<PageView, string> = {
   data: "Data",
   about: "About",
   corrections: "Corrections",
+  near: "What's near me",
 };
 
 /** The check and site pages lay themselves out, in web/src/check/. */
@@ -72,6 +75,11 @@ const BODIES: Record<Exclude<BodyView, "leaderboard">, ReactNode> = {
     </>
   ),
   corrections: <CorrectionsBody />,
+  near: (
+    <Suspense fallback={null}>
+      <NearBody />
+    </Suspense>
+  ),
 };
 
 export function Page({ view, findings }: { view: BodyView; findings: FindingsState }) {
@@ -81,11 +89,11 @@ export function Page({ view, findings }: { view: BodyView; findings: FindingsSta
 
   return (
     <article className="page" key={view}>
-      <div className={view === "leaderboard" ? "page-column page-column-wide" : "page-column"}>
+      <div className={view === "leaderboard" || view === "near" ? "page-column page-column-wide" : "page-column"}>
         <h1 ref={title} tabIndex={-1} className="page-title">
           {PAGE_TITLES[view]}
         </h1>
-        <div className="page-body">
+        <div className={view === "near" ? "page-body near-page" : "page-body"}>
           {view === "leaderboard" ? <Leaderboard findings={findings} /> : BODIES[view]}
         </div>
         <p className="mt-8 flex flex-wrap items-center gap-2">
