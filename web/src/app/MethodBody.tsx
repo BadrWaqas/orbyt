@@ -1,3 +1,5 @@
+import { Link } from "./Link";
+
 /** The /method page, in plain words. The full constants and their sources are in METHODS.md. */
 export const METHOD_STEPS = [
   {
@@ -76,7 +78,11 @@ export function MethodBody() {
         We ran the method on 33 US power plants whose stacks measure NOx every hour, for 2023 and
         2024. Seven of the 66 estimates passed every check. Those seven agreed with the monitors with
         no bias we could detect, and they scatter by about 40%, which is where the systematic term
-        comes from. The 13 plants that pass all the isolation checks are on the map as test sites.
+        comes from. The 13 plants that pass all the isolation checks are on the map as test sites.{" "}
+        <Link to="validation" className="page-link">
+          See every estimate against its monitors
+        </Link>
+        .
       </p>
       <p>
         We ran that test twice, once with the wind 100 metres up and once with the wind about 500

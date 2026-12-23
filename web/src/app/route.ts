@@ -5,13 +5,14 @@ import { useSyncExternalStore } from "react";
 //   /                                    the home screen
 //   /explore?m=pollution-hunter          a module
 //   /explore?m=pollution-hunter&f=<id>   a module with one facility open
+//   ...&t=2024-06                        the same, with the time rail on a month (monthLink.ts)
 //   /story                               the scroll story, over the same globe
-//   /leaderboard, /method, /data, /about, /corrections  pages
+//   /leaderboard, /method, /validation, /data, /about, /corrections  pages
 //
 // A link that names a facility always opens Pollution Hunter, whatever its path. Links shared
 // before the home screen existed look like /?f=<id>, and they keep working.
 
-export type PageView = "leaderboard" | "method" | "data" | "about" | "corrections";
+export type PageView = "leaderboard" | "method" | "validation" | "data" | "about" | "corrections";
 export type View = "home" | "module" | "story" | PageView;
 
 export interface Route {
@@ -28,6 +29,7 @@ const FACILITY_PARAM = "f";
 const PAGE_PATHS: Record<PageView, string> = {
   leaderboard: "/leaderboard",
   method: "/method",
+  validation: "/validation",
   data: "/data",
   about: "/about",
   corrections: "/corrections",
@@ -56,7 +58,15 @@ function readRoute(): Route {
 
 const here = () => window.location.pathname + window.location.search;
 
+/** The month a link names on the time rail (monthLink.ts), or null. */
+export function monthInAddress(): string | null {
+  const value = new URLSearchParams(window.location.search).get("t");
+  return value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : null;
+}
+
 let current = readRoute();
+/** The month this page load was opened on, read before the address is tidied below. */
+export const linkedMonth = current.view === "module" ? monthInAddress() : null;
 // An old facility link, or /explore without its module: show the address the view goes by now,
 // so closing the panel later leaves the visitor in the module and not on the home screen.
 if (current.view === "module" && here() !== hrefFor("module", current.selectedId)) {

@@ -1219,6 +1219,263 @@
       "title": "ValidationDetail",
       "type": "object"
     },
+    "ValidationEstimate": {
+      "additionalProperties": false,
+      "description": "One US plant and year. The estimate is null when it failed a quality gate.",
+      "properties": {
+        "all_sources_t": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "days": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estimate_t": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gates_failed": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hi": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "isolated": {
+          "type": "boolean"
+        },
+        "lo": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "monitors_t": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "place": {
+          "type": "string"
+        },
+        "subject_id": {
+          "type": "string"
+        },
+        "unmonitored_flag": {
+          "type": "boolean"
+        },
+        "unmonitored_t": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "year": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "subject_id",
+        "name",
+        "place",
+        "isolated",
+        "year",
+        "passed",
+        "gates_failed",
+        "days",
+        "estimate_t",
+        "lo",
+        "hi",
+        "monitors_t",
+        "all_sources_t",
+        "unmonitored_t",
+        "unmonitored_flag"
+      ],
+      "title": "ValidationEstimate",
+      "type": "object"
+    },
+    "ValidationGroup": {
+      "enum": [
+        "isolated",
+        "all"
+      ],
+      "title": "ValidationGroup",
+      "type": "string"
+    },
+    "ValidationPayload": {
+      "additionalProperties": false,
+      "description": "The check of the method against US stack monitors (PLAN.md 4.9, M4.6).",
+      "properties": {
+        "estimates": {
+          "items": {
+            "$ref": "#/$defs/ValidationEstimate"
+          },
+          "type": "array"
+        },
+        "hours_before_pass": {
+          "type": "integer"
+        },
+        "interval_basis": {
+          "$ref": "#/$defs/IntervalBasis"
+        },
+        "method_version": {
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "n_sites": {
+          "type": "integer"
+        },
+        "sources": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "statistics": {
+          "items": {
+            "$ref": "#/$defs/ValidationStatistic"
+          },
+          "type": "array"
+        },
+        "u_sys": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "wind_level": {
+          "type": "string"
+        },
+        "years": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "module",
+        "method_version",
+        "wind_level",
+        "unit",
+        "interval_basis",
+        "hours_before_pass",
+        "years",
+        "n_sites",
+        "u_sys",
+        "sources",
+        "statistics",
+        "estimates"
+      ],
+      "title": "ValidationPayload",
+      "type": "object"
+    },
+    "ValidationReference": {
+      "description": "What a US estimate is compared with, over the hours before each pass (METHODS.md 7).",
+      "enum": [
+        "monitors",
+        "all_sources"
+      ],
+      "title": "ValidationReference",
+      "type": "string"
+    },
+    "ValidationStatistic": {
+      "additionalProperties": false,
+      "properties": {
+        "bias_pct": {
+          "type": "number"
+        },
+        "correlation": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "group": {
+          "$ref": "#/$defs/ValidationGroup"
+        },
+        "n": {
+          "type": "integer"
+        },
+        "passed_only": {
+          "type": "boolean"
+        },
+        "ratio_max": {
+          "type": "number"
+        },
+        "ratio_min": {
+          "type": "number"
+        },
+        "reference": {
+          "$ref": "#/$defs/ValidationReference"
+        }
+      },
+      "required": [
+        "reference",
+        "group",
+        "passed_only",
+        "n",
+        "bias_pct",
+        "correlation",
+        "ratio_min",
+        "ratio_max"
+      ],
+      "title": "ValidationStatistic",
+      "type": "object"
+    },
     "ValidationYear": {
       "additionalProperties": false,
       "properties": {
@@ -1367,12 +1624,16 @@
     },
     "manifest": {
       "$ref": "#/$defs/Manifest"
+    },
+    "validation": {
+      "$ref": "#/$defs/ValidationPayload"
     }
   },
   "required": [
     "manifest",
     "findings",
-    "finding_detail"
+    "finding_detail",
+    "validation"
   ],
   "title": "Contract",
   "type": "object"

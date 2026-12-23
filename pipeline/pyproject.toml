@@ -21,6 +21,9 @@ dependencies = [
     "xarray>=2026.9.0",
 ]
 
+[project.scripts]
+orbyt = "orbyt.cli:main"
+
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8"]
 

@@ -10,6 +10,7 @@ import { MethodBody } from "./MethodBody";
 import { Link } from "./Link";
 import type { PageView } from "./route";
 import { SiteFooter } from "./SiteFooter";
+import { ValidationBody } from "./ValidationBody";
 
 // The pages behind the quiet links of the home screen. They are placeholders for now: each says
 // what the page will hold and nothing more (AGENTS.md rule 6, no invented numbers). The full
@@ -18,6 +19,7 @@ import { SiteFooter } from "./SiteFooter";
 export const PAGE_TITLES: Record<PageView, string> = {
   leaderboard: "Leaderboard",
   method: "Method",
+  validation: "Validation",
   data: "Data",
   about: "About",
   corrections: "Corrections",
@@ -26,6 +28,7 @@ export const PAGE_TITLES: Record<PageView, string> = {
 const BODIES: Record<PageView, ReactNode> = {
   leaderboard: <Leaderboard />,
   method: <MethodBody />,
+  validation: <ValidationBody />,
   data: <DataBody />,
   about: (
     <>
