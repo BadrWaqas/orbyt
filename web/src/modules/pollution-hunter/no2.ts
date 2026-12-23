@@ -56,6 +56,10 @@ export function loadNo2Layers(): Promise<No2Layers> {
     if (!response.ok) throw new Error(`${LAYERS_URL} answered ${response.status}`);
     return response.json() as Promise<No2Layers>;
   });
+  // A failed request is not kept: the next one to ask, the time rail or the globe, tries again.
+  layersRequest.catch(() => {
+    layersRequest = null;
+  });
   return layersRequest;
 }
 
