@@ -16,6 +16,8 @@ import { SiteFooter } from "./SiteFooter";
 // pages are milestones of their own in PLAN.md section 6: M6.4, M6.7 and M8.3.
 
 export const PAGE_TITLES: Record<PageView, string> = {
+  check: "Check a company",
+  site: "Site",
   leaderboard: "Leaderboard",
   method: "Method",
   data: "Data",
@@ -23,7 +25,10 @@ export const PAGE_TITLES: Record<PageView, string> = {
   corrections: "Corrections",
 };
 
-const BODIES: Record<PageView, ReactNode> = {
+/** The check and site pages lay themselves out, in web/src/check/. */
+type BodyView = Exclude<PageView, "check" | "site">;
+
+const BODIES: Record<BodyView, ReactNode> = {
   leaderboard: <Leaderboard />,
   method: <MethodBody />,
   data: <DataBody />,
@@ -66,7 +71,7 @@ const BODIES: Record<PageView, ReactNode> = {
   corrections: <CorrectionsBody />,
 };
 
-export function Page({ view }: { view: PageView }) {
+export function Page({ view }: { view: BodyView }) {
   // Keyboard and screen reader users land on the new page's title.
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus({ preventScroll: true }), [view]);

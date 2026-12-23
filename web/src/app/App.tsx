@@ -22,6 +22,8 @@ import { Story } from "../story/Story";
 // MapLibre is the heaviest dependency. Loading it as its own chunk lets the text paint first.
 const Globe = lazy(() => import("../globe/Globe").then((m) => ({ default: m.Globe })));
 
+const CheckPages = lazy(() => import("../check/CheckPages").then((m) => ({ default: m.CheckPages })));
+
 // The intro (PLAN.md 9.7): the one orchestrated moment. It belongs to Pollution Hunter and plays
 // when the module opens. The matching animations are in design/index.css under "The intro".
 //
@@ -45,7 +47,7 @@ const INTRO_TAIL_MS = 900; // the last piece's own animation
 const INTRO_SEEN_KEY = "orbyt:intro-seen";
 const GLOBE_MAX_WAIT_MS = 5000; // show whatever the map has by then, tiles or not
 
-const NAV: readonly ("story" | PageView)[] = ["story", "leaderboard", "method", "data", "about"];
+const NAV: readonly ("story" | PageView)[] = ["check", "story", "leaderboard", "method", "data", "about"];
 const NAV_TITLES: Record<"story" | PageView, string> = { story: "Story", ...PAGE_TITLES };
 
 type Intro = "waiting" | "playing" | "done";
@@ -323,7 +325,12 @@ export function App() {
       <OrbitRing half="near" diameter={layout.diameter} />
 
       {!page && <Home shown={view === "home"} layout={layout} onEnter={enterModule} onHue={setHue} />}
-      {page && <Page view={page} />}
+      {(page === "check" || page === "site") && (
+        <Suspense fallback={null}>
+          <CheckPages view={page} />
+        </Suspense>
+      )}
+      {page && page !== "check" && page !== "site" && <Page view={page} />}
       {inStory && (
         <Story
           facts={facts}
@@ -350,9 +357,16 @@ export function App() {
               key={to}
               to={to}
               className="text-button nav-link"
+              aria-label={to === "check" ? NAV_TITLES.check : undefined}
               aria-current={view === to ? "page" : undefined}
             >
-              {NAV_TITLES[to]}
+              {to === "check" ? (
+                <span>
+                  Check<span className="nav-long"> a company</span>
+                </span>
+              ) : (
+                NAV_TITLES[to]
+              )}
             </Link>
           ))}
         </nav>

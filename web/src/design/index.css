@@ -2149,6 +2149,10 @@ main[data-view="story"] .maplibregl-canvas-container {
   .site-nav .text-button {
     padding: 0 6px;
   }
+
+  .nav-long {
+    display: none;
+  }
 }
 
 /* A hidden tab stands still (PLAN.md 9.10). app/visibility.ts sets the attribute. */
