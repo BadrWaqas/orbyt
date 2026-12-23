@@ -16,8 +16,7 @@ https://www.geonames.org/export/):
 
 It writes ``towns.json`` (5,000 people and more, with other names for the larger ones) and
 ``villages.json`` (the rest), which the page loads only when they are needed. The shape is
-columnar and described in docs/near-me.md. Coordinates are rounded to 0.01 degrees, about 1 km:
-they place a town's centre, nothing finer.
+columnar and described in docs/near-me.md. Coordinates are rounded to 0.001 degrees, about 100 m.
 """
 
 from __future__ import annotations
@@ -118,12 +117,14 @@ def build_places(
         region = region_names.get(f"{country}.{c['admin1code']}", "")
         county = region_names.get(f"{country}.{c['admin1code']}.{county_code.get(key, '')}", "")
         county = COUNCIL.sub("", county)
+        # "Newport, Newport" says nothing, "Newport, Wales" does.
+        use_county = country in COUNTY_COUNTRIES and county and fold(county) != fold(c["name"])
         places.append(
             {
                 "id": c["geonameid"],
                 "name": c["name"].strip(),
                 "country": country,
-                "region": (county or region) if country in COUNTY_COUNTRIES else region,
+                "region": county if use_county else region,
                 "county": county,
                 "lat": c["latitude"],
                 "lon": c["longitude"],
@@ -186,8 +187,8 @@ def pack(places: list[dict]) -> dict:
         "licence": LICENCE,
         "regions": regions,
         "names": "\n".join(p["name"] for p in places),
-        "lat": [round(p["lat"] * 100) for p in places],
-        "lon": [round(p["lon"] * 100) for p in places],
+        "lat": [round(p["lat"] * 1000) for p in places],
+        "lon": [round(p["lon"] * 1000) for p in places],
         "rank": [rank(p["population"]) for p in places],
         "aliases": [[i, "|".join(p["aliases"])] for i, p in enumerate(places) if p["aliases"]],
         "ids": [[i, p["id"]] for i, p in enumerate(places) if p["needs_id"]],

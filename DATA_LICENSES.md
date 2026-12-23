@@ -16,7 +16,7 @@ The site shows the credits for the sources in use in the footer of every page, a
 | OpenFreeMap vector tiles | Basemap | Free public tiles. Show the OpenFreeMap, OpenMapTiles and "OpenStreetMap contributors" credit on the map. | M0 |
 | OpenStreetMap | Basemap data | ODbL. Show "OpenStreetMap contributors". | M0 |
 | NASA Black Marble (VIIRS night lights, 2016 composite) via NASA GIBS | Night lights under the globe at low zoom | Free and open. NASA asks for an acknowledgement: credit NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Roman, NASA GSFC, and acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS). Shown in the map's credits, the footer and the About page. Self-hosted copy of zoom 0 to 5, recoloured onto the site's palette. | M7.2 |
-| GeoNames, read from the packages geonamescache 3.0.2 (PyPI) and cities.json 1.1.67 (npm) | Town names and centres for the search on the /near page | CC BY 4.0. Credit GeoNames with a link to geonames.org. The packages' own code licences (MIT for geonamescache) do not cover the data. Changes made: only the register's countries, coordinates rounded to 0.01 degrees, duplicate places merged. | Near me page |
+| GeoNames, read from the packages geonamescache 3.0.2 (PyPI) and cities.json 1.1.67 (npm) | Town names and centres for the search on the /near page | CC BY 4.0. Credit GeoNames with a link to geonames.org. The packages' own code licences (MIT for geonamescache) do not cover the data. Changes made: only the register's countries, coordinates rounded to 0.001 degrees, duplicate places merged. | Near me page |
 
 ## Sources named in the plan, not in use yet
 

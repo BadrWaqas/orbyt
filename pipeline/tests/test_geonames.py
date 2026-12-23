@@ -69,6 +69,11 @@ def test_british_towns_show_their_county():
     assert build([c], [county(c, "X")])[0]["region"] == "Wakefield"
 
 
+def test_a_county_named_like_its_town_gives_way_to_the_nation():
+    c = city(1, "Wakefield", 53.68, -1.5, country="GB", admin1="ENG")
+    assert build([c], [county(c, "X")])[0]["region"] == "England"
+
+
 def test_aliases_keep_names_people_type_and_drop_codes():
     others = ["Cologne", "Koeln", "CGN", "Kel'n", "Кёльн", "gu long", "Colonia"]
     big = city(1, "Köln", 50.9, 6.9, population=1_000_000, others=others)
@@ -88,6 +93,6 @@ def test_pack_is_columnar_and_counts_match():
     packed = geonames.pack(build([city(1, "A", 48.123, 11.456), city(2, "B", 49, 12)]))
     assert packed["regions"] == [["DE", "Bavaria", 2]]
     assert packed["names"] == "A\nB"
-    assert packed["lat"] == [4812, 4900]
-    assert packed["lon"] == [1146, 1200]
+    assert packed["lat"] == [48123, 49000]
+    assert packed["lon"] == [11456, 12000]
     assert packed["licence"] == "CC BY 4.0"
