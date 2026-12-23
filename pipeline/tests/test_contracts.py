@@ -137,3 +137,10 @@ def test_cluster_info_validates_and_is_optional():
     assert c.Finding.model_validate(FINDING).cluster is None
     with pytest.raises(ValidationError):
         c.Finding.model_validate({**FINDING, "cluster": {"n_facilities": 1, "extra": 1}})
+
+
+def test_nan_and_infinity_are_refused():
+    for bad in ("NaN", "Infinity"):
+        ratio = json.loads(f'{{"value": 1.0, "lo": {bad}, "hi": 2.0}}')
+        with pytest.raises(ValidationError):
+            c.Ratio.model_validate(ratio)

@@ -17,7 +17,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class Model(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    # NaN and infinity are not JSON. Python would write them and the browser would fail to parse.
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
 class Basis(StrEnum):
