@@ -84,6 +84,10 @@ test("a name is found in another language, and the match says so", () => {
   assert.equal(firstId("София"), "Sofia, BG");
 });
 
+test("a town that matches by its own name does not show a foreign one", () => {
+  for (const m of searchPlaces(all, "Dublin", label)) assert.equal(m.alias, null, m.place.name);
+});
+
 test("typos are forgiven", () => {
   assert.equal(firstId("Dubiln"), "Dublin, IE");
   assert.equal(firstId("Limmerick"), "Limerick, IE");

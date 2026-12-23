@@ -1,14 +1,15 @@
 import { useMemo } from "react";
 import type { CSSProperties } from "react";
 
+import { SiteLink } from "../check/SiteLink";
 import { sitePath } from "../data/register";
 import { bearingDeg, distanceKm, type Point } from "./geo";
 import type { NearbySite, RadiusKm } from "./nearby";
 import type { Place } from "./places";
 
 // The scope: the visitor in the middle, north up, distance and direction to scale. The faint
-// ground is made of towns and nothing else, one speck each. They thin out over mountains and
-// stop at the coast, so the land shows without a map to download.
+// ground is made of towns and nothing else, one speck each. They are kept dim: only the towns
+// with a name are meant to be read.
 
 const SIZE = 520;
 const C = SIZE / 2;
@@ -75,15 +76,32 @@ export function Scope({ origin, originName, radius, sites, places, hasCheck, act
   }, [places, origin, radius]);
 
   // The numbers of the largest sites, then the largest towns, each only where it has room.
-  const { numbers, names } = useMemo(() => {
+  const { numbers, names, you } = useMemo(() => {
     const taken: Box[] = [
       { x0: C - 8, y0: C - 8, x1: C + 8, y1: C + 8 },
+      { x0: C - 24, y0: 0, x1: C + 24, y1: C - R - 2 },
       ...RINGS[radius].map((km) => {
         const y = C + (km / radius) * R;
         return { x0: C - 26, y0: y - 10, x1: C + 26, y1: y + 10 };
       }),
     ];
     const free = (box: Box) => !taken.some((t) => hits(t, box));
+    // The middle carries the name of the place, beside the dot, above it or below it.
+    const half = originName.length * 4.4 + 4;
+    const middles: [x: number, y: number][] = [
+      [C + 10 + half, C],
+      [C - 10 - half, C],
+      [C, C + 18],
+      [C, C - 18],
+      [C, C + 32],
+      [C, C - 32],
+      [C, C + 48],
+      [C, C - 48],
+    ];
+    const box = ([x, y]: XY): Box => ({ x0: x - half, y0: y - 10, x1: x + half, y1: y + 10 });
+    const dotBoxes = dots.map(({ xy: [x, y], r }): Box => ({ x0: x - r, y0: y - r, x1: x + r, y1: y + r }));
+    const you = middles.find((s) => free(box(s)) && !dotBoxes.some((d) => hits(d, box(s)))) ?? middles[2];
+    taken.push(box(you));
     const numbers: { n: number; x: number; y: number }[] = [];
     for (const d of dots.slice(0, NUMBERED)) {
       const reach = d.r + 11;
@@ -102,7 +120,7 @@ export function Scope({ origin, originName, radius, sites, places, hasCheck, act
       taken.push({ x0: x - 6, y0: y - 9, x1: x + 6, y1: y + 9 });
       numbers.push({ n: d.i + 1, x, y });
     }
-    for (const d of dots) taken.push({ x0: d.xy[0] - d.r, y0: d.xy[1] - d.r, x1: d.xy[0] + d.r, y1: d.xy[1] + d.r });
+    taken.push(...dotBoxes);
     const names: { p: Place; x: number; y: number; end: boolean }[] = [];
     for (const { p, xy, km } of ground.near) {
       if (names.length >= TOWN_LABELS || p.rank < 30) break;
@@ -110,12 +128,12 @@ export function Scope({ origin, originName, radius, sites, places, hasCheck, act
       const width = p.name.length * 7.4 + 8;
       const end = xy[0] > C;
       const x0 = end ? xy[0] - width - 6 : xy[0] + 6;
-      const box = { x0, y0: xy[1] - 10, x1: x0 + width, y1: xy[1] + 10 };
-      if (box.x0 < 4 || box.x1 > SIZE - 4 || !free(box)) continue;
-      taken.push(box);
+      const label = { x0, y0: xy[1] - 10, x1: x0 + width, y1: xy[1] + 10 };
+      if (label.x0 < 4 || label.x1 > SIZE - 4 || !free(label)) continue;
+      taken.push(label);
       names.push({ p, x: end ? xy[0] - 8 : xy[0] + 8, y: xy[1], end });
     }
-    return { numbers, names };
+    return { numbers, names, you };
   }, [dots, ground, radius, originName]);
 
   const active = dots.find((d) => d.s.site.id === activeId) ?? null;
@@ -141,6 +159,9 @@ export function Scope({ origin, originName, radius, sites, places, hasCheck, act
       </text>
       <circle key={`${origin.lat},${origin.lon},${radius}`} className="scope-ping" cx={C} cy={C} r={R} />
       {names.map(({ p, x, y, end }) => (
+        <circle key={`${p.name}${p.lat}dot`} className="scope-town-dot" cx={end ? x + 8 : x - 8} cy={y} r={2} />
+      ))}
+      {names.map(({ p, x, y, end }) => (
         <text key={`${p.name}${p.lat}`} className="scope-town" x={x} y={y + 4} textAnchor={end ? "end" : "start"}>
           {p.name}
         </text>
@@ -148,7 +169,7 @@ export function Scope({ origin, originName, radius, sites, places, hasCheck, act
       {active && <path className="scope-reach" d={`M${C} ${C}L${active.xy[0]} ${active.xy[1]}`} />}
       {/* The largest first, so a small site on top of a large one can still be reached. */}
       {dots.map(({ s, xy, r }) => (
-        <a
+        <SiteLink
           key={s.site.id}
           href={sitePath(s.site)}
           tabIndex={-1}
@@ -161,14 +182,17 @@ export function Scope({ origin, originName, radius, sites, places, hasCheck, act
           {hasCheck(s.site) && <circle className="scope-check" cx={xy[0]} cy={xy[1]} r={r + 4} />}
           <circle className="scope-dot" cx={xy[0]} cy={xy[1]} r={r} />
           <circle cx={xy[0]} cy={xy[1]} r={Math.max(r, 12)} fill="transparent" />
-        </a>
+        </SiteLink>
       ))}
       {numbers.map(({ n, x, y }) => (
         <text key={n} className="scope-number" x={x} y={y + 5}>
           {n}
         </text>
       ))}
-      <circle className="scope-you" cx={C} cy={C} r={4} />
+      <circle className="scope-you" cx={C} cy={C} r={5} />
+      <text className="scope-you-name" x={you[0]} y={you[1] + 5}>
+        {originName}
+      </text>
     </svg>
   );
 }

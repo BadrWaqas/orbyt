@@ -97,8 +97,8 @@ export function Page({ view, findings }: { view: BodyView; findings: FindingsSta
           {view === "leaderboard" ? <Leaderboard findings={findings} /> : BODIES[view]}
         </div>
         <p className="mt-8 flex flex-wrap items-center gap-2">
-          <Link to="module" className="button-secondary">
-            Explore the globe
+          <Link to={view === "near" ? "check" : "module"} className="button-secondary">
+            {view === "near" ? "Check a company" : "Explore the globe"}
           </Link>
           <Link to="home" className="text-button nav-link">
             Back to the start
