@@ -38,7 +38,7 @@ The NOx emission of a subject (a facility, or every register facility within 20 
 
 ## 4. Quality gates
 
-An estimate that fails any gate is published as inconclusive, never as a number.
+An estimate that fails any gate is shown on the site as inconclusive, never as a number. The failed numbers are still in the open for checking: in `docs/validation/`, in section 10 below, and in the detail files of the US test sites (marked `passed: false`).
 
 | Gate | Passes when | Source |
 |---|---|---|
@@ -97,7 +97,7 @@ Results at both wind levels (full tables, including the estimate-by-estimate com
 | Tier 1, every estimate | V1f | 26, median 0.96, 0.65 | 26, median 1.13, 0.86 |
 | Tier 2, every estimate | V1f | 40, median 2.25, 0.88 | 40, median 2.45, 1.06 |
 
-Against the PLAN.md 4.9 pass marks, 500 m wind: the bias (ratio of sums) is inside 20% for every gated set (+6% tier 1 against V1, -3% both tiers against V1f). The correlation is 0.83 for tier 1 against V1 and 0.66 for both tiers against V1f, against 0.47 and 0.63 at 100 m. With 6 or 7 points whose references span a factor of about 2.5, a correlation mostly measures noise, so the log scatter is the number to quote, and it is the same at both levels.
+Against the PLAN.md 4.9 pass marks, 500 m wind: the bias (ratio of sums) is inside 20% for tier 1 against the monitors (+6%, V1) and for both tiers against the whole footprint (-3%, V1f). Both tiers against the monitors alone miss the mark (+26%, V1), because of R S Nelson, where refineries and chemical plants add NOx the monitors do not see. The correlation is 0.83 for tier 1 against V1 and 0.66 for both tiers against V1f, against 0.47 and 0.63 at 100 m. With 6 or 7 points whose references span less than a factor of 3, a correlation mostly measures noise, so the log scatter is the number to quote, and it is the same at both levels.
 
 The estimates that fail a gate spread more at 500 m (tier 1 scatter 0.65 to 0.86). The gates remove them, which is what they are for, but it is also a reason to repeat the null test at 500 m (section 9).
 
@@ -105,7 +105,7 @@ Why only 7 of 66 pass (the same at both levels):
 
 1. Size. No estimate passes when the footprint total is under 4,000 t (0 of 25). 1 of 20 passes at 4,000 to 6,000 t, and 6 of 21 at 6,000 t or more. On real scenes the practical floor is about 6,000 t, against 2,000 to 4,000 t in the synthetic tests of Appendix A. Most of the US validation plants are below it.
 2. Neighbours. Tier 2 fits start the plume downwind of the plant: t0 above 0.5 h in 26 of 40 at 100 m (13 at the 1.5 h bound) and 20 of 40 at 500 m (11 at the bound). A city or industrial area 40 to 90 km away that enters the fan on part of the days adds flux after the source and pushes t0 and q up. Tier 1 has 6 (100 m) and 5 (500 m) of 26 above 0.5 h.
-3. The gates fail the right estimates. At 100 m, tier 1 estimates that fail `poor_fit` or `source_offset` read 1.6 times the footprint with a log scatter of 0.74 (two found no plume at all), and at 500 m 1.9 times with 1.10. At 100 m the 3 that fail only `lifetime_out_of_range` read 0.62 times it, because their lifetimes run to 9 to 12 h; at 500 m the same 3 have lifetimes of 7.4 to 7.5 h (the lifetime shrinks with the faster wind) and pass. The 4 estimates that fail only `low_signal_to_noise` (not the same 4 at each level) read 0.80 times the footprint at 100 m and 1.26 times at 500 m. 4 points are too few to change that gate on.
+3. The gates fail the right estimates. The figures in this point are against the footprint, for the hours of the passes (V1f) at 100 m and for the calendar year (V2f) at 500 m, so compare the two levels with care. At 100 m, tier 1 estimates that fail `poor_fit` or `source_offset` read 1.6 times the footprint with a log scatter of 0.74 (two found no plume at all), and at 500 m 1.9 times with 1.10. At 100 m the 3 that fail only `lifetime_out_of_range` read 0.62 times it, because their lifetimes run to 9 to 12 h; at 500 m the same 3 have lifetimes of 7.4 to 7.5 h (the lifetime shrinks with the faster wind) and pass. The 4 estimates that fail only `low_signal_to_noise` (not the same 4 at each level) read 0.80 times the footprint at 100 m and 1.26 times at 500 m. 4 points are too few to change that gate on.
 
 Why tier 2 reads about 3 times its monitors (worked out with the 100 m wind; at 500 m tier 2 reads a median 2.45 times its whole footprint, the same picture):
 
