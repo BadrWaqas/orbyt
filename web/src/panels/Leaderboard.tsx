@@ -42,7 +42,14 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
         </span>
       </th>
       <td className="num">{f.claimed ? `${formatTonnes(f.claimed.value)} t` : "None"}</td>
-      <td className="num">{f.observed ? `${formatTonnes(f.observed.value)} t` : "No estimate"}</td>
+      <td className="num">
+        {f.observed ? `${formatTonnes(f.observed.value)} t` : "No estimate"}
+        {f.observed && (
+          <span className="row-sub">
+            {formatTonnes(f.observed.lo)} to {formatTonnes(f.observed.hi)}
+          </span>
+        )}
+      </td>
       <td>
         {ratio ? (
           <div className="ratio-cell">
@@ -168,8 +175,9 @@ export function Leaderboard() {
       </div>
       {shown.length === 0 && <p className="text-text-3">Nothing matches these filters.</p>}
       <p className="text-[12px] leading-4 text-text-3">
-        US test sites are compared with their stack monitors and have no verdict. Their interval
-        covers sampling noise only. The other {findings.data.count - rows.length} facilities are on the
+        The interval under each estimate covers sampling noise only. The ratio&apos;s interval adds the 40%
+        systematic uncertainty for European sites, but not for US test sites, which are compared with
+        their stack monitors and have no verdict. The other {findings.data.count - rows.length} facilities are on the
         globe with their reported figures. <Link to="module" className="nav-link">Open the globe</Link>.
       </p>
     </>

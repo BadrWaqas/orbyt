@@ -38,7 +38,7 @@ function NumberPair({ finding }: { finding: Finding }) {
           <p className="label">Satellite estimate</p>
           <p className="observed-number story-pair-number">{formatTonnes(observed.value)} t</p>
           <p className="instrument-note">
-            {formatTonnes(observed.lo)} to {formatTonnes(observed.hi)}
+            {formatTonnes(observed.lo)} to {formatTonnes(observed.hi)}, 95% sampling interval
           </p>
         </div>
       </div>

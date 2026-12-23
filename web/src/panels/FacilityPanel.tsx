@@ -208,15 +208,15 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
               )}
             </>
           ) : (
-            <p className="mt-1 flex h-12 items-center text-text-3">No estimate yet</p>
+            <p className="mt-1 flex h-12 items-center text-text-3">No estimate</p>
           )}
         </div>
       </div>
       {period.note && <p className="record-source mt-2">{period.note}</p>}
       {observed && (
         <p className="mt-3 text-[12px] leading-4 text-text-3">
-          Satellite-based estimate. The interval covers sampling noise only. Checked against US stack
-          monitors, estimates that pass every quality check scatter by about 40% more than that.
+          Satellite-based estimate. The interval covers sampling noise only. From a test
+          at US power plants we add a further 40% systematic uncertainty before any verdict.
         </p>
       )}
       <VerdictBlock finding={finding} />

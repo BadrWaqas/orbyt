@@ -52,8 +52,8 @@ export function DataBody() {
   return (
     <>
       <p>
-        Every number on Orbyt Earth is in a file you can download and check. The files are plain and
-        open, and you can use them for anything, with the credit under &quot;Sources&quot; below.
+        Every facility figure on Orbyt Earth is in a file you can download and check. If you reuse the
+        files, keep the credits under &quot;Sources&quot; below. Each source keeps its own terms.
       </p>
       {manifest.status === "ready" && module && (
         <p className="text-[14px] leading-5 text-text-3">
@@ -74,15 +74,16 @@ export function DataBody() {
         ))}
       </ul>
       <p>
-        Each facility with a satellite estimate also has a detail file, at{" "}
-        <code>{BASE}/finding/&lt;finding_id&gt;.json</code>. It holds the stacked curve, the daily
-        detections and the rolling estimates.
+        Each facility also has a detail file, at{" "}
+        <code>{BASE}/finding/&lt;finding_id&gt;.json</code>. It holds the reported figures by
+        year and, where we ran the method, the checks, the stacked curve, the days used and the
+        rolling estimates.
       </p>
 
       <h2>Columns</h2>
       <p>
-        There is one row for each facility and year. A blank cell means the value does not exist,
-        for example no estimate where the quality checks failed. Tonnes are NOx expressed as NO
+        There is one row for each facility, for the year in the period column. A blank cell means
+        there is no value, for example no estimate where the method was not run or a quality check failed. Tonnes are NOx expressed as NO
         <sub>2</sub> mass. Intervals marked &quot;sampling&quot; cover the noise from the days used and
         not the systematic uncertainty.
       </p>
@@ -91,8 +92,9 @@ export function DataBody() {
       <h2>Sources</h2>
       <ul>
         <li>Satellite NO<sub>2</sub>: {NO2_ATTRIBUTION}.</li>
-        <li>Reported emissions, Europe: EEA Industrial Reporting database, under the EEA&apos;s open data terms.</li>
-        <li>US stack monitors: EPA Clean Air Markets Program Data, a US government work in the public domain.</li>
+        <li>Reported emissions, Europe: EEA Industrial Reporting database, European Environment Agency.</li>
+        <li>US stack monitors: EPA Clean Air Markets Program Data, read from PUDL (Catalyst Cooperative, CC BY 4.0).</li>
+        <li>Other US sources near the test sites: EPA National Emissions Inventory 2023.</li>
         <li>Wind: ERA5 hourly, Copernicus Climate Change Service.</li>
       </ul>
       <p>
