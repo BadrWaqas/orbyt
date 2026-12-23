@@ -2122,3 +2122,23 @@ html[data-hidden] *::after {
   color: var(--text);
   font-weight: 600;
 }
+/* The narrowest phones, and a page zoomed to 400 percent: nothing runs off the side. */
+.filters label,
+.filters select {
+  max-width: 100%;
+}
+
+.page-body code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 359px) {
+  .site-nav .text-button {
+    padding: 0 2px;
+  }
+
+  .fields th {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
