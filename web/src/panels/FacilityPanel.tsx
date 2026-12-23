@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { EstimateSeries } from "../charts/EstimateSeries";
 import { ReportedSeriesChart, ReportedSeriesTable } from "../charts/ReportedSeries";
 import { useFindingDetail } from "../data/findings";
 import { BASIS_LABEL, countryName, formatTonnes } from "../data/format";
@@ -7,6 +8,7 @@ import { sharePath } from "../data/slug.mjs";
 import type { Finding } from "../data/types";
 import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
 import { Evidence } from "./Evidence";
+import { FigureVersion, GapCaveat } from "./FindingNotes";
 import { MethodDrawer } from "./MethodDrawer";
 import { ClusterNote, DetectionNote, ValidationCheck } from "./ValidationCheck";
 import { SheetHandle, SNAP_CSS, type Snap } from "./SheetHandle";
@@ -218,6 +220,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
         </p>
       )}
       <VerdictBlock finding={finding} />
+      <GapCaveat finding={finding} detail={detail.status === "ready" && detail.data.id === finding.id ? detail.data : null} />
       {finding.cluster && <ClusterNote cluster={finding.cluster} />}
       <MethodDrawer finding={finding} />
       {finding.detection && <DetectionNote detection={finding.detection} />}
@@ -240,6 +243,11 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
             year={period.label}
           />
         )}
+
+      {/* Only where the year on show has a number: an inconclusive finding stays without one. */}
+      {observed && detail.status === "ready" && detail.data.id === finding.id && detail.data.rolling && (
+        <EstimateSeries rolling={detail.data.rolling} reported={detail.data.reported_series} />
+      )}
 
       <section className="mt-5 border-t border-hairline pt-2">
         <div className="flex items-center justify-between gap-2">
@@ -326,6 +334,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
         <p className="axis-text mt-3 [overflow-wrap:anywhere]">
           {us ? subject.register_id : `Register ID ${subject.register_id}`}
         </p>
+        <FigureVersion finding={finding} />
       </section>
     </>
   );

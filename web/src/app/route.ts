@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 //   /                                    the home screen
 //   /explore?m=pollution-hunter          a module
 //   /explore?m=pollution-hunter&f=<id>   a module with one facility open
+//   ...&t=2024-06                        the same, with the time rail on a month (monthLink.ts)
 //   /story                               the scroll story, over the same globe
 //   /leaderboard, /method, /validation, /data, /about, /corrections  pages
 //
@@ -57,7 +58,15 @@ function readRoute(): Route {
 
 const here = () => window.location.pathname + window.location.search;
 
+/** The month a link names on the time rail (monthLink.ts), or null. */
+export function monthInAddress(): string | null {
+  const value = new URLSearchParams(window.location.search).get("t");
+  return value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : null;
+}
+
 let current = readRoute();
+/** The month this page load was opened on, read before the address is tidied below. */
+export const linkedMonth = current.view === "module" ? monthInAddress() : null;
 // An old facility link, or /explore without its module: show the address the view goes by now,
 // so closing the panel later leaves the visitor in the module and not on the home screen.
 if (current.view === "module" && here() !== hrefFor("module", current.selectedId)) {

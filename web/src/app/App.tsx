@@ -13,8 +13,9 @@ import { TimeRail, useNo2Layers } from "../panels/TimeRail";
 import { EarthHalo, Home, OrbitRing } from "./Home";
 import { homeLayout, STORY_FLIGHT_MS, STORY_PANEL_LEAD_MS } from "./layout";
 import { Link } from "./Link";
+import { useMonthLink } from "./monthLink";
 import { Page, PAGE_TITLES } from "./Page";
-import { navigate, selectFacility, useRoute, type PageView } from "./route";
+import { linkedMonth, navigate, selectFacility, useRoute, type PageView } from "./route";
 import type { ChapterView } from "../globe/Globe";
 import { chapters, type ChapterFacts } from "../story/chapters";
 import { Story } from "../story/Story";
@@ -89,6 +90,7 @@ export function App() {
   const onGlobe = view === "home" || inModule;
   const page = onGlobe ? null : (view as PageView);
   const select = selectFacility;
+  useMonthLink(view === "module", selectedId);
 
   useEffect(() => {
     const here = inStory ? "Story" : inModule ? "Pollution Hunter" : page ? PAGE_TITLES[page] : null;
@@ -177,7 +179,7 @@ export function App() {
 
   // The intro.
   const [intro, setIntro] = useState<Intro>(() =>
-    introWanted(inModule && !inStory, selectedId !== null) ? "waiting" : "done",
+    introWanted(inModule && !inStory, selectedId !== null || linkedMonth !== null) ? "waiting" : "done",
   );
   const [introTimes, setIntroTimes] = useState(INTRO_AT_MS);
   const introRuns = useRef(intro !== "done").current; // fixed for this page view
@@ -263,7 +265,7 @@ export function App() {
   // The hero belongs to the module's opening view. It steps aside once the visitor zooms in or
   // opens a facility, and a short prompt takes its place.
   const [zoomedIn, setZoomedIn] = useState(false);
-  const [hasSelected, setHasSelected] = useState(selectedId !== null);
+  const [hasSelected, setHasSelected] = useState(selectedId !== null || linkedMonth !== null);
   if (selectedId && !hasSelected) setHasSelected(true);
   const explored = zoomedIn || hasSelected;
   const noteZoom = useCallback(() => setZoomedIn(true), []);
