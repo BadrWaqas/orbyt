@@ -118,13 +118,13 @@ function exact(tokens: string[], list: string[]): number {
 
 function close(tokens: string[], list: string[]): number {
   for (const t of tokens) {
-    if (t.length < 4) continue;
+    if (t.length < 5) continue; // in a short word one letter is too much: "Drax" is not "Dráva"
     const max = t.length >= 8 ? 2 : 1;
     for (const w of list) {
       if (w.length < 3) continue;
       if (editDistance(t, w, max) <= max) return 1;
       // Still typing: compare with the start of a longer word.
-      if (w.length > t.length && editDistance(t, w.slice(0, t.length), max) <= max) return 1;
+      if (t.length >= 6 && w.length > t.length && editDistance(t, w.slice(0, t.length), max) <= max) return 1;
     }
   }
   return 0;

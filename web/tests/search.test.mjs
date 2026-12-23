@@ -52,6 +52,8 @@ test("every site can be found by its own name", () => {
 
 test("nonsense finds nothing, and one letter does not search", () => {
   assert.equal(search(index, "zzqxkv").total, 0);
+  assert.equal(search(index, "Drax").total, 0);
+  assert.ok(all("moneypont").some((s) => /Moneypoint/.test(s.name)));
   assert.deepEqual(search(index, "a").tokens, []);
   assert.deepEqual(search(index, "  ").tokens, []);
 });

@@ -12,7 +12,9 @@ export function NotFound({ query }: { query: string }) {
   return (
     <section className="check-none" aria-labelledby="check-none-title">
       <h2 id="check-none-title">No site found for &ldquo;{query}&rdquo;</h2>
-      {outside && <p className="check-none-lead">{outside}</p>}
+      <p className="check-none-lead">
+        {outside ?? "Looking for a site in the UK or Norway? Their figures in this register end in 2019 and 2017, so they are not in this search."}
+      </p>
       <p className="check-none-lead">
         This does not mean it emits nothing. Only large industrial sites have to report.
       </p>
