@@ -167,6 +167,12 @@ def patch_path(out_dir: Path, subject_id: str, op: Overpass) -> Path:
     return out_dir / subject_id / f"{op.day:%Y%m%d}_{op.image_id}.npz"
 
 
+def cached_patch(patch_dir: Path, day: str, image_id: str) -> Path:
+    """The cached patch of one wind row. ``day`` is YYYY-MM-DD. A day can hold two patches when
+    Earth Engine has reprocessed an image, so the image id picks the right one."""
+    return patch_dir / f"{day.replace('-', '')}_{image_id}.npz"
+
+
 def save_patch(
     path: Path, field: np.ndarray, lats: np.ndarray, lons: np.ndarray, op: Overpass
 ) -> None:

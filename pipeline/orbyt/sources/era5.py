@@ -268,6 +268,18 @@ def read_winds(path: Path) -> list[DayWind]:
     return [DayWind(**d) for d in doc["days"]]
 
 
+def day_metas(files: list[Path]) -> list[dict[str, Any]]:
+    """The metadata of the cached patches, one image per UTC day, oldest first.
+
+    The same choice as the extraction (extract.one_per_day), so a day whose image was
+    reprocessed and cached again is not used twice.
+    """
+    from orbyt.modules.pollution_hunter import extract
+
+    overpasses = [extract.Overpass(**extract.load_patch(f)[3]) for f in files]
+    return [asdict(op) for op in extract.one_per_day(overpasses)]
+
+
 def winds_for_subject(subject_id: str, out_dir: Path | None = None, log=print) -> Path:
     """Fetch and cache the wind for every cached day of a subject. Returns the wind.json path."""
     from orbyt.modules.pollution_hunter import extract
@@ -278,7 +290,7 @@ def winds_for_subject(subject_id: str, out_dir: Path | None = None, log=print) -
     files = sorted((out_dir / subject_id).glob("*.npz"))
     if not files:
         raise SystemExit(f"no cached patches for {subject_id}, run extract first")
-    metas = [extract.load_patch(f)[3] for f in files]
+    metas = day_metas(files)
     from orbyt.sources import gee
 
     gee.init()

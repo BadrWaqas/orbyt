@@ -45,12 +45,12 @@ def subject_ids(path: Path = eu_set.SUBJECTS_JSON) -> list[str]:
 
 
 def _winds_current(out_dir: Path, subject_id: str, level: str = "100m") -> bool:
-    """True when the wind file of that level holds a row for every cached patch."""
+    """True when the wind file of that level holds a row for every day with a cached patch."""
     path = era5.wind_path(out_dir, subject_id, level)
     if not path.exists():
         return False
-    n_patches = len(list((out_dir / subject_id).glob("*.npz")))
-    return len(json.loads(path.read_text(encoding="utf-8"))["days"]) >= n_patches
+    n_days = len({p.name[:8] for p in (out_dir / subject_id).glob("*.npz")})
+    return len(json.loads(path.read_text(encoding="utf-8"))["days"]) >= n_days
 
 
 def run_subject(

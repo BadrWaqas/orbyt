@@ -74,8 +74,8 @@ def daily_fluxes(
     """[n_days, len(yr), len(t)] flux density in mol per m per s, one slice per day."""
     out = []
     for d in days:
-        files = sorted(patch_dir.glob(f"{d.day.replace('-', '')}_*.npz"))
-        field, lats, lons, _ = extract.load_patch(files[0])
+        path = extract.cached_patch(patch_dir, d.day, d.image_id)
+        field, lats, lons, _ = extract.load_patch(path)
         out.append(
             daily_flux_density(
                 field,
