@@ -146,6 +146,8 @@ def main() -> None:
             _log({"subject_id": sid, "step": "failed", "error": f"{type(exc).__name__}: {exc}"})
             failed.append(sid)
     print(f"done: {len(ids) - len(failed)} of {len(ids)} subjects; failed: {failed or 'none'}")
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
