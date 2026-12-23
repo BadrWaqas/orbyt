@@ -1464,6 +1464,10 @@ main[data-view="home"] .home[data-kind="stack"] .home-flow {
   background: linear-gradient(transparent calc(var(--home-title-top) - 80px), var(--void) calc(var(--home-title-top) + 40px));
 }
 
+.home[data-kind="stack"] .hero-title {
+  font-size: min(var(--size-display), 52px); /* each line stays whole in the 600 px column */
+}
+
 .home[data-kind="stack"] .home-lead {
   margin-top: 12px;
   font-size: 16px;
@@ -2459,6 +2463,7 @@ main:not([data-view="home"]) .home-planned {
 @media (min-width: 768px) {
   .time-rail {
     left: calc(var(--margin-outer) + 272px + 16px); /* beside the legend */
+    bottom: 48px; /* over the map's credits line, which reaches under it */
     right: auto;
     width: min(560px, calc(100% - var(--margin-outer) * 2 - 272px - 16px - 420px - 24px));
     min-width: 320px;
