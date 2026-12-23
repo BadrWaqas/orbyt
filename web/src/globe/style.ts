@@ -1,9 +1,10 @@
 import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
 
-// Night-side Earth. Colours mirror the --earth-* tokens in design/tokens.css (PLAN.md 9.2).
-// MapLibre paints on a WebGL canvas and cannot read CSS variables, so they are repeated here.
-const OCEAN = "#04070B";
-const LAND = "#0C1219";
+// The night-side Earth close in (PLAN.md 9.2). Ocean and land are a step bluer and lighter than the
+// --earth-* tokens, which the panel's plume frames are laid over, so they carry on from the picture
+// of the Earth without a jump (docs/globe-look.md).
+const OCEAN = "#06101A";
+const LAND = "#11171E";
 const BORDER = "#2A3440";
 const LABEL = "#8A94A3";
 const LABEL_MINOR = "#7D8794";
@@ -16,67 +17,65 @@ export const FIRST_LABEL_LAYER_ID = "label-country-major";
 const TILES = "https://tiles.openfreemap.org";
 const placeName: ExpressionSpecification = ["coalesce", ["get", "name_en"], ["get", "name"]];
 
-// Night lights (M7.2, PLAN.md 3.1): NASA Black Marble, self-hosted and recoloured onto the
-// night palette by pipeline/orbyt/sources/black_marble.py. The low zoom base: from orbit the
-// cities glow under the NO2, and as the camera comes down the vector map takes over, so the
-// lights never turn into enlarged pixels at street level.
-export const NIGHT_TILES_PATH = "/tiles/night/{z}/{x}/{y}.png";
-export const NIGHT_TILES_MAX_ZOOM = 5;
-export const NIGHT_ATTRIBUTION = "Night lights: NASA Black Marble";
-const NIGHT_FADE_FROM_ZOOM = 5;
-const NIGHT_FADE_TO_ZOOM = 7.5;
+// The Earth from orbit: Natural Earth's land cover, relief and sea floor, graded down to a cool
+// night, with the city lights of NASA Black Marble in the same picture. Self-hosted, made by
+// pipeline/orbyt/sources/earth.py. It is kept dark and blue on purpose: the NO2 is added to it
+// as warm light, so the only warm colour on the globe is the data, and the legend stays true.
+// Close in the vector map takes over: first its crisp coast, then its land.
+export const EARTH_TILES_PATH = "/tiles/earth/{z}/{x}/{y}.webp";
+export const EARTH_TILES_MAX_ZOOM = 4;
+export const EARTH_ATTRIBUTION = "Made with Natural Earth | Night lights: NASA Black Marble";
+const EARTH_FADE_FROM_ZOOM = 5;
+const EARTH_FADE_TO_ZOOM = 7.5;
+const COAST_FROM_ZOOM = 3.5;
+const COAST_TO_ZOOM = 5;
 
 export const nightStyle: StyleSpecification = {
   version: 8,
   name: "Orbyt night",
   projection: { type: "globe" },
-  sky: {
-    // Kept well below 1 so the haze reads as a thin limb glow and never hides the map.
-    "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.3, 5, 0.3, 7, 0],
-  },
-  // Anchored to the viewport so the lit limb stays put while the globe spins underneath it.
-  light: { anchor: "viewport", position: [1.5, 60, 50] },
+  // The air along the limb is drawn with the daylight (globe/daylight.ts), so MapLibre's own
+  // atmosphere, a full screen pass that greys the lit side, stays off.
+  sky: { "atmosphere-blend": 0 },
   glyphs: `${TILES}/fonts/{fontstack}/{range}.pbf`,
   sources: {
     openmaptiles: { type: "vector", url: `${TILES}/planet` },
-    night: {
+    earth: {
       type: "raster",
-      tiles: [NIGHT_TILES_PATH],
-      tileSize: 256,
+      tiles: [EARTH_TILES_PATH],
+      tileSize: 512,
       minzoom: 0,
-      maxzoom: NIGHT_TILES_MAX_ZOOM,
-      attribution: NIGHT_ATTRIBUTION,
+      maxzoom: EARTH_TILES_MAX_ZOOM,
+      attribution: EARTH_ATTRIBUTION,
     },
   },
   layers: [
     { id: "land", type: "background", paint: { "background-color": LAND } },
     {
-      // The lights lie over the land colour and under the water, so the coast stays crisp. Where
-      // there is no light the tile is the land colour itself, so only the lights show.
-      id: "night-lights",
+      id: "earth",
       type: "raster",
-      source: "night",
+      source: "earth",
+      maxzoom: EARTH_FADE_TO_ZOOM,
       paint: {
         "raster-resampling": "linear",
         "raster-fade-duration": 300,
-        "raster-opacity": [
-          "interpolate",
-          ["linear"],
-          ["zoom"],
-          NIGHT_FADE_FROM_ZOOM,
-          1,
-          NIGHT_FADE_TO_ZOOM,
-          0,
-        ],
+        "raster-opacity": ["interpolate", ["linear"], ["zoom"], EARTH_FADE_FROM_ZOOM, 1, EARTH_FADE_TO_ZOOM, 0],
       },
     },
     {
+      // From orbit the picture has its own sea, so the vector water waits until the camera is
+      // close enough to need a sharper coast.
       id: "water",
       type: "fill",
       source: "openmaptiles",
       "source-layer": "water",
+      minzoom: COAST_FROM_ZOOM,
       filter: ["!=", ["get", "brunnel"], "tunnel"],
-      paint: { "fill-color": OCEAN, "fill-antialias": true },
+      paint: {
+        "fill-color": OCEAN,
+        "fill-antialias": true,
+        "fill-opacity": ["interpolate", ["linear"], ["zoom"], COAST_FROM_ZOOM, 0, COAST_TO_ZOOM, 1],
+      },
     },
     {
       id: "boundary-country",

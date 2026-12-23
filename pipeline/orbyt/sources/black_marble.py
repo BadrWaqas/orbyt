@@ -1,8 +1,10 @@
 """NASA Black Marble night lights from GIBS, self-hosted as map tiles (M7.2, PLAN.md 3.1).
 
-GIBS serves the VIIRS night lights composite as Web Mercator tiles. The site hosts its own copy
-of zoom 0 to ``MAX_ZOOM`` (PLAN.md 7.1: nothing the site shows should depend on a server it does
-not control), turned from the greyscale composite into the night-side palette of PLAN.md 9.2:
+GIBS serves the VIIRS night lights composite as Web Mercator tiles. This keeps a local copy of
+zoom 0 to ``MAX_ZOOM`` under data/, and ``earth.py`` paints the lights into the picture of the
+Earth the site hosts (PLAN.md 7.1: nothing the site shows should depend on a server it does not
+control). The tiles are turned from the greyscale composite into the night-side palette of
+PLAN.md 9.2:
 the ocean colour where there is no light, the lights as a pale warm white on top.
 
     uv run python -m orbyt.sources.black_marble
@@ -23,7 +25,7 @@ import numpy as np
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-OUT_DIR = REPO_ROOT / "web" / "public" / "tiles" / "night"
+OUT_DIR = REPO_ROOT / "data" / "tiles" / "night"
 
 # VIIRS_Night_Lights: the lights alone on black, one composite dated 2016-01-01 in the
 # epsg3857 "best" endpoint. {z}/{row}/{col}, 256 px PNG.

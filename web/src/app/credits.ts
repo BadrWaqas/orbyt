@@ -26,6 +26,7 @@ export const CREDITS: readonly { label: string; text: string }[] = [
     text: "US EPA Clean Air Markets Program Data and National Emissions Inventory, with the CAMPD series read from PUDL (Catalyst Cooperative, CC BY 4.0)",
   },
   { label: "Base map", text: "OpenStreetMap contributors, OpenFreeMap, OpenMapTiles" },
+  { label: "The Earth from orbit", text: "Made with Natural Earth" },
   {
     label: "Night lights",
     text: "NASA Black Marble (VIIRS), served through NASA Global Imagery Browse Services (GIBS)",
