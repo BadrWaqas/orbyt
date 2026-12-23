@@ -30,4 +30,5 @@ export const CREDITS: readonly { label: string; text: string }[] = [
     label: "Night lights",
     text: "NASA Black Marble 2016. NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA GSFC. Imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)",
   },
+  { label: "Town names", text: "GeoNames (geonames.org), CC BY 4.0" },
 ];

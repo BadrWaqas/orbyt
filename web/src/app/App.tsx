@@ -34,6 +34,20 @@ const Globe = lazy(() =>
 /** The map's code did not arrive. Any other error from the globe means it could not run. */
 class GlobeNotLoaded extends Error {}
 
+/** A page whose code did not arrive. */
+function PageNotLoaded() {
+  return (
+    <p className="globe-notice" role="status">
+      This page did not load.{" "}
+      <button type="button" onClick={() => window.location.reload()}>
+        Reload the page
+      </button>
+    </p>
+  );
+}
+
+const CheckPages = lazy(() => import("../check/CheckPages").then((m) => ({ default: m.CheckPages })));
+
 // The intro (PLAN.md 9.7): the one orchestrated moment. It belongs to Pollution Hunter and plays
 // when the module opens. The matching animations are in design/index.css under "The intro".
 //
@@ -54,7 +68,7 @@ const INTRO_TAIL_MS = 900; // the last piece's own animation
 const INTRO_SEEN_KEY = "orbyt:intro-seen";
 const GLOBE_MAX_WAIT_MS = 5000; // show whatever the map has by then, tiles or not
 
-const NAV: readonly ("story" | PageView)[] = ["story", "leaderboard", "method", "data", "about"];
+const NAV: readonly ("story" | PageView)[] = ["check", "story", "leaderboard", "method", "data", "about"];
 const NAV_TITLES: Record<"story" | PageView, string> = { story: "Story", ...PAGE_TITLES };
 
 type Intro = "waiting" | "playing" | "done";
@@ -344,9 +358,16 @@ export function App() {
               key={to}
               to={to}
               className="text-button nav-link"
+              aria-label={to === "check" ? NAV_TITLES.check : undefined}
               aria-current={view === to ? "page" : undefined}
             >
-              {NAV_TITLES[to]}
+              {to === "check" ? (
+                <span>
+                  Check<span className="nav-long"> a company</span>
+                </span>
+              ) : (
+                NAV_TITLES[to]
+              )}
             </Link>
           ))}
         </nav>
@@ -388,7 +409,14 @@ export function App() {
           failure={globeFailure}
         />
       )}
-      {page && <Page view={page} findings={findings} />}
+      {(page === "check" || page === "site") && (
+        <Boundary fallback={<PageNotLoaded />}>
+          <Suspense fallback={null}>
+            <CheckPages view={page} />
+          </Suspense>
+        </Boundary>
+      )}
+      {page && page !== "check" && page !== "site" && <Page view={page} findings={findings} />}
       {inStory && globeFailure && <GlobeNotice failure={globeFailure} className="story-notice" />}
       {inStory && (
         <Story

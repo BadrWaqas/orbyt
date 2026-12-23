@@ -1618,13 +1618,15 @@ main:not([data-view="home"]) .home-planned {
   position: absolute;
   inset: 0;
   overflow: hidden auto;
-  padding: 0 var(--margin-outer) 72px;
+  padding: 104px var(--margin-outer) 72px;
+  isolation: isolate; /* so the picture of the Earth stays under everything on the page */
 }
 
 .page::before {
   --earth: clamp(900px, 118vw, 1900px);
   content: "";
   position: absolute;
+  z-index: -1;
   left: 50%;
   top: calc(var(--earth) * -1.06 + 292px); /* its lower edge is this far down */
   width: calc(var(--earth) * 1.12);
@@ -1648,7 +1650,7 @@ main:not([data-view="home"]) .home-planned {
 .page-title {
   display: flex;
   align-items: flex-end;
-  min-height: 228px;
+  min-height: 124px;
   font-weight: 600;
   font-stretch: 118%;
   font-size: var(--size-page);
@@ -1664,7 +1666,7 @@ main:not([data-view="home"]) .home-planned {
   }
 
   .page-title {
-    min-height: 176px;
+    min-height: 72px;
   }
 }
 
@@ -2907,6 +2909,10 @@ main[data-view="story"] .maplibregl-canvas-container {
 
   .site-nav .text-button {
     padding: 0 6px;
+  }
+
+  .nav-long {
+    display: none;
   }
 }
 

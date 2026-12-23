@@ -1,0 +1,742 @@
+/* "Check a company": the search at /check and one site's result at /site/... (docs/company-check.md).
+   Colours, type and controls come from design/. Only layout is set here. */
+
+.check-page,
+.site-page {
+  scrollbar-gutter: stable;
+  /* No stars behind these pages: a star over the map or a chart would read as a data point. */
+  background: var(--void);
+}
+
+/* ---------------------------------------------------------------- the search page */
+.check-layout {
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.check-main {
+  position: relative;
+  min-width: 0;
+  max-width: 640px;
+}
+
+.check-title {
+  font-weight: 600;
+  font-stretch: 112%;
+  font-size: var(--size-page);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.check-intro {
+  max-width: 34em;
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--text-2);
+}
+
+.check-form {
+  margin-top: 32px;
+}
+
+.check-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.check-box {
+  position: relative;
+}
+
+.check-box > svg {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.check-box svg,
+.site-back svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The one thing to do on this page, so it is the largest control on the site. */
+.check-input.field {
+  min-height: 64px;
+  padding: 0 56px 0 54px;
+  font-size: 21px;
+  line-height: 28px;
+}
+
+.check-input.field:focus {
+  border-color: var(--focus);
+}
+
+.check-clear {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+
+.check-examples {
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.check-examples ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.check-examples button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.check-examples button:hover {
+  border-color: var(--text-2);
+  background: var(--raised);
+}
+
+.check-what {
+  margin-top: 48px;
+  color: var(--text-2);
+}
+
+.check-what h2 {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.check-what dl {
+  margin-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+.check-what dl > div {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr);
+  column-gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.check-what dt {
+  color: var(--text);
+}
+
+.check-main .site-footer {
+  margin-top: 96px;
+}
+
+.check-loading {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.check-loading .skeleton-block {
+  height: 56px;
+}
+
+.check-notice,
+.check-close {
+  margin-top: 28px;
+}
+
+.check-close {
+  color: var(--text-2);
+}
+
+.check-group {
+  margin-top: 28px;
+}
+
+.check-group-head {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.check-group-title {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.check-group-note {
+  margin-top: 4px;
+  max-width: 62ch;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.check-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 20px;
+  margin: 0 -12px;
+  padding: 12px;
+  border-radius: var(--radius-panel);
+  color: var(--text);
+}
+
+.check-row {
+  position: relative;
+}
+
+.check-row + .check-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 12px auto;
+  border-top: 1px solid var(--hairline);
+}
+
+.check-row:hover,
+.check-row[aria-selected="true"] {
+  background: var(--raised);
+}
+
+.check-row[aria-selected="true"] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.check-row-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.check-row-place {
+  grid-column: 1;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.check-row-former {
+  display: block;
+  font-family: var(--family-record);
+}
+
+.check-row-values {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  text-align: right;
+  font-size: 14px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.check-value-gas {
+  color: var(--text-3);
+  font-stretch: 88%;
+}
+
+.check-value-number {
+  display: inline-block;
+  min-width: 7.2em;
+  font-family: var(--family-record);
+  font-size: 16px;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ledger);
+}
+
+.check-value-doubt {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-2);
+}
+
+.check-value-none {
+  display: inline-block;
+  min-width: 7.2em;
+  color: var(--text-3);
+}
+
+.check-more {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.check-foot {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+/* Nothing found */
+.check-none {
+  margin-top: 32px;
+  color: var(--text-2);
+}
+
+.check-none h2 {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.check-none h3 {
+  margin-top: 28px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.check-none p,
+.check-none ul {
+  margin-top: 8px;
+}
+
+.check-none-lead {
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--text);
+}
+
+.check-none ul,
+.site-section-body ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.check-none li + li {
+  margin-top: 6px;
+}
+
+.check-limits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 48px;
+  margin: 12px 0 16px;
+}
+
+.check-limits dt {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.check-limits dd {
+  font-family: var(--family-record);
+  font-size: 32px;
+  line-height: 40px;
+  color: var(--ledger);
+  font-variant-numeric: lining-nums;
+}
+
+.check-none .check-none-source {
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* The map of every site. Beside the search on a wide window, not shown on a small one. */
+.check-figure {
+  display: none;
+}
+
+.check-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 1080px) {
+  .check-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
+    column-gap: 72px;
+  }
+
+  .check-figure {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 150px);
+    min-height: 420px;
+  }
+
+  .check-map {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .check-figure figcaption {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text-2);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .check-map {
+    opacity: 0;
+    transition: opacity 600ms ease-out;
+  }
+
+  .check-map[data-ready="true"] {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------- one site */
+.site-column {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.site-back .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: -10px;
+}
+
+.site-head {
+  margin-top: 8px;
+}
+
+.site-head h1 {
+  max-width: 22em;
+  font-weight: 600;
+  font-stretch: 112%;
+  font-size: clamp(30px, 4.4vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.site-place {
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.site-sector,
+.site-register-name {
+  margin-top: 2px;
+  color: var(--text-2);
+}
+
+.site-register-name span {
+  font-family: var(--family-record);
+  color: var(--ledger);
+}
+
+.site-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.site-section {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline);
+}
+
+.site-section h2 {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+}
+
+.site-section-body {
+  margin-top: 16px;
+  max-width: 100%;
+  color: var(--text-2);
+}
+
+.site-section-body > p,
+.site-section-body > ul {
+  max-width: 66ch;
+}
+
+.site-section-body > * + * {
+  margin-top: 16px;
+}
+
+.site-gases {
+  display: grid;
+  gap: 48px 40px;
+}
+
+.site-gas {
+  min-width: 0;
+}
+
+.site-gas h3 {
+  color: var(--text-2);
+}
+
+.site-number {
+  margin-top: 4px;
+  font-size: clamp(44px, 5vw, 60px);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.site-number-none {
+  font-size: 32px;
+  line-height: 48px;
+  color: var(--text-2);
+}
+
+.site-gas .record-source {
+  margin-top: 6px;
+}
+
+.site-note,
+.site-gas-note,
+.site-source,
+.site-unusual {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.site-note {
+  margin-top: 8px;
+  max-width: 60ch;
+}
+
+.site-gas-note {
+  margin-top: 4px;
+  color: var(--text);
+}
+
+.site-unusual {
+  margin-top: 12px;
+  padding-left: 18px;
+  position: relative;
+}
+
+/* The same hollow ring that marks the year on the chart. */
+.site-unusual::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ledger);
+  border-radius: 999px;
+}
+
+.site-chart {
+  margin-top: 20px;
+}
+
+.check-area {
+  fill: var(--ledger);
+  fill-opacity: 0.1;
+}
+
+.check-unusual {
+  fill: var(--void);
+  stroke: var(--ledger);
+  stroke-width: 2;
+}
+
+.site-years summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.site-years table {
+  width: 100%;
+  max-width: 640px;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-years th,
+.site-years td {
+  padding: 8px 0 8px 16px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: right;
+  font-weight: 400;
+}
+
+.site-years th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.site-years td {
+  font-family: var(--family-record);
+  font-size: 16px;
+  color: var(--ledger);
+}
+
+.site-years .check-value-none {
+  min-width: 0;
+  font-family: var(--family-instrument);
+  font-size: 14px;
+}
+
+.site-source {
+  overflow-wrap: anywhere;
+}
+
+.check-lead {
+  font-size: 21px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.check-lead-icon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.check-lead + p,
+.check-lead + ul {
+  margin-top: 8px;
+}
+
+.site-meaning {
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--text);
+}
+
+.check-verdict {
+  max-width: 560px;
+}
+
+.check-pair {
+  justify-content: start;
+  column-gap: clamp(24px, 6vw, 72px);
+}
+
+.check-size {
+  max-width: 480px;
+}
+
+.check-size-track {
+  height: 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-chip);
+}
+
+.check-size-track span {
+  display: block;
+  height: 100%;
+  background: var(--ledger);
+}
+
+.check-size p {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.site-loading {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.site-loading .skeleton-block {
+  height: 48px;
+}
+
+.site-loading .skeleton-block:nth-child(2) {
+  width: 60%;
+}
+
+.site-loading .skeleton-block:nth-child(3) {
+  height: 220px;
+}
+
+@media (min-width: 900px) {
+  .site-section {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 56px;
+    margin-top: 56px;
+    padding-top: 28px;
+  }
+
+  .site-section-body {
+    margin-top: 0;
+  }
+
+  .site-gases {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 559px) {
+  .check-value-doubt {
+    grid-column: 2;
+  }
+
+  .check-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .check-row-values {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 6px;
+    text-align: left;
+  }
+
+  .check-what dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .check-value {
+    display: grid;
+    grid-template-columns: 6em 1fr;
+  }
+
+  .check-pair {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+}
