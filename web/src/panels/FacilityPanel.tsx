@@ -58,8 +58,19 @@ export function FacilityPanel({ finding, lastYear, onClose }: Props) {
   const shownId = shown?.id;
   // On a phone the panel is a sheet with three snap points. Each facility opens at the middle one.
   const [snap, setSnap] = useState<Snap>("half");
+  // Where the focus was before the panel took it, to hand it back when the panel closes.
+  const opener = useRef<Element | null>(null);
+  useEffect(() => {
+    if (!closing || !panel.current?.contains(document.activeElement)) return;
+    const from = opener.current;
+    if (from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
+    if (document.activeElement === from) return;
+    // It is gone or hidden by now, like the hero's button: the globe takes the focus.
+    document.querySelector<HTMLElement>(".maplibregl-canvas")?.focus({ preventScroll: true });
+  }, [closing]);
   useEffect(() => {
     if (!shownId) return;
+    if (!panel.current?.contains(document.activeElement)) opener.current = document.activeElement;
     panel.current?.focus({ preventScroll: true });
     scroller.current?.scrollTo({ top: 0 });
     setSnap("half");
