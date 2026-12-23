@@ -626,6 +626,19 @@
       "title": "ModuleEntry",
       "type": "object"
     },
+    "NoCheckReason": {
+      "description": "Why a site has no satellite estimate of its own, for a site whose finding has none.",
+      "enum": [
+        "part_of_tested",
+        "no_recent_nox",
+        "no_location",
+        "too_small",
+        "near_others",
+        "not_tested"
+      ],
+      "title": "NoCheckReason",
+      "type": "string"
+    },
     "Observed": {
       "additionalProperties": false,
       "properties": {
@@ -933,6 +946,379 @@
         "hi"
       ],
       "title": "Ratio",
+      "type": "object"
+    },
+    "RegisterDetail": {
+      "additionalProperties": false,
+      "description": "One site's yearly series as [year, tonnes], oldest first. Unreported years are absent.",
+      "properties": {
+        "co2": {
+          "items": {
+            "items": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "co2_excl_biomass": {
+          "items": {
+            "items": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "no_check": {
+          "$ref": "#/$defs/NoCheckReason"
+        },
+        "nox": {
+          "items": {
+            "items": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "part_of": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegisterPartOf"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "register_id": {
+          "type": "string"
+        },
+        "register_name": {
+          "type": "string"
+        },
+        "surroundings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegisterSurroundings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unusual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegisterUnusual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "register_id",
+        "register_name",
+        "names",
+        "nox",
+        "co2",
+        "co2_excl_biomass",
+        "no_check"
+      ],
+      "title": "RegisterDetail",
+      "type": "object"
+    },
+    "RegisterIndex": {
+      "additionalProperties": false,
+      "description": "Every site that reported NOx or CO2 in 2022 or later, for search and for the map.",
+      "properties": {
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "latest_year": {
+          "type": "integer"
+        },
+        "licence": {
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "items": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            ],
+            "maxItems": 12,
+            "minItems": 12,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "source": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "source_url",
+        "licence",
+        "latest_year",
+        "columns",
+        "rows"
+      ],
+      "title": "RegisterIndex",
+      "type": "object"
+    },
+    "RegisterPartOf": {
+      "additionalProperties": false,
+      "description": "The tested footprint this site is counted in.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "ph_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ph_id",
+        "name"
+      ],
+      "title": "RegisterPartOf",
+      "type": "object"
+    },
+    "RegisterShard": {
+      "additionalProperties": {
+        "$ref": "#/$defs/RegisterDetail"
+      },
+      "description": "``register/sites/<xx>.json``: the sites whose id starts with these two characters.",
+      "title": "RegisterShard",
+      "type": "object"
+    },
+    "RegisterSurroundings": {
+      "additionalProperties": false,
+      "description": "NOx reported around the site in the year of its latest NOx value.",
+      "properties": {
+        "footprint_km": {
+          "type": "number"
+        },
+        "footprint_t": {
+          "type": "number"
+        },
+        "n_others": {
+          "type": "integer"
+        },
+        "neighbour": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClusterNeighbour"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "others_t": {
+          "type": "number"
+        },
+        "year": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "footprint_km",
+        "footprint_t",
+        "n_others",
+        "others_t"
+      ],
+      "title": "RegisterSurroundings",
+      "type": "object"
+    },
+    "RegisterUnusual": {
+      "additionalProperties": false,
+      "description": "Years whose value stands out from the site's other years, or from its sector when the site\nhas too few years to compare. Always shown as reported.",
+      "properties": {
+        "co2": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "co2_excl_biomass": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "nox": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "RegisterUnusual",
       "type": "object"
     },
     "ReportedPoint": {
@@ -1367,12 +1753,20 @@
     },
     "manifest": {
       "$ref": "#/$defs/Manifest"
+    },
+    "register_index": {
+      "$ref": "#/$defs/RegisterIndex"
+    },
+    "register_shard": {
+      "$ref": "#/$defs/RegisterShard"
     }
   },
   "required": [
     "manifest",
     "findings",
-    "finding_detail"
+    "finding_detail",
+    "register_index",
+    "register_shard"
   ],
   "title": "Contract",
   "type": "object"

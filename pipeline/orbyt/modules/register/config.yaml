@@ -1,0 +1,18 @@
+# Constants of the register export (docs/company-check.md). The satellite reasons reuse the
+# footprint and size limits of pollution_hunter/config.yaml, so there is one source for those.
+
+# A site is listed when it reported NOx or CO2 in this year or later. 2022 is the latest year of
+# Czechia, Lithuania and Slovakia, so a later cut would drop those countries. It is also the
+# oldest year the findings use (eea.MIN_FALLBACK_YEAR).
+min_year: 2022
+
+unusual:
+  # A yearly value more than this many times the median of the site's other years is marked, so
+  # the page can say the figure is out of line. Ten is the size of a slipped decimal. Provisional,
+  # an editorial choice and not a statistic. It never changes or hides the value.
+  jump_factor: 10
+  # The median needs this many other years to mean anything.
+  min_other_years: 3
+  # With fewer years, a value is marked when it is above this quantile of every value its sector
+  # reported for the same gas since min_year. Provisional, as above.
+  short_series_quantile: 0.99

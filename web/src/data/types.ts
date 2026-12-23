@@ -1,4 +1,8 @@
 /* The data contract of /data/v1 (PLAN.md 2.5 and Appendix B).
+ * GENERATED from schemas/contract.schema.json, which comes from
+ * pipeline/orbyt/core/contracts.py. Do not edit by hand. Regenerate with
+ *   uv run python -m orbyt.core.publish --schemas --types
+ */
 
 /**
  * This interface was referenced by `Contract`'s JSON-Schema
@@ -29,6 +33,14 @@ export type Grade = "A" | "B" | "C";
  * via the `definition` "SubjectKind".
  */
 export type SubjectKind = "facility" | "cluster";
+/**
+ * Why a site has no satellite estimate of its own, for a site whose finding has none.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "NoCheckReason".
+ */
+export type NoCheckReason =
+  "part_of_tested" | "no_recent_nox" | "no_location" | "too_small" | "near_others" | "not_tested";
 
 /**
  * Every public document, so one schema file holds every definition.
@@ -37,6 +49,8 @@ export interface Contract {
   finding_detail: FindingDetail;
   findings: FindingsPayload;
   manifest: Manifest;
+  register_index: RegisterIndex;
+  register_shard: RegisterShard;
 }
 /**
  * This interface was referenced by `Contract`'s JSON-Schema
@@ -385,4 +399,94 @@ export interface ModuleEntry {
   method_version: string;
   status: string;
   title: string;
+}
+/**
+ * Every site that reported NOx or CO2 in 2022 or later, for search and for the map.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "RegisterIndex".
+ */
+export interface RegisterIndex {
+  columns: string[];
+  latest_year: number;
+  licence: string;
+  rows: [
+    string,
+    string,
+    string | null,
+    string,
+    string | null,
+    number | null,
+    number | null,
+    number | null,
+    number | null,
+    number | null,
+    number | null,
+    string | null
+  ][];
+  source: string;
+  source_url: string;
+}
+/**
+ * ``register/sites/<xx>.json``: the sites whose id starts with these two characters.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "RegisterShard".
+ */
+export interface RegisterShard {
+  [k: string]: RegisterDetail;
+}
+/**
+ * One site's yearly series as [year, tonnes], oldest first. Unreported years are absent.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "RegisterDetail".
+ */
+export interface RegisterDetail {
+  co2: [number, number][];
+  co2_excl_biomass: [number, number][];
+  names: string[];
+  no_check: NoCheckReason;
+  nox: [number, number][];
+  part_of?: RegisterPartOf | null;
+  register_id: string;
+  register_name: string;
+  surroundings?: RegisterSurroundings | null;
+  unusual?: RegisterUnusual | null;
+}
+/**
+ * The tested footprint this site is counted in.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "RegisterPartOf".
+ */
+export interface RegisterPartOf {
+  name: string;
+  ph_id: string;
+}
+/**
+ * NOx reported around the site in the year of its latest NOx value.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "RegisterSurroundings".
+ */
+export interface RegisterSurroundings {
+  footprint_km: number;
+  footprint_t: number;
+  n_others: number;
+  neighbour?: ClusterNeighbour | null;
+  others_t: number;
+  year: number;
+}
+/**
+ * Years whose value stands out from the site's other years, or from its sector when the site
+ * has too few years to compare. Always shown as reported.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "RegisterUnusual".
+ */
+export interface RegisterUnusual {
+  co2?: number[] | null;
+  co2_excl_biomass?: number[] | null;
+  nox?: number[] | null;
 }
