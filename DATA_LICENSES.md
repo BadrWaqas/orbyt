@@ -19,6 +19,7 @@ The site shows the credits for the sources in use in the footer of every page, a
 | Natural Earth 1:10m populated places and coastline | City checks when choosing sources, and the coast flag | Public domain. No credit needed. | M3.6 |
 | Copernicus DEM GLO-30 | The terrain flag, which can lower a grade | Its terms ask for the notice "produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved" on adapted data, and a no-liability sentence when data is distributed. Only a yes or no flag is published, and the notice is not on the site. Whether a flag needs it is an open question. | M5.3 |
 | Beirle et al. 2023, NOx point source catalogue v2 (the paper) | Two constants of the method: NOx/NO2 of 1.38 and the correction of 1.61 | CC BY 4.0. Earth System Science Data 15, 3051 (2023). Named as the source in METHODS.md. | M3 |
+| Natural Earth 1:50m countries, from the `world-atlas` package | The locator map in the site report PDF | Public domain. No credit is required; the report prints "Map: Natural Earth". One change: Crimea is drawn as part of Ukraine (UN General Assembly resolution 68/262), Natural Earth files it under Russia. | M8, site report |
 
 ## Sources named in the plan, not in use yet
 
@@ -29,6 +30,10 @@ The site shows the credits for the sources in use in the footer of every page, a
 | Sentinel-2 cloudless by EOX | Satellite image base layer | Only the 2016 edition is CC BY 4.0. Later editions are non-commercial and must not be used here. If used, credit "Sentinel-2 cloudless, s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)". | Not used |
 | Carbon Mapper | Methane plume data | Non-commercial and share-alike. Display with attribution, do not rehost bulk data, and do not mix it into the MIT-licensed downloads. | Not used |
 | IMEO Eye on Methane | Methane data | Open. Read and follow the terms of use on the day it is added. | Not used |
+
+## Fonts in the site report
+
+The PDF report embeds cut-down copies of Mona Sans and Source Serif 4, both under the SIL Open Font License 1.1. That licence reserves the names "Mona" and "Source" for the originals, so the copies in `web/src/report/assets/` carry other names. The licence texts are next to them.
 
 ## Rules for adding a source
 
