@@ -31,7 +31,8 @@ out vec2 v_uv;
 void main() {
   v_at = a_at;
   v_uv = a_uv;
-  gl_Position = u_matrix * vec4(a_at, 1.0);
+  // A hair larger than the map's own sphere, so no dark line of the night Earth shows round it.
+  gl_Position = u_matrix * vec4(a_at * 1.003, 1.0);
 }`;
 
 const FRAGMENT = `#version 300 es
@@ -51,7 +52,7 @@ void main() {
   float day = smoothstep(-0.10, 0.42, sun) * u_daylight;
   vec3 ground = texture(u_day, v_uv).rgb * (0.55 + 0.75 * max(sun, 0.0));
   // Air: seen edge on it is thick, so it shows along the limb, and brightest where the sun is.
-  // The last pixel of the globe fades, since nothing smooths this mesh's own outline.
+  // The last pixels of the globe turn into that air, so the outline melts into the light behind.
   float edge = 1.0 - clamp(facing, 0.0, 1.0);
   float air = edge * edge * edge;
   float rim = clamp(facing / max(fwidth(facing) * 1.5, 1e-5), 0.0, 1.0);
@@ -59,7 +60,8 @@ void main() {
   vec3 haze = mix(vec3(0.10, 0.24, 0.46), vec3(0.42, 0.70, 1.0), lit) * air * (0.30 + 0.75 * lit * u_daylight);
   float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
   vec3 light = ground * day + haze * (1.0 - 0.4 * day) + noise / 255.0;
-  color = vec4(max(light, 0.0), day) * u_level * rim;
+  vec3 brim = mix(vec3(0.05, 0.12, 0.25), vec3(0.55, 0.78, 1.0), smoothstep(-0.2, 0.7, sun) * u_daylight);
+  color = vec4(mix(brim, max(light, 0.0), rim), mix(1.0, day, rim)) * u_level;
 }`;
 
 type Vec3 = [number, number, number];

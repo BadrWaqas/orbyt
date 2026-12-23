@@ -1714,6 +1714,7 @@ main:not([data-view="home"]) .home-planned {
     url("/img/earth-poster.webp") center / 100% 100% no-repeat;
   -webkit-mask-image: radial-gradient(closest-side, #000 90%, transparent 93%);
   mask-image: radial-gradient(closest-side, #000 90%, transparent 93%);
+  opacity: 0.42; /* the day side is bright, and titles, text and the menu lie over it */
   pointer-events: none;
 }
 
