@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
+import { Chem } from "../app/Chem";
 import { Link } from "../app/Link";
-import { formatTonnes } from "../data/format";
+import { formatTonnes, ratioText } from "../data/format";
 import type { Finding } from "../data/types";
 import { chapterBody, chapters, type ChapterFacts } from "./chapters";
 
@@ -23,7 +24,7 @@ interface Props {
 
 /** The number pair of PLAN.md 9.6, in the two voices, for the chapter about the check. */
 function NumberPair({ finding }: { finding: Finding }) {
-  const { claimed, observed, subject, period } = finding;
+  const { claimed, observed, subject, period, ratio } = finding;
   if (!claimed || !observed) return null;
   return (
     <div className="story-pair" aria-label={`${subject.display_name ?? subject.name}, ${period.label}`}>
@@ -43,6 +44,11 @@ function NumberPair({ finding }: { finding: Finding }) {
           </p>
         </div>
       </div>
+      {ratio && (
+        <p className="story-pair-ratio">
+          {ratioText(ratio)} once the method&apos;s own error is counted.
+        </p>
+      )}
     </div>
   );
 }
@@ -85,13 +91,18 @@ export function Story({ facts, showcase, onChapter }: Props) {
             <div className="story-card glass">
               <p className="axis-text story-count">
                 {i + 1} of {chapters.length}
+                <span className="story-progress" aria-hidden="true">
+                  {chapters.map((c, j) => (
+                    <span key={c.id} data-on={j <= i} />
+                  ))}
+                </span>
               </p>
               <h2 className="story-title">{chapter.title}</h2>
-              <p className="story-body">{chapterBody(chapter, facts)}</p>
+              <p className="story-body"><Chem text={chapterBody(chapter, facts)} /></p>
               {chapter.id === "check" && showcase && <NumberPair finding={showcase} />}
               {i === chapters.length - 1 && (
                 <p className="story-actions">
-                  <Link to="module" className="glass quiet-button">
+                  <Link to="module" className="button-primary">
                     Explore the globe
                   </Link>
                   <Link to="leaderboard" className="text-button nav-link">
