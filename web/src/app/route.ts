@@ -77,14 +77,23 @@ export function navigate(view: View) {
   set({ view, selectedId: null });
 }
 
+/** Marks the entry of a facility that was opened from the module itself. */
+const OPENED_HERE = { openedHere: true };
+
 /** Open a facility in the module, or close the open one with null. */
 export function selectFacility(subjectId: string | null) {
   const href = hrefFor("module", subjectId);
   // Opening the panel adds a history entry, so Back closes it. Moving between facilities
   // and closing replace the entry, so Back never has to walk through every facility visited.
   const opening = subjectId !== null && current.selectedId === null;
-  if (opening) window.history.pushState(null, "", href);
-  else window.history.replaceState(null, "", href);
+  if (opening) {
+    window.history.pushState(current.view === "module" ? OPENED_HERE : null, "", href);
+  } else if (subjectId === null && window.history.state?.openedHere) {
+    // The entry before this one is the module with no facility open, which is where closing
+    // leads. A replaced entry would leave two of it, and a Back that seems to do nothing.
+    window.history.back();
+    return;
+  } else window.history.replaceState(window.history.state, "", href);
   set({ view: "module", selectedId: subjectId });
 }
 
