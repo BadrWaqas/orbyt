@@ -9,6 +9,8 @@ defined once, in `pipeline/orbyt/core/contracts.py` (Pydantic models, unknown ke
 | `pollution-hunter/findings.json` | One finding per subject, the register side and, where it passed every gate, the satellite side |
 | `pollution-hunter/finding/<id>.json` | The reported series, and where available the plume profile, days, evidence images, the two-period comparison and the rolling windows |
 | `pollution-hunter/validation.json` | The check against US stack monitors: every plant and year, its monitor value, whether it passed, and the statistics. An estimate that failed a gate is listed without its number |
+| `register/index.json` | One row per site of the register lookup: place and latest reported NOx and CO2 (docs/company-check.md) |
+| `register/sites/<xx>.json` | The yearly series of those sites, by the first two characters of the id |
 
 ## From model to site
 

@@ -8,11 +8,20 @@ import { useSyncExternalStore } from "react";
 //   ...&t=2024-06                        the same, with the time rail on a month (monthLink.ts)
 //   /story                               the scroll story, over the same globe
 //   /leaderboard, /method, /validation, /data, /about, /corrections  pages
+//   /check, /site/<name>-<id>            look up a site in the register (web/src/check/)
 //
 // A link that names a facility always opens Pollution Hunter, whatever its path. Links shared
 // before the home screen existed look like /?f=<id>, and they keep working.
 
-export type PageView = "leaderboard" | "method" | "validation" | "data" | "about" | "corrections";
+export type PageView =
+  | "check"
+  | "site"
+  | "leaderboard"
+  | "method"
+  | "validation"
+  | "data"
+  | "about"
+  | "corrections";
 export type View = "home" | "module" | "story" | PageView;
 
 export interface Route {
@@ -27,6 +36,8 @@ const MODULE_PARAM = "m";
 const MODULE_ID = "pollution-hunter"; // the one live module, see modules/registry.ts
 const FACILITY_PARAM = "f";
 const PAGE_PATHS: Record<PageView, string> = {
+  check: "/check",
+  site: "/site",
   leaderboard: "/leaderboard",
   method: "/method",
   validation: "/validation",
@@ -57,6 +68,7 @@ function readRoute(): Route {
   // answered with the app, and the id at the end of its name still says which facility it was.
   const shared = SHARE_PATH.exec(path);
   if (shared) return { view: "module", selectedId: shared[1] };
+  if (path.startsWith("/site/")) return { view: "site", selectedId: null };
   const page = PAGE_VIEWS.find((view) => PAGE_PATHS[view] === path);
   return { view: page ?? "home", selectedId: null };
 }
@@ -96,6 +108,12 @@ export function navigate(view: View) {
   const href = hrefFor(view);
   if (href !== here()) window.history.pushState(null, "", href);
   set({ view, selectedId: null });
+}
+
+/** Go to any address inside the app, such as a site's result page. Adds a history entry. */
+export function go(href: string) {
+  if (href !== here()) window.history.pushState(null, "", href);
+  set(readRoute());
 }
 
 /** Marks the entry of a facility that was opened from the module itself. */

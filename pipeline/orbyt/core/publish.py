@@ -20,6 +20,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from pydantic import BaseModel
+
 from orbyt.core import contracts as c
 from orbyt.core import exports
 from orbyt.core import verdict as vd
@@ -30,11 +32,13 @@ SCHEMAS_DIR = REPO_ROOT / "schemas"
 SCHEMA_ID = "https://orbytearth.com/schemas/v1/{name}.schema.json"
 DATA_BASE = "/data/v1"
 
-MODELS: dict[str, type[c.Model]] = {
+MODELS: dict[str, type[BaseModel]] = {
     "manifest": c.Manifest,
     "findings": c.FindingsPayload,
     "finding_detail": c.FindingDetail,
     "validation": c.ValidationPayload,
+    "register_index": c.RegisterIndex,
+    "register_shard": c.RegisterShard,
 }
 
 
@@ -62,7 +66,7 @@ def tidy(node: Any, is_property: bool = False) -> Any:
     return out
 
 
-def schema_of(model: type[c.Model], name: str) -> dict[str, Any]:
+def schema_of(model: type[BaseModel], name: str) -> dict[str, Any]:
     s = tidy(model.model_json_schema(mode="serialization", by_alias=True))
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -132,6 +136,37 @@ def validate_module(module_dir: Path) -> dict[str, int]:
     if validation.exists():
         c.ValidationPayload.model_validate(_read(validation))
     return {"findings": len(ids), "details": len(ids)}
+
+
+def validate_register(register_dir: Path, subject_ids: set[str]) -> dict[str, int]:
+    """Validate the register lookup: every row has its detail, and the two agree."""
+    index = c.RegisterIndex.model_validate(_read(register_dir / "index.json"))
+    if tuple(index.columns) != c.REGISTER_COLUMNS:
+        raise ValueError("register: the columns are not the contract's")
+    details: dict[str, c.RegisterDetail] = {}
+    for path in sorted((register_dir / "sites").glob("*.json")):
+        shard = c.RegisterShard.model_validate(_read(path)).root
+        if any(not sid.startswith(path.stem) for sid in shard):
+            raise ValueError(f"register: {path.name} holds a site of another file")
+        details.update(shard)
+    rows = {row[0]: dict(zip(index.columns, row, strict=True)) for row in index.rows}
+    if len(rows) != len(index.rows) or rows.keys() != details.keys():
+        raise ValueError("register: the index and the detail files hold different sites")
+    for sid, row in rows.items():
+        for key in ("name", "city", "country", "sector", "lat", "lon", "ph_id"):
+            if row[key] != getattr(details[sid], key):
+                raise ValueError(f"register: {sid} {key} differs between index and detail")
+        for gas in ("nox", "co2"):
+            series = getattr(details[sid], gas)
+            latest = series[-1] if series else (None, None)
+            marked = getattr(details[sid].unusual, gas, None) or []
+            if (gas in index.unusual.get(sid, [])) != (latest[0] in marked):
+                raise ValueError(f"register: {sid} {gas} is marked unusual in one place only")
+            if (row[f"year_{gas}"], row[f"{gas}_t"]) != tuple(latest):
+                raise ValueError(f"register: {sid} {gas} differs between index and detail")
+        if row["ph_id"] and row["ph_id"] not in subject_ids:
+            raise ValueError(f"register: {sid} links to a finding that is not published")
+    return {"sites": len(rows)}
 
 
 TYPES_TS = REPO_ROOT / "web" / "src" / "data" / "types.ts"
@@ -214,6 +249,11 @@ def publish(data_root: Path = DATA_ROOT, schemas: bool = False, log=print) -> c.
         log(f"{module_dir.name}: {counts[module_dir.name]} valid")
         exports.write_exports(module_dir)
         log(f"{module_dir.name}: findings.csv and findings.parquet written")
+    register_dir = data_root / "register"
+    if (register_dir / "index.json").exists():
+        findings = _read(data_root / "pollution-hunter" / "findings.json")
+        ids = {f["subject"]["id"] for f in findings["findings"]}
+        log(f"register: {validate_register(register_dir, ids)} valid")
     manifest = build_manifest(
         cfg["method_version"], datetime.now(UTC).strftime("%Y-%m"), git_commit()
     )

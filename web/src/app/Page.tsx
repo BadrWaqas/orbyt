@@ -18,6 +18,8 @@ import { ValidationBody } from "./ValidationBody";
 // pages are milestones of their own in PLAN.md section 6: M6.4, M6.7 and M8.3.
 
 export const PAGE_TITLES: Record<PageView, string> = {
+  check: "Check a company",
+  site: "Site",
   leaderboard: "Leaderboard",
   method: "Method",
   validation: "Validation",
@@ -26,7 +28,10 @@ export const PAGE_TITLES: Record<PageView, string> = {
   corrections: "Corrections",
 };
 
-const BODIES: Record<Exclude<PageView, "leaderboard">, ReactNode> = {
+/** The check and site pages lay themselves out, in web/src/check/. */
+type BodyView = Exclude<PageView, "check" | "site">;
+
+const BODIES: Record<Exclude<BodyView, "leaderboard">, ReactNode> = {
   method: <MethodBody />,
   validation: <ValidationBody />,
   data: <DataBody />,
@@ -69,7 +74,7 @@ const BODIES: Record<Exclude<PageView, "leaderboard">, ReactNode> = {
   corrections: <CorrectionsBody />,
 };
 
-export function Page({ view, findings }: { view: PageView; findings: FindingsState }) {
+export function Page({ view, findings }: { view: BodyView; findings: FindingsState }) {
   // Keyboard and screen reader users land on the new page's title.
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus({ preventScroll: true }), [view]);

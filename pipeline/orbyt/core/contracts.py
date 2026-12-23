@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class Model(BaseModel):
@@ -376,6 +376,125 @@ class Manifest(Model):
     modules: list[ModuleEntry]
 
 
+# The columns of a register index row, in order. ``nox_t`` and ``co2_t`` are the latest reported
+# value in tonnes with its year. Null means the site never reported that gas, not zero.
+REGISTER_COLUMNS = (
+    "id",
+    "name",
+    "city",
+    "country",
+    "sector",
+    "lat",
+    "lon",
+    "year_nox",
+    "nox_t",
+    "year_co2",
+    "co2_t",
+    "ph_id",
+)
+
+RegisterRow = tuple[
+    str,  # id: the hash part of the ph-eu-<hash> subject ids
+    str,  # name, a short display name where there is one
+    str | None,  # city
+    str,  # country, ISO 3166-1 alpha-2
+    str | None,  # sector, null where the register leaves it out
+    float | None,  # lat, null where the register withholds it
+    float | None,  # lon
+    int | None,  # year_nox
+    float | None,  # nox_t
+    int | None,  # year_co2
+    float | None,  # co2_t, total carbon dioxide and never the "excluding biomass" figure
+    str | None,  # ph_id: the Pollution Hunter subject, where the site has a finding
+]
+
+
+class RegisterIndex(Model):
+    """Every site that reported NOx or CO2 in 2022 or later, for search and for the map."""
+
+    source: str
+    source_url: str
+    licence: str
+    latest_year: int
+    columns: list[str]
+    rows: list[RegisterRow]
+    # Other register names of the sites that have them, by id. Search needs these: a site shown
+    # under a short name is still found by the operator named in the register.
+    other_names: dict[str, list[str]]
+    # Sites whose latest value in the row stands out (RegisterUnusual), with the gases, "nox" or
+    # "co2". A page that prints such a value says so next to it.
+    unusual: dict[str, list[str]]
+
+
+class NoCheckReason(StrEnum):
+    """Why a site has no satellite estimate of its own, for a site whose finding has none."""
+
+    part_of_tested = "part_of_tested"
+    no_recent_nox = "no_recent_nox"
+    no_location = "no_location"
+    too_small = "too_small"
+    near_others = "near_others"
+    not_tested = "not_tested"
+
+
+class RegisterSurroundings(Model):
+    """NOx reported around the site in the year of its latest NOx value."""
+
+    year: int
+    footprint_km: float
+    footprint_t: float  # the site and every other register facility inside the radius
+    min_reliable_t: float  # below this almost no estimate passes the quality checks
+    n_others: int
+    others_t: float
+    # The largest source 20 to 60 km away, only when it is big enough to disturb an estimate.
+    neighbour: ClusterNeighbour | None = None
+
+
+class RegisterPartOf(Model):
+    """The tested footprint this site is counted in."""
+
+    ph_id: str
+    name: str
+
+
+class RegisterUnusual(Model):
+    """Years whose value stands out from the site's other years, or from its sector when the site
+    has too few years to compare. Always shown as reported."""
+
+    nox: list[int] | None = None
+    co2: list[int] | None = None
+    co2_excl_biomass: list[int] | None = None
+
+
+class RegisterDetail(Model):
+    """One site's yearly series as [year, tonnes], oldest first. Unreported years are absent.
+
+    The first seven fields repeat the index row, so a result page opens without the index.
+    """
+
+    name: str
+    city: str | None = None
+    country: str
+    sector: str | None = None
+    lat: float | None = None
+    lon: float | None = None
+    ph_id: str | None = None
+    register_id: str
+    register_name: str  # exactly as the register has it in the latest year
+    names: list[str]  # its other names in the register, latest first
+    nox: list[tuple[int, float]]
+    co2: list[tuple[int, float]]
+    co2_excl_biomass: list[tuple[int, float]]
+    no_check: NoCheckReason
+    unusual: RegisterUnusual | None = None
+    surroundings: RegisterSurroundings | None = None
+    part_of: RegisterPartOf | None = None
+
+
+class RegisterShard(RootModel[dict[str, RegisterDetail]]):
+    """``register/sites/<xx>.json``: the sites whose id starts with these two characters."""
+
+
 class Contract(Model):
     """Every public document, so one schema file holds every definition."""
 
@@ -383,3 +502,5 @@ class Contract(Model):
     findings: FindingsPayload
     finding_detail: FindingDetail
     validation: ValidationPayload
+    register_index: RegisterIndex
+    register_shard: RegisterShard
