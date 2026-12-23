@@ -239,6 +239,45 @@
   font-family: var(--family-record);
 }
 
+.check-row-verdict {
+  display: block;
+  color: var(--text);
+}
+
+.check-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  margin: 20px 0 -16px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.site-status {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.site-status a {
+  display: inline-block;
+  padding: 9px 0;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 5px;
+}
+
+.site-status strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.site-actions {
+  margin-top: 16px;
+}
+
 .check-row-values {
   grid-column: 2;
   grid-row: 1 / span 2;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { CONTACT_EMAIL } from "../app/credits";
 import { hrefFor } from "../app/route";
@@ -12,7 +12,8 @@ import type { Finding } from "../data/types";
 import { tonnesText } from "./CheckPage";
 import { Chem, Co2, Co2Note, Nox } from "./gas";
 import { ReportSlot } from "./ReportSlot";
-import { SatelliteSection } from "./SatelliteSection";
+import { VERDICT_LABEL } from "../panels/VerdictBlock";
+import { NO_CHECK_LABEL, SatelliteSection } from "./SatelliteSection";
 import { SiteLink } from "./SiteLink";
 import { YearSeries } from "./YearSeries";
 
@@ -99,10 +100,10 @@ export function SitePage({ id }: { id: string | null }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section className="site-section">
-      <h2>{title}</h2>
+    <section className="site-section" id={id}>
+      <h2 tabIndex={id ? -1 : undefined}>{title}</h2>
       <div className="site-section-body">{children}</div>
     </section>
   );
@@ -145,6 +146,11 @@ function Result({ site, detail, title }: ResultProps) {
             Listed before as <span>{former.join("; ")}</span>
           </p>
         )}
+        <p className="site-status">
+          <a href="#satellite" onClick={showSatellite}>
+            Satellite check: <strong>{waiting ? "loading" : failed ? "did not load" : statusOf(finding, detail)}</strong>
+          </a>
+        </p>
         <div className="site-actions">
           <CopyLink path={sitePath(site)} />
           <ReportSlot site={site} detail={detail} />
@@ -172,7 +178,7 @@ function Result({ site, detail, title }: ResultProps) {
         </p>
       </Section>
 
-      <Section title="What the satellite saw">
+      <Section title="What the satellite saw" id="satellite">
         {waiting ? (
           <div className="site-loading" role="status" aria-label="Loading the satellite result">
             <div className="skeleton-block" />
@@ -211,6 +217,20 @@ function Result({ site, detail, title }: ResultProps) {
       </Section>
     </>
   );
+}
+
+/** The outcome in a few words, for the top of the page. */
+function statusOf(finding: Finding | null, detail: RegisterDetail): string {
+  if (finding?.verdict) return VERDICT_LABEL[finding.verdict];
+  return NO_CHECK_LABEL[detail.no_check];
+}
+
+function showSatellite(e: MouseEvent) {
+  e.preventDefault(); // the address stays the one to share
+  const section = document.getElementById("satellite");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  section?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  section?.querySelector("h2")?.focus({ preventScroll: true });
 }
 
 /** One or two plain sentences. They describe the comparison and never the site's conduct. */
@@ -293,6 +313,9 @@ function Reported({ gas, detail }: { gas: "nox" | "co2"; detail: RegisterDetail 
         <p className="site-gas-note">
           {gas === "co2" ? <Co2Note /> : "Reported by the site. A satellite can check some large sites."}
         </p>
+      )}
+      {latest && (
+        <p className="site-note">Sites have to report from {gas === "co2" ? "100,000" : "100"} t a year.</p>
       )}
       {latest && (
         <div className="site-chart">

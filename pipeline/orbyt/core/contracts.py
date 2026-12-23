@@ -424,6 +424,8 @@ class RegisterIndex(Model):
     # Sites whose latest value in the row stands out (RegisterUnusual), with the gases, "nox" or
     # "co2". A page that prints such a value says so next to it.
     unusual: dict[str, list[str]]
+    # Register ids of sites that share both name and city with another, to tell them apart.
+    same_name: dict[str, str]
 
 
 class NoCheckReason(StrEnum):

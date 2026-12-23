@@ -39,6 +39,8 @@ export interface Register {
   other_names: Record<string, string[]>;
   /** Sites whose latest NOx or CO2 value stands out and may be a slip in the register. */
   unusual: Record<string, string[]>;
+  /** Register ids of the sites that share both name and city with another. */
+  same_name: Record<string, string>;
   /** By name. The order ranks nobody. */
   sites: RegisterSite[];
 }
