@@ -744,6 +744,17 @@ main[data-view="module"] .site-nav {
   align-items: center;
 }
 
+/* A page's text scrolls under the header. On a window too narrow for the two to stand side by
+   side it would run through the links, so the header gets a ground to stand on. */
+main[data-view="page"] .site-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * max(var(--margin-outer), env(safe-area-inset-top)) + 10px)
+    calc(-1 * var(--margin-outer)) -12px;
+  background: linear-gradient(to bottom, var(--void) 80%, transparent);
+}
+
 /* A page covers the globe. The map keeps its place underneath and holds still. */
 main[data-view="page"] .globe-layer {
   opacity: 0;
