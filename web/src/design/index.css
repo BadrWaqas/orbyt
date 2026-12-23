@@ -1848,8 +1848,9 @@ main:not([data-view="home"]) .home-item {
   }
 }
 
-/* On a phone the sheet covers the rail while it is open. */
-@media (max-width: 767px) {
+/* On a phone the sheet covers the rail while it is open. Up to 1099 px the panel is a column that
+   reaches over it: the rail starts 312 px in, is at least 320 px wide and the panel takes 444. */
+@media (max-width: 1099px) {
   main[data-panel="open"] .time-rail {
     opacity: 0;
     visibility: hidden;
