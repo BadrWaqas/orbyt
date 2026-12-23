@@ -6,7 +6,13 @@ import numpy as np
 import pytest
 
 from orbyt.core.geo import haversine_km, offsets_km
-from orbyt.modules.pollution_hunter.candidates import Window, footprints, hotspot_check
+from orbyt.modules.pollution_hunter.candidates import (
+    Window,
+    footprints,
+    hotspot_check,
+    score,
+)
+from orbyt.modules.pollution_hunter.config import load_config
 from orbyt.sources.cities import Cities
 
 CFG = {
@@ -91,3 +97,14 @@ def test_hotspot_check_too_little_ring_returns_none():
     )
     out = hotspot_check(win, 50.0, 10.0, CFG)
     assert out["own"] is None and out["noise"] is None
+
+
+def test_a_facility_below_the_background_with_a_strong_neighbour_is_flagged():
+    win = _window([(0.0, 0.5, 30.0)], own=-2.0)
+    row = {"register_id": "r", "name": "n", "city": "c", "country": "x", "sector": "s"}
+    rows = [{**row, "year": 2024, "lat": 50.0, "lon": 10.0, "release_t": 3000.0}]
+    none = np.array([])
+    cities = Cities(name=none, country=none, lat=none, lon=none, population=none)
+    out = score([0], rows, cities, win, load_config()["candidates"])
+    assert out["own_enh_umol_m2"] <= 0 and out["other_enh_umol_m2"] == pytest.approx(30.0)
+    assert out["flag_hotspot"] and not out["isolated"]

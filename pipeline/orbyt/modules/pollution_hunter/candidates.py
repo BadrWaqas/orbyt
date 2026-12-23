@@ -159,12 +159,18 @@ def score(
     )
     ratio = _ratio(hot.get("other"), hot.get("own"))
     floor = cfg["hotspot"]["noise_sigmas"] * (hot["noise"] or 0.0)
+    own, other = hot["own"], hot["other"] or 0.0
+    # At or below the background there is no ratio, and any real peak is more than a quarter of it.
+    if own is not None and own <= 0:
+        above_frac = other > 0
+    else:
+        above_frac = ratio is not None and ratio >= cfg["hotspot"]["frac"]
     flags = {
         "sources": bool(neighbours),
         "city_near": bool(near),
         "city_far": bool(far),
         # A hotspot must stand above the scatter of the map as well as above a quarter of ours.
-        "hotspot": ratio is not None and ratio >= cfg["hotspot"]["frac"] and hot["other"] >= floor,
+        "hotspot": above_frac and other >= floor,
     }
     return {
         "subject_anchor": anchor["register_id"],
