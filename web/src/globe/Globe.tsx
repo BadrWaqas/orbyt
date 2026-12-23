@@ -27,6 +27,7 @@ import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
 import { addNo2Layer, type No2Layer } from "../modules/pollution-hunter/no2Layer";
 import type { SitePlumeSpec } from "../modules/pollution-hunter/sitePlume";
 import { followTimeClock } from "../modules/pollution-hunter/timePlayer";
+import { followGlobe } from "./limb";
 import { FIRST_LABEL_LAYER_ID, FIRST_OVERLAY_LAYER_ID, nightStyle } from "./style";
 
 const SPIN_DEG_PER_S = 2; // PLAN.md 9.6
@@ -56,11 +57,6 @@ const CHAPTER_MIN_MS = 1800;
 const CHAPTER_MAX_MS = 3500;
 const EXPLORE_ZOOM_STEPS = 0.4; // zooming in this far counts as leaving the opening view
 
-// The dive from the home screen into the module. The NO2 comes up a moment after the camera
-// starts to move, and goes down faster than that on the way back.
-const DIVE_NO2_DELAY_MS = 350;
-const DIVE_NO2_FADE_MS = 2000;
-const HOME_NO2_FADE_MS = 600;
 // In the module the globe never gets smaller than this. The home view's globe is smaller than
 // that on a phone, so the floor is lifted there and put back once the camera is past it.
 const MODULE_MIN_ZOOM = 0.5;
@@ -111,13 +107,20 @@ function openingView(el: HTMLElement): View {
 /** The home view: the whole Earth, at the size and place app/layout.ts gives it. */
 function homeView(el: HTMLElement): View {
   const h = el.clientHeight;
-  const { cy, diameter } = homeLayout(el.clientWidth, h);
+  const w = el.clientWidth;
+  const { cx, cy, diameter } = homeLayout(w, h);
   // The map centres the globe in what the padding leaves free. The outline has to be exact here:
   // the halo behind the globe (design/index.css) is drawn to the same diameter.
   const lift = h - 2 * cy;
+  const aside = w - 2 * cx;
   return {
     zoom: zoomForOutline(diameter, h, START[1]),
-    padding: { ...NO_PADDING, top: Math.max(0, -lift), bottom: Math.max(0, lift) },
+    padding: {
+      top: Math.max(0, -lift),
+      bottom: Math.max(0, lift),
+      left: Math.max(0, -aside),
+      right: Math.max(0, aside),
+    },
   };
 }
 
@@ -137,7 +140,7 @@ function turnDeg(from: number, to: number): number {
 /**
  * What the globe is showing.
  *
- *   home    the whole Earth turning in space, no data, no interaction (the cards are the way in)
+ *   home    the whole Earth turning in space, the NO2 glow, no interaction (the buttons are the way in)
  *   module  the module's view: the NO2 glow, the markers, a camera the visitor can take
  *   idle    another page is on screen, so the globe holds still until it is wanted again
  */
@@ -341,6 +344,7 @@ export function Globe({
     // Dev server only: a handle on the map for the browser console. Not in production builds.
     if (import.meta.env.DEV) (window as unknown as { __orbytMap?: maplibregl.Map }).__orbytMap = map;
     map.setPadding(first.padding);
+    const letGoOfLimb = followGlobe(map);
 
     // On a phone the open attribution would cover the hero text, so it starts folded behind its
     // info button. MapLibre opens it when the first source reports its credits. This handler is
@@ -353,8 +357,8 @@ export function Globe({
     };
     if (el.clientWidth < PHONE_MAX_WIDTH_PX) map.on("sourcedata", foldAttribution);
 
-    // On the home screen the Earth is a picture, not a control: it turns, and the cards around it
-    // are the way in. The camera is the visitor's from the module on.
+    // On the home screen the Earth is a picture, not a control: it turns, and the buttons beside
+    // it are the way in. The camera is the visitor's from the module on.
     const setInteractive = (on: boolean) => {
       const handlers = [
         map.dragPan,
@@ -384,7 +388,6 @@ export function Globe({
     let moveToken = 0; // names the latest of those moves, so an overtaken one does nothing more
     let pushIn = playIntro;
     let pushInStarted = 0;
-    let no2Timer = 0;
 
     const restZoom = (now: number): number => {
       if (scene === "home") return home.zoom;
@@ -491,23 +494,21 @@ export function Globe({
       home = homeView(el);
       setInteractive(false);
       map.setMinZoom(HOME_MIN_ZOOM);
-      window.clearTimeout(no2Timer);
-      no2Ref.current?.setShown(false, reducedMotion ? 0 : HOME_NO2_FADE_MS);
       moveTo(home, map.getCenter().lng, HOME_RETURN_MS);
     };
 
     const dive = () => {
       scene = "module";
-      touched = false;
+      // Straight to a facility: the flight to it is already under way and keeps the camera.
+      const flying = hasFlownRef.current;
+      touched = flying;
       pushIn = false;
       exploreArmed = true;
       opening = openingView(el);
       setInteractive(true);
       const lng = map.getCenter().lng;
+      if (flying) return;
       const turn = turnDeg(lng, START[0]);
-      window.clearTimeout(no2Timer);
-      if (reducedMotion) no2Ref.current?.setShown(true, 0);
-      else no2Timer = window.setTimeout(() => no2Ref.current?.setShown(true, DIVE_NO2_FADE_MS), DIVE_NO2_DELAY_MS);
       // The further the Earth has to turn to bring Europe round, the longer the dive.
       moveTo(opening, lng + turn, DIVE_MS + DIVE_TURN_MS * (Math.abs(turn) / 180));
     };
@@ -584,7 +585,7 @@ export function Globe({
       no2Ref.current = addNo2Layer(map, {
         beforeId: FIRST_OVERLAY_LAYER_ID,
         reducedMotion,
-        shown: scene === "module",
+        shown: true, // the plumes are the first thing seen, on the home screen too
         onVisible: () => callbacks.current.onNo2Visible?.(),
       });
       setReady(true);
@@ -599,8 +600,8 @@ export function Globe({
     el.addEventListener("keydown", take);
 
     return () => {
-      window.clearTimeout(no2Timer);
       stopWatchingVisibility();
+      letGoOfLimb();
       no2Ref.current?.remove();
       no2Ref.current = null;
       el.removeEventListener("pointerdown", take);

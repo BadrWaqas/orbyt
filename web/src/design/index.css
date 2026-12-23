@@ -92,7 +92,7 @@ body {
 /* Hero lines (PLAN.md 9.3). They grow with the window and each stays on one line.
    app/layout.ts repeats this size, so the globe can keep clear of the text. */
 .hero-title {
-  font-size: clamp(24px, min(6.4vw, 8vh), 64px);
+  font-size: var(--size-display);
   line-height: 1.06;
 }
 
@@ -814,16 +814,9 @@ sub {
   stroke: none;
 }
 
-/* On the home screen the name is written large under the globe, so the logo is the mark alone. */
-main[data-view="home"] .logo-word {
-  max-width: 0;
-  overflow: hidden;
-  opacity: 0;
-}
-
 /* On a phone the links need the width, so the pages show the mark alone too. */
 @media (max-width: 479px) {
-  main[data-view="page"] .logo-word {
+  main:is([data-view="page"], [data-view="home"]) .logo-word {
     display: none;
   }
 }
@@ -862,7 +855,7 @@ main[data-view="page"] .globe-layer {
 }
 
 /* ------------------------------------------------------------------------------------------
-   The home screen: the Earth turning in space, the name, and the six modules around it.
+   The home screen: the night Earth, the two hero lines, one sentence and three buttons.
    Where the Earth sits and how large it is comes from app/layout.ts, through --globe-cx,
    --globe-cy and --globe-d, which app/App.tsx sets on <main>. The camera reads the same numbers.
    ------------------------------------------------------------------------------------------ */
@@ -872,20 +865,72 @@ main[data-view="home"] .maplibregl-canvas-container.maplibregl-interactive {
   cursor: default;
 }
 
-/* The light round the Earth's limb. It lies behind the map, so only its spill shows. It takes
-   the hue of the module the pointer is on. */
+/* The light at the Earth's edge: a thin bright line where the air is, falling off quickly, and
+   strongest at the lower right, where the map's own daylight is. It is drawn once, for a globe
+   of --limb-base, and globe/limb.ts moves and scales it to the globe on screen. */
+.earth-limb {
+  --limb-base: 800px; /* LIMB_BASE_PX in globe/limb.ts */
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.earth-limb::before,
+.earth-limb::after {
+  content: "";
+  position: absolute;
+  width: calc(var(--limb-base) * 1.5);
+  height: calc(var(--limb-base) * 1.5);
+  translate: -50% -50%;
+}
+
+/* All the way round, faint. The globe's edge is at two thirds of the way out. */
+.earth-limb::before {
+  background: radial-gradient(
+    closest-side,
+    transparent 65.4%,
+    color-mix(in srgb, var(--limb) 46%, transparent) 66.5%,
+    color-mix(in srgb, var(--limb-deep) 34%, transparent) 68%,
+    color-mix(in srgb, var(--limb-deep) 13%, transparent) 74%,
+    color-mix(in srgb, var(--limb-deep) 4%, transparent) 84%,
+    transparent 100%
+  );
+}
+
+/* The sunlit side, bright. */
+.earth-limb::after {
+  background: radial-gradient(
+    closest-side,
+    transparent 65.4%,
+    #eaf6ff 66.5%,
+    var(--limb) 67.1%,
+    color-mix(in srgb, var(--limb) 50%, transparent) 68.6%,
+    color-mix(in srgb, var(--limb-deep) 42%, transparent) 73%,
+    color-mix(in srgb, var(--limb-deep) 14%, transparent) 84%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(circle at 80% 78%, #000 12%, rgba(0, 0, 0, 0.5) 32%, transparent 58%);
+  mask-image: radial-gradient(circle at 80% 78%, #000 12%, rgba(0, 0, 0, 0.5) 32%, transparent 58%);
+}
+
+/* A page covers the globe, so its light goes too. */
+main[data-view="page"] .earth-limb {
+  display: none;
+}
+
+/* The Earth's stand-in until the live map has drawn. */
 .earth-halo {
-  --halo: #6fb1ff;
   position: absolute;
   left: var(--globe-cx);
   top: var(--globe-cy);
   width: var(--globe-d);
   height: var(--globe-d);
   translate: -50% -50%;
-  border-radius: 9999px;
-  box-shadow:
-    0 0 calc(var(--globe-d) * 0.05) 0 color-mix(in srgb, var(--halo) 36%, transparent),
-    0 0 calc(var(--globe-d) * 0.3) calc(var(--globe-d) * 0.02) color-mix(in srgb, var(--halo) 22%, transparent);
   opacity: 0;
   pointer-events: none;
 }
@@ -894,8 +939,8 @@ main[data-view="home"] .earth-halo {
   opacity: 1;
 }
 
-/* A dark sphere standing in for the Earth until the live map has drawn. It is lit the way the
-   map lights its globe, brightest along the lower right limb, so the cross-fade is quiet. */
+/* A dark sphere lit the way the map lights its globe, brightest along the lower right limb, so
+   the cross-fade is quiet. */
 .earth-poster {
   position: absolute;
   inset: 1px;
@@ -972,72 +1017,157 @@ main[data-globe="ready"] .earth-poster {
   }
 }
 
-/* The name, the tagline and the cards. Only they take the pointer: the rest lets it through to
-   the map's credits in the corner. */
+/* The words. Only what can be pressed takes the pointer: the rest lets it through to the map's
+   credits in the corner. */
 .home {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.home-title,
-.module-slot {
+.home :is(a, button) {
   pointer-events: auto;
 }
 
-.home-title {
-  text-align: center; /* the hero is the one centred piece of text (PLAN.md 9.5) */
+.home-lead {
+  max-width: 30em;
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--text);
+  text-wrap: pretty;
 }
 
-.home-name {
-  font-family: var(--family-instrument);
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* The example check: a line of the record next to a reading of the instrument. */
+.home-check {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  min-height: 186px; /* holds its place until the findings have loaded */
+  margin-top: 40px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--edge);
+  text-align: left;
+}
+
+.home-check[data-ready] {
+  cursor: pointer;
+}
+
+.home-check > span,
+.home-check .pair > span > span {
+  display: block;
+}
+
+.home-check-name {
+  font-size: 16px;
+  line-height: 24px;
   font-weight: 600;
-  font-stretch: 125%;
-  letter-spacing: -0.02em;
-  font-size: clamp(30px, 9.4vw, 44px);
-  line-height: 1.05;
-  text-shadow: 0 0 1.2em rgba(124, 196, 255, 0.3);
+  color: var(--text);
 }
 
-.home-tagline {
+.home-check .pair {
+  display: grid;
+  margin-top: 10px;
+  column-gap: 40px;
+}
+
+.home-check .pair-record,
+.home-check .pair-instrument {
+  font-size: 40px;
+}
+
+.home-check .home-check-note {
   margin-top: 6px;
-  font-size: 15px;
-  line-height: 22px;
-  color: var(--text-2);
 }
 
-.home-modules {
-  margin: 0;
+.home-check .home-check-verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.home-check-open {
+  margin-left: auto;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--text-3);
+  text-underline-offset: 4px;
+}
+
+.home-check:hover .home-check-open {
+  text-decoration-color: var(--text);
+}
+
+/* What comes later, as one quiet line. */
+.home-planned {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+
+.home-planned ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
 
-/* Orbit: the cards stand either side of the globe, the name under it. */
-.home[data-kind="orbit"] .home-title {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--home-title-top);
-  padding-top: 22px;
+.home-planned li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
 }
 
-.home[data-kind="orbit"] .home-name {
-  font-size: clamp(40px, 4.4vw, 60px);
+.home-planned svg {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.home[data-kind="orbit"] .home-tagline {
-  margin-top: 10px;
-  font-size: 18px;
-  line-height: 26px;
+/* Wide: the words at the left, running a little way over the Earth's dark side. */
+.home[data-kind="wide"] .home-flow {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  width: min(760px, 62vw);
+  padding: 80px 0 40px clamp(24px, 4.5vw, 96px);
 }
 
-.home[data-kind="orbit"] .module-slot {
-  position: absolute;
-  translate: 0 -50%;
+.home[data-kind="wide"] .hero-title {
+  font-size: min(var(--size-display), 4.9vw);
+  white-space: nowrap;
 }
 
-/* Stack: the globe at the top, then the name, then the cards two abreast. On a short phone the
-   column scrolls. The space at the end keeps the last card clear of the map's credits. */
+.home[data-kind="wide"] .home-planned {
+  margin-top: 36px;
+}
+
+/* A low window drops the example first: the sentence and the buttons are what matters. */
+@media (max-height: 700px) {
+  .home[data-kind="wide"] .home-check {
+    display: none;
+  }
+}
+
+/* Stack: the Earth at the top, then the words. On a short phone the column scrolls. */
 .home[data-kind="stack"] {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1045,209 +1175,77 @@ main[data-globe="ready"] .earth-poster {
 }
 
 .home[data-kind="stack"] .home-flow {
-  padding: var(--home-title-top) var(--margin-outer) calc(48px + env(safe-area-inset-bottom));
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--home-title-top) 16px calc(56px + env(safe-area-inset-bottom));
 }
 
-.home[data-kind="stack"] .home-modules {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  max-width: 560px;
-  margin: 16px auto 0;
+/* The Earth fades to black under the words. */
+main[data-view="home"] .home[data-kind="stack"] .home-flow {
+  background: linear-gradient(transparent calc(var(--home-title-top) - 80px), var(--void) calc(var(--home-title-top) + 40px));
 }
 
-.home[data-kind="stack"] .module-slot > .home-item,
-.home[data-kind="stack"] .module-card {
-  height: 100%;
-}
-
-/* A module card: dark glass with an edge and a soft light in the module's hue (PLAN.md 9.2).
-   --mark and --glow are the hue's two steps, set on the card by app/Home.tsx. The cards sit
-   over black space, so they skip the backdrop blur, which is costly on a phone. */
-.module-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: 28px 1fr auto;
-  grid-template-areas:
-    "icon name status"
-    "icon line line";
-  gap: 4px 12px;
-  align-items: start;
-  padding: 14px 16px 16px;
-  border: 1px solid color-mix(in srgb, var(--mark) 46%, transparent);
-  border-radius: var(--radius-panel);
-  background: rgba(10, 14, 19, 0.78);
-  box-shadow:
-    0 0 26px -12px color-mix(in srgb, var(--glow) 55%, transparent),
-    inset 0 0 22px -16px var(--glow);
-  color: var(--text);
-}
-
-.module-icon {
-  grid-area: icon;
-  margin-top: 1px;
-  fill: none;
-  stroke: var(--glow);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.8;
-}
-
-/* A module that is not open yet is dimmed: quieter text, a fainter edge and light. */
-.module-name {
-  grid-area: name;
+.home[data-kind="stack"] .home-lead {
+  margin-top: 12px;
   font-size: 16px;
-  line-height: 22px;
-  font-weight: 600;
-  font-stretch: 106%;
-  color: var(--text-2);
-}
-
-.module-status {
-  grid-area: status;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  line-height: 22px;
-  font-stretch: 85%;
-  font-weight: 500;
-  white-space: nowrap;
-  color: var(--text-3);
-}
-
-.module-line {
-  grid-area: line;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--text-3);
-}
-
-/* The live module: full light, and the whole card is the link. */
-.module-card[data-status="live"] {
-  border-color: color-mix(in srgb, var(--glow) 72%, transparent);
-  box-shadow:
-    0 0 34px -8px color-mix(in srgb, var(--glow) 72%, transparent),
-    inset 0 0 26px -14px var(--glow);
-  cursor: pointer;
-}
-
-.module-card[data-status="live"] .module-icon {
-  opacity: 1;
-}
-
-.module-card[data-status="live"] .module-name {
-  color: var(--text);
-}
-
-.module-card[data-status="live"] .module-status {
-  color: var(--glow);
-}
-
-.module-card[data-status="live"] .module-line {
-  padding-right: 24px; /* room for the arrow */
-  color: var(--text-2);
-}
-
-.module-card[data-status="live"]:hover,
-.module-card[data-status="live"]:focus-visible {
-  border-color: var(--glow);
-  background: rgba(22, 29, 38, 0.88);
-}
-
-/* A second, wider light that breathes, so the live card is the one the eye goes to. */
-.module-card[data-status="live"]::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  box-shadow: 0 0 46px -6px var(--glow);
-  opacity: 0.3;
-  pointer-events: none;
-}
-
-.live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--glow);
-  box-shadow: 0 0 8px 1px var(--glow);
-}
-
-.module-arrow {
-  position: absolute;
-  right: 14px;
-  bottom: 15px;
-  fill: none;
-  stroke: var(--glow);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.home[data-kind="stack"] .module-card {
-  grid-template-columns: 24px 1fr;
-  grid-template-areas:
-    "icon status"
-    "name name"
-    "line line";
-  gap: 6px 8px;
-  padding: 12px 12px 14px;
-}
-
-.home[data-kind="stack"] .module-icon {
-  width: 24px;
-  height: 24px;
-  margin-top: 0;
-}
-
-.home[data-kind="stack"] .module-status {
-  justify-self: end;
   line-height: 24px;
 }
 
-.home[data-kind="stack"] .module-name {
+.home[data-kind="stack"] .home-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.home[data-kind="stack"] .home-actions .button-primary {
+  grid-column: 1 / -1;
+}
+
+.home[data-kind="stack"] .home-actions .button-secondary {
+  padding: 0 8px;
   font-size: 15px;
+}
+
+.home[data-kind="stack"] .home-check {
+  margin-top: 28px;
+  pointer-events: auto;
+}
+
+.home[data-kind="stack"] .home-check .pair {
+  column-gap: 24px;
+}
+
+.home[data-kind="stack"] .home-planned {
+  margin-top: 32px;
+}
+
+/* The prompt in the module, once the hero has stepped aside. */
+.module-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--time-rail-h) + max(32px, env(safe-area-inset-bottom)));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 16px;
+  font-size: 14px;
   line-height: 20px;
+  white-space: nowrap;
+  color: var(--text-2);
 }
 
-.home[data-kind="stack"] .module-line {
-  font-size: 12px;
-  line-height: 16px;
+.module-prompt .text-button {
+  color: var(--hue-no2-glow);
 }
 
-/* A phone keeps the six names on one screen and drops the lines under them. Only a tall, narrow
-   window (a tablet held upright) has room for both. */
-@media (max-height: 860px) {
-  .home[data-kind="stack"] .module-line,
-  .home[data-kind="stack"] .module-arrow {
-    display: none;
-  }
-}
-
-/* Away from the home screen its pieces are gone. With motion they fall away on the way out,
-   the cards moving off to their side as if the camera passed them (--away), and come in one
+/* Away from the home screen its pieces are gone. They fall away on the way out and come in one
    after another on the way back (--stagger), once the camera has pulled away (--home-delay). */
-main:not([data-view="home"]) .home-item {
+main:not([data-view="home"]) .home-item,
+main:not([data-view="home"]) .home-planned {
   opacity: 0;
   visibility: hidden;
-}
-
-@keyframes card-breathe {
-  from {
-    opacity: 0.12;
-  }
-
-  to {
-    opacity: 0.55;
-  }
-}
-
-@keyframes live-pulse {
-  50% {
-    opacity: 0.45;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1257,76 +1255,33 @@ main:not([data-view="home"]) .home-item {
 
   .home-item {
     transition:
-      opacity 600ms ease,
-      transform 800ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 700ms ease,
       visibility 0s;
     transition-delay: calc(var(--home-delay, 0ms) + var(--stagger, 0ms));
   }
 
   main:not([data-view="home"]) .home-item {
-    transform: var(--away, none);
     transition:
-      opacity 320ms ease-in,
-      transform 420ms ease-in,
-      visibility 0s linear 420ms;
+      opacity 280ms ease-in,
+      visibility 0s linear 280ms;
   }
 
   @starting-style {
     main[data-view="home"] .home-item {
       opacity: 0;
-      transform: var(--away, none);
     }
-  }
-
-  .earth-halo {
-    transition:
-      opacity 500ms ease,
-      box-shadow 600ms ease;
-  }
-
-  main[data-view="home"] .earth-halo {
-    transition-delay: var(--home-delay, 0ms), 0ms;
   }
 
   main[data-globe="ready"] .earth-poster {
     transition: opacity 400ms ease 900ms; /* after the map's own cross-fade */
   }
 
-  .logo-word,
   .site-nav {
     transition: opacity 300ms ease;
   }
 
   .orbit-satellite {
     animation: orbit 32s linear infinite;
-  }
-
-  .module-card {
-    transition:
-      transform 220ms ease,
-      border-color 220ms ease,
-      background-color 220ms ease;
-  }
-
-  .module-card[data-status="live"]:hover,
-  .module-card[data-status="live"]:focus-visible {
-    transform: translateY(-2px);
-  }
-
-  .module-arrow {
-    transition: transform 220ms ease;
-  }
-
-  .module-card:hover .module-arrow {
-    transform: translateX(3px);
-  }
-
-  .module-card[data-status="live"]::after {
-    animation: card-breathe 3.2s ease-in-out infinite alternate;
-  }
-
-  .live-dot {
-    animation: live-pulse 1.8s ease-in-out infinite;
   }
 
   .page {

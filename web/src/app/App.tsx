@@ -7,10 +7,9 @@ import { Legend } from "../modules/pollution-hunter/Legend";
 import { plumeClock, plumeFrames } from "../modules/pollution-hunter/plumeClock";
 import type { SitePlumeSpec } from "../modules/pollution-hunter/sitePlume";
 import { timeClock } from "../modules/pollution-hunter/timeClock";
-import type { HueName } from "../modules/registry";
 import { FacilityPanel } from "../panels/FacilityPanel";
 import { TimeRail, useNo2Layers } from "../panels/TimeRail";
-import { EarthHalo, Home, OrbitRing } from "./Home";
+import { EarthLimb, EarthPoster, Home, OrbitRing } from "./Home";
 import { homeLayout, STORY_FLIGHT_MS, STORY_PANEL_LEAD_MS } from "./layout";
 import { Link } from "./Link";
 import { Page, PAGE_TITLES } from "./Page";
@@ -38,9 +37,6 @@ const Globe = lazy(() => import("../globe/Globe").then((m) => ({ default: m.Glob
 // Any input skips it. It plays once per browser session, never for visitors who ask for reduced
 // motion, and never on a link that opens a facility.
 const INTRO_AT_MS = { wordmark: 600, record: 1200, instrument: 2000, tagline: 2800, button: 3500 };
-// A visitor who comes in from the home screen gets the same lines at the end of the dive toward
-// the Earth. Times are from the click on the module's card. The logo is already there.
-const DIVE_AT_MS = { wordmark: 0, record: 1500, instrument: 2200, tagline: 2900, button: 3400 };
 const INTRO_TAIL_MS = 900; // the last piece's own animation
 const INTRO_SEEN_KEY = "orbyt:intro-seen";
 const GLOBE_MAX_WAIT_MS = 5000; // show whatever the map has by then, tiles or not
@@ -98,7 +94,6 @@ export function App() {
   // The home screen's geometry: where the Earth sits and how large, and where the cards go.
   const size = useWindowSize();
   const layout = useMemo(() => homeLayout(size.width, size.height), [size.width, size.height]);
-  const [hue, setHue] = useState<HueName | null>(null);
   // Coming back to the home screen, its pieces wait for the camera to pull away first.
   const [hasLeftHome, setHasLeftHome] = useState(view !== "home");
   if (view !== "home" && !hasLeftHome) setHasLeftHome(true);
@@ -179,7 +174,6 @@ export function App() {
   const [intro, setIntro] = useState<Intro>(() =>
     introWanted(inModule && !inStory, selectedId !== null) ? "waiting" : "done",
   );
-  const [introTimes, setIntroTimes] = useState(INTRO_AT_MS);
   const introRuns = useRef(intro !== "done").current; // fixed for this page view
   useEffect(() => {
     if (intro !== "waiting" || !globeReady) return;
@@ -188,9 +182,9 @@ export function App() {
   }, [intro, globeReady]);
   useEffect(() => {
     if (intro !== "playing") return;
-    const timer = window.setTimeout(() => setIntro("done"), introTimes.button + INTRO_TAIL_MS);
+    const timer = window.setTimeout(() => setIntro("done"), INTRO_AT_MS.button + INTRO_TAIL_MS);
     return () => window.clearTimeout(timer);
-  }, [intro, introTimes]);
+  }, [intro]);
   useEffect(() => {
     if (intro === "done") return;
     const skip = () => setIntro("done");
@@ -201,15 +195,13 @@ export function App() {
     };
   }, [intro]);
 
-  // The module's card on the home screen: the camera dives toward the Earth (globe/Globe.tsx
-  // does that when the view changes) and the hero lines arrive as it settles.
+  // "Explore the globe" on the home screen: the camera dives toward the Earth (globe/Globe.tsx
+  // does that when the view changes). The hero lines were on the home screen already, so the
+  // module opens on its own controls.
+  const [fromHome, setFromHome] = useState(false);
   const enterModule = useCallback(() => {
-    setHue(null);
-    if (!reducedMotion()) {
-      setIntroTimes(DIVE_AT_MS);
-      setIntro("playing");
-      introSeen();
-    }
+    setFromHome(true);
+    introSeen();
     navigate("module");
   }, []);
 
@@ -265,7 +257,7 @@ export function App() {
   const [zoomedIn, setZoomedIn] = useState(false);
   const [hasSelected, setHasSelected] = useState(selectedId !== null);
   if (selectedId && !hasSelected) setHasSelected(true);
-  const explored = zoomedIn || hasSelected;
+  const explored = zoomedIn || hasSelected || fromHome;
   const noteZoom = useCallback(() => setZoomedIn(true), []);
   const heroHidden = !inModule || inStory || explored || findings.status === "error"; // the error notice takes its place
 
@@ -274,12 +266,12 @@ export function App() {
     if (inModule) return;
     setZoomedIn(false);
     setHasSelected(false);
+    setFromHome(false);
     setStoryId(null);
     setIntro("done");
     timeClock.reset();
   }, [inModule]);
 
-  const fromLoad = introTimes === INTRO_AT_MS;
   const vars = {
     "--globe-cx": `${Math.round(layout.cx)}px`,
     "--globe-cy": `${Math.round(layout.cy)}px`,
@@ -299,7 +291,8 @@ export function App() {
       data-intro-runs={introRuns}
     >
       <Stars />
-      <EarthHalo hue={hue} />
+      <EarthLimb />
+      <EarthPoster />
       <OrbitRing half="far" diameter={layout.diameter} />
       {globeWanted && (
         <Suspense fallback={null}>
@@ -322,7 +315,15 @@ export function App() {
       )}
       <OrbitRing half="near" diameter={layout.diameter} />
 
-      {!page && <Home shown={view === "home"} layout={layout} onEnter={enterModule} onHue={setHue} />}
+      {!page && (
+        <Home
+          shown={view === "home"}
+          layout={layout}
+          example={list?.find((f) => f.subject.id === showcaseId) ?? null}
+          onEnter={enterModule}
+          onOpen={select}
+        />
+      )}
       {page && <Page view={page} />}
       {inStory && (
         <Story
@@ -332,7 +333,7 @@ export function App() {
         />
       )}
 
-      <header className={`site-header ${fromLoad ? "intro-item" : ""}`} style={at(introTimes.wordmark)}>
+      <header className="site-header intro-item" style={at(INTRO_AT_MS.wordmark)}>
         {/* The logo returns home from anywhere. */}
         <Link to="home" className="logo" aria-label="Orbyt Earth, home">
           <svg className="logo-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
@@ -371,14 +372,14 @@ export function App() {
         }`}
       >
         <h1 className="hero-title">
-          <span className="intro-item voice-record block" style={at(introTimes.record)}>
+          <span className="intro-item voice-record block" style={at(INTRO_AT_MS.record)}>
             Reported on paper.
           </span>
-          <span className="intro-item voice-instrument hero-glow block" style={at(introTimes.instrument)}>
+          <span className="intro-item voice-instrument hero-glow block" style={at(INTRO_AT_MS.instrument)}>
             Measured from orbit.
           </span>
         </h1>
-        <p className="intro-item mt-3 text-[14px] leading-5 text-text-2 md:text-[16px] md:leading-6" style={at(introTimes.tagline)}>
+        <p className="intro-item mt-3 text-[14px] leading-5 text-text-2 md:text-[16px] md:leading-6" style={at(INTRO_AT_MS.tagline)}>
           Fact-checking the world from space.
         </p>
         {/* PLAN.md 9.7: a quiet button that flies to the first story facility. */}
@@ -386,7 +387,7 @@ export function App() {
           <button
             type="button"
             className={`intro-item glass quiet-button mt-4 ${heroHidden ? "" : "pointer-events-auto"}`}
-            style={at(introTimes.button)}
+            style={at(INTRO_AT_MS.button)}
             onClick={explore}
           >
             Explore the globe
@@ -407,8 +408,13 @@ export function App() {
           explored &&
           list &&
           !selectedId && (
-            <p className="glass pointer-events-none absolute bottom-[calc(var(--time-rail-h)+max(48px,env(safe-area-inset-bottom)))] left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-2 text-[14px] leading-5 text-text-2 md:bottom-[max(48px,env(safe-area-inset-bottom))]">
+            <p className="module-prompt glass">
               Pick a facility on the globe
+              {showcaseId && (
+                <button type="button" className="text-button" onClick={explore}>
+                  Show me a plume
+                </button>
+              )}
             </p>
           )
         ))}
