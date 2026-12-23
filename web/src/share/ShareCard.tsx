@@ -96,13 +96,13 @@ export function ShareCard({ finding, evidence }: Props) {
                     {observedText}
                   </p>
                   <p className="sc-source sc-source-instrument">
-                    95% interval {formatTonnes(observed.lo)} to {formatTonnes(observed.hi)}
+                    95% sampling interval {formatTonnes(observed.lo)} to {formatTonnes(observed.hi)}
                     {observed.n_days ? `, ${observed.n_days} clear days` : ""}
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="sc-none">No estimate yet</p>
+                  <p className="sc-none">No estimate</p>
                   <p className="sc-source sc-source-instrument">{noEstimateNote}</p>
                 </>
               )}

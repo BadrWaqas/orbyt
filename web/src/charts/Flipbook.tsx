@@ -172,7 +172,7 @@ export function Flipbook({ src, sheet, days, year }: Props) {
 
       <RampKey fullScale={sheet.full_scale_umol_m2} clipped />
       <figcaption className="mt-2 text-[12px] leading-4 text-text-3">
-        One frame for each clear day in {year}, north up, {widthKm} km across, with the source at the centre. The
+        One frame for each day in {year} with a clear enough view, north up, {widthKm} km across, with the source at the centre. The
         arrow shows where the wind was blowing.
       </figcaption>
     </figure>

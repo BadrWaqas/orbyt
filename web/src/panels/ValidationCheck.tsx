@@ -19,8 +19,8 @@ export function DetectionNote({ detection }: { detection: Detection }) {
       <p className="mt-1 text-[12px] leading-4 text-text-3">
         About {formatTonnes(detection.footprint_t)} t of NO<sub>x</sub> a year within{" "}
         {detection.footprint_km} km. In our check against US stack monitors, almost no estimate under{" "}
-        {formatTonnes(detection.min_reliable_t)} t passed the quality checks, so a satellite number here is
-        unlikely and would be uncertain.
+        {formatTonnes(detection.min_reliable_t)} t passed the quality checks, so read any satellite number here
+        with extra care.
       </p>
     </div>
   );
@@ -124,8 +124,8 @@ export function ValidationCheck({ validation }: { validation: ValidationDetail }
           ` Other sources within 20 km that the monitors do not cover add about ${formatTonnes(
             validation.unmonitored_t,
           )} t a year (EPA National Emissions Inventory 2023).`}{" "}
-        Across the test sites that pass every check, the satellite estimates scatter around the monitors by
-        about {Math.round(validation.u_sys * 100)}% beyond the interval shown.
+        The interval shown covers sampling noise only. Estimates that passed every check scattered by more
+        than that, so verdicts for European sites add a {Math.round(validation.u_sys * 100)}% systematic uncertainty.
       </p>
     </section>
   );

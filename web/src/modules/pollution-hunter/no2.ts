@@ -19,7 +19,7 @@ export const NO2_HI_UMOL = 250;
 
 /** The year of the annual mean, the layer the module opens with. */
 export const NO2_YEAR = 2024;
-export const NO2_ATTRIBUTION = `Contains modified Copernicus Sentinel data ${NO2_YEAR}`;
+export const NO2_ATTRIBUTION = "Contains modified Copernicus Sentinel data 2022 to 2026";
 
 /** First and last tile of a zoom that a layer has for the region: x0, y0, x1, y1, all included. */
 type TileRange = [number, number, number, number];
