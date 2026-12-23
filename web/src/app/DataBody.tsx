@@ -1,3 +1,4 @@
+import { Link } from "./Link";
 import { useFields, useManifest } from "../data/findings";
 import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
 
@@ -96,9 +97,9 @@ export function DataBody() {
       </ul>
       <p>
         Estimates are uncertain and are not findings of non-compliance. How they are made is on the{" "}
-        <a className="nav-link" href="/method">
+        <Link to="method" className="nav-link">
           method page
-        </a>
+        </Link>
         .
       </p>
     </>
