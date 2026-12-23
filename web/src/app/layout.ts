@@ -137,7 +137,7 @@ export function posterLayout(
     ? wide ? 0 : h * STORY_SHEET_FRACTION
     : panelOpen
       ? wide ? 0 : h * SHEET_HEIGHT_FRACTION
-      : heroHeightPx(w, h) + 28; // and the line that says the globe is missing
+      : heroHeightPx(w, h) + 88; // with the line that says the globe is missing, and the list
   const freeW = w - left - right;
   const freeH = h - bottom;
   return {

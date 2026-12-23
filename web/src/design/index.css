@@ -419,6 +419,43 @@ sub {
   }
 }
 
+/* Every facility in one list, for the keyboard and for a browser with no live globe. */
+.facility-picker {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.facility-picker select {
+  flex: 0 1 260px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-chip);
+  background: var(--panel-solid);
+  color: var(--text);
+  font-size: 16px; /* smaller, and an iPhone zooms in on it */
+}
+
+.facility-picker button:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+
+.facility-picker-key {
+  position: absolute;
+  left: var(--margin-outer);
+  top: 72px;
+  width: min(360px, calc(100% - 2 * var(--margin-outer)));
+  padding: 8px;
+}
+
+.facility-picker-key:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Chart text (PLAN.md 9.8): text tokens for words, colour for the marks. */
 .chart-axis {
   font-family: var(--family-instrument);

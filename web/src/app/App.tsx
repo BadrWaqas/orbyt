@@ -8,6 +8,7 @@ import { plumeClock, plumeFrames } from "../modules/pollution-hunter/plumeClock"
 import type { SitePlumeSpec } from "../modules/pollution-hunter/sitePlume";
 import { timeClock } from "../modules/pollution-hunter/timeClock";
 import type { HueName } from "../modules/registry";
+import { FacilityPicker } from "../panels/FacilityPicker";
 import { FacilityPanel } from "../panels/FacilityPanel";
 import { TimeRail, useNo2Layers } from "../panels/TimeRail";
 import { Boundary } from "./Boundary";
@@ -290,7 +291,7 @@ export function App() {
   // With no globe to explore, the opening view is where the visitor comes back to.
   const explored = globeFailure ? selectedId !== null : zoomedIn || hasSelected;
   const noteZoom = useCallback(() => setZoomedIn(true), []);
-  const heroHidden = !inModule || inStory || explored || unknownFacility || findings.status === "error"; // the error notice takes its place
+  const heroHidden = !inModule || inStory || explored || (unknownFacility && !globeFailure) || findings.status === "error"; // the error notice takes its place
 
   // Leaving the module ends its stay: the next visit starts from the opening view again.
   useEffect(() => {
@@ -389,6 +390,11 @@ export function App() {
         </nav>
       </header>
 
+      {/* The way to a facility for a visitor on the keyboard. Out of sight until Tab reaches it. */}
+      {inModule && !inStory && !globeFailure && list && (
+        <FacilityPicker findings={list} className="facility-picker-key glass" />
+      )}
+
       <Legend
         visible={no2Visible && inModule && !inStory}
         site={site && sitePlumeShown ? { frames: site.frames, fullScale: site.fullScale } : null}
@@ -413,7 +419,11 @@ export function App() {
           Fact-checking the world from space.
         </p>
         {inModule && globeFailure && (
-          <GlobeNotice failure={globeFailure} className={`mt-2 ${heroHidden ? "" : "pointer-events-auto"}`} />
+          <div className={heroHidden ? "" : "pointer-events-auto"}>
+            <GlobeNotice failure={globeFailure} className="mt-2" />
+            {unknownFacility && <p className="globe-notice">That facility is not in the current data.</p>}
+            {list && <FacilityPicker findings={list} className="mt-2" />}
+          </div>
         )}
         {/* PLAN.md 9.7: a quiet button that flies to the first story facility. */}
         {showcaseId && (
@@ -440,10 +450,11 @@ export function App() {
         ) : (
           list &&
           !selectedId &&
+          !globeFailure &&
           (unknownFacility || explored) && (
             <p role="status" className="glass pointer-events-none absolute bottom-[calc(var(--time-rail-h)+max(48px,env(safe-area-inset-bottom)))] left-1/2 -translate-x-1/2 w-max max-w-[calc(100%-2*var(--margin-outer))] px-4 py-2 text-center text-[14px] leading-5 text-text-2">
               {unknownFacility && "That facility is not in the current data. "}
-              {globeFailure ? "Pick one from the leaderboard" : "Pick a facility on the globe"}
+              Pick a facility on the globe
             </p>
           )
         ))}
