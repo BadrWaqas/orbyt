@@ -171,6 +171,177 @@ main[data-globe="ready"] .globe-layer {
   }
 }
 
+/* ==========================================================================================
+   Shared pieces. Any page can use these: they carry no layout of their own.
+
+     .button-primary     the one thing to do on a screen, light on dark
+     .button-secondary   the other choices beside it
+     .field              a text field or a select at the same height
+     .pair               two numbers side by side, .pair-record and .pair-instrument
+     .notice             empty and error states: what happened, then what to do
+     .skeleton-block     a quiet placeholder the size of what is loading
+     .data-list          rows with a hairline between them, whole row pressable
+   ========================================================================================== */
+.button-primary,
+.button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--control-h);
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-panel);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--text);
+  color: var(--void);
+}
+
+.button-primary:hover {
+  background: #ffffff;
+}
+
+.button-secondary {
+  border-color: var(--edge);
+  background: rgba(13, 18, 24, 0.72);
+  color: var(--text);
+}
+
+.button-secondary:hover {
+  border-color: var(--text-2);
+  background: var(--raised);
+}
+
+.button-primary:active,
+.button-secondary:active {
+  translate: 0 1px;
+}
+
+.button-primary svg,
+.button-secondary svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.field {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-panel);
+  background: var(--panel-solid);
+  color: var(--text);
+  font: inherit;
+}
+
+.field::placeholder {
+  color: var(--text-3);
+}
+
+.field:hover {
+  border-color: var(--text-2);
+}
+
+/* The number pair (PLAN.md 9.1): the record on the left, the instrument on the right. The unit
+   is set smaller, so five figures fit beside five figures in a 420 px panel. */
+.pair {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 28px;
+}
+
+.pair-record,
+.pair-instrument {
+  margin-top: 4px;
+  font-size: var(--size-number);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pair-record {
+  font-family: var(--family-record);
+  font-weight: 400;
+  color: var(--ledger);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.pair-instrument {
+  font-family: var(--family-instrument);
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  color: var(--hue-no2-glow);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 0.5em rgba(255, 176, 46, 0.3);
+}
+
+.unit {
+  margin-left: 0.18em;
+  font-size: 0.46em;
+  letter-spacing: 0;
+}
+
+.notice {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-panel);
+  background: var(--panel-solid);
+  color: var(--text-2);
+}
+
+.notice-title {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.notice .button-secondary {
+  margin-top: 12px;
+}
+
+.skeleton-block {
+  border-radius: var(--radius-chip);
+  background: var(--raised);
+}
+
+.data-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.data-list > li {
+  margin: 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.data-list > li > a {
+  display: block;
+  min-height: 44px;
+  padding: 14px 0;
+  color: var(--text);
+}
+
+.data-list > li > a:hover {
+  background: var(--panel-solid);
+}
+
 /* Table and axis text (PLAN.md 9.3): narrow, medium weight, tabular figures. */
 .axis-text {
   font-family: var(--family-instrument);
