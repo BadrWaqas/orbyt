@@ -16,6 +16,15 @@
     "licence": {
       "type": "string"
     },
+    "other_names": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": "object"
+    },
     "rows": {
       "items": {
         "items": [
@@ -138,7 +147,8 @@
     "licence",
     "latest_year",
     "columns",
-    "rows"
+    "rows",
+    "other_names"
   ],
   "title": "RegisterIndex",
   "type": "object"

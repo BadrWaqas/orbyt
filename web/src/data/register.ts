@@ -35,6 +35,8 @@ export interface Register {
   source_url: string;
   licence: string;
   latest_year: number;
+  /** Other register names of the sites that have them, by site id. */
+  other_names: Record<string, string[]>;
   /** By name. The order ranks nobody. */
   sites: RegisterSite[];
 }
@@ -81,6 +83,26 @@ export async function loadRegisterDetail(id: string): Promise<RegisterDetail | n
   const path = `${BASE}/sites/${id.slice(0, 2)}.json`;
   const shard = await once(path, () => getJson<RegisterShard>(path));
   return shard[id] ?? null;
+}
+
+/** The row of a site made from its detail, so a result page does not need the index. */
+export function siteOf(id: string, d: RegisterDetail): RegisterSite {
+  const [year_nox, nox_t] = d.nox[d.nox.length - 1] ?? [null, null];
+  const [year_co2, co2_t] = d.co2[d.co2.length - 1] ?? [null, null];
+  return {
+    id,
+    name: d.name,
+    city: d.city ?? null,
+    country: d.country,
+    sector: d.sector ?? null,
+    lat: d.lat ?? null,
+    lon: d.lon ?? null,
+    year_nox,
+    nox_t,
+    year_co2,
+    co2_t,
+    ph_id: d.ph_id ?? null,
+  };
 }
 
 /** The address of a site's result page: /site/<name>-<id>. */

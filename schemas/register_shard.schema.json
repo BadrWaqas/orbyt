@@ -37,8 +37,19 @@
     },
     "RegisterDetail": {
       "additionalProperties": false,
-      "description": "One site's yearly series as [year, tonnes], oldest first. Unreported years are absent.",
+      "description": "One site's yearly series as [year, tonnes], oldest first. Unreported years are absent.\n\nThe first seven fields repeat the index row, so a result page opens without the index.",
       "properties": {
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "co2": {
           "items": {
             "items": [
@@ -70,6 +81,34 @@
             "type": "array"
           },
           "type": "array"
+        },
+        "country": {
+          "type": "string"
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "type": "string"
         },
         "names": {
           "items": {
@@ -107,11 +146,33 @@
           ],
           "default": null
         },
+        "ph_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "register_id": {
           "type": "string"
         },
         "register_name": {
           "type": "string"
+        },
+        "sector": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "surroundings": {
           "anyOf": [
@@ -137,6 +198,8 @@
         }
       },
       "required": [
+        "name",
+        "country",
         "register_id",
         "register_name",
         "names",
