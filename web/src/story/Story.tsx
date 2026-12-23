@@ -52,6 +52,9 @@ export function Story({ facts, showcase, onChapter }: Props) {
   const report = useRef(onChapter);
   report.current = onChapter;
 
+  // The page itself does not scroll, this does. With the focus here, so do the keys.
+  useEffect(() => column.current?.focus({ preventScroll: true }), []);
+
   // A chapter becomes the active one when it covers the middle of the screen.
   useEffect(() => {
     const root = column.current;
@@ -74,8 +77,8 @@ export function Story({ facts, showcase, onChapter }: Props) {
   }, []);
 
   return (
-    <div ref={column} className="story" data-active={active}>
-      <ol className="story-column" aria-label="Story">
+    <div ref={column} className="story" data-active={active} tabIndex={0} role="region" aria-label="Story">
+      <ol className="story-column">
         {chapters.map((chapter, i) => (
           <li key={chapter.id} data-chapter={i} className="story-chapter" data-active={i === active}>
             <div className="story-card glass">

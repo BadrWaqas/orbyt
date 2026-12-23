@@ -1816,15 +1816,13 @@ main:not([data-view="home"]) .home-item {
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-type: y proximity;
-  scrollbar-width: none;
-  pointer-events: none; /* the column takes the wheel and the touch, the globe shows through */
+  scrollbar-width: none; /* the whole window takes the wheel, and the globe shows through */
 }
 
 .story-column {
   margin: 0;
   padding: 0 var(--margin-outer) 40dvh;
   list-style: none;
-  pointer-events: auto;
 }
 
 .story-chapter {
