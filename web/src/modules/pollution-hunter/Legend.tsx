@@ -27,7 +27,8 @@ export function Legend({ visible, site = null }: Props) {
     <aside
       aria-label="Map legend"
       aria-hidden={!visible}
-      className={`glass pointer-events-none absolute right-[var(--margin-outer)] top-[max(var(--margin-outer),env(safe-area-inset-top))] w-[188px] p-3 motion-safe:transition-opacity motion-safe:duration-700 lg:bottom-[var(--margin-outer)] lg:left-[var(--margin-outer)] lg:right-auto lg:top-auto lg:w-[272px] lg:p-4 ${
+      data-site={site !== null}
+      className={`legend glass pointer-events-none absolute right-[var(--margin-outer)] top-[calc(max(var(--margin-outer),env(safe-area-inset-top))+48px)] p-3 motion-safe:transition-opacity motion-safe:duration-700 lg:bottom-[48px] lg:left-[var(--margin-outer)] lg:right-auto lg:top-auto lg:w-[272px] lg:p-4 ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     >

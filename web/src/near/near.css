@@ -370,6 +370,9 @@
 
 .near-page .near-list h2 {
   margin-top: 0;
+  font-size: 28px;
+  line-height: 34px;
+  text-wrap: balance;
 }
 
 .near-lead,
@@ -448,8 +451,8 @@
 
 .near-rows .near-amount {
   font-family: var(--family-record);
-  font-size: 20px;
-  line-height: 24px;
+  font-size: 24px;
+  line-height: 28px;
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--ledger);
 }
@@ -465,8 +468,8 @@
 /* The amount as a length, laid on the line between two rows. */
 .near-bar {
   grid-column: 1 / -1;
-  height: 2px;
-  margin-top: 12px;
+  height: 4px;
+  margin-top: 14px;
   background: var(--raised);
 }
 
@@ -514,4 +517,27 @@
     min-width: 60px;
     padding: 0 12px;
   }
+}
+
+/* Three towns to start from, before one has been chosen. */
+.near-start {
+  margin-top: 28px;
+}
+
+.near-start > p {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.near-page .near-start ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.near-page .near-start li {
+  margin: 0;
 }

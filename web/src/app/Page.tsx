@@ -89,7 +89,7 @@ export function Page({ view, findings }: { view: BodyView; findings: FindingsSta
 
   return (
     <article className="page" data-page={view} key={view}>
-      <div className={`page-column${["leaderboard", "method", "near"].includes(view) ? " page-column-wide" : ""}`}>
+      <div className={`page-column${["leaderboard", "method", "near", "validation"].includes(view) ? " page-column-wide" : ""}`}>
         <h1 ref={title} tabIndex={-1} className="page-title">
           {PAGE_TITLES[view]}
         </h1>

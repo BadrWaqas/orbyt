@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, UIEvent } from "react";
 
 import { useFindingDetail, useFindings } from "../data/findings";
 import { Stars } from "../globe/Stars";
@@ -17,6 +17,7 @@ import { Link } from "./Link";
 import { useMonthLink } from "./monthLink";
 import { GlobeNotice, type GlobeFailure } from "./GlobeNotice";
 import { Page, PAGE_TITLES } from "./Page";
+import { SiteNav } from "./SiteNav";
 import { linkedMonth, navigate, selectFacility, useRoute, type PageView } from "./route";
 import type { ChapterView } from "../globe/Globe";
 import { chapters, type ChapterFacts } from "../story/chapters";
@@ -67,9 +68,6 @@ const INTRO_AT_MS = { wordmark: 600, record: 1200, instrument: 2000, tagline: 28
 const INTRO_TAIL_MS = 900; // the last piece's own animation
 const INTRO_SEEN_KEY = "orbyt:intro-seen";
 const GLOBE_MAX_WAIT_MS = 5000; // show whatever the map has by then, tiles or not
-
-const NAV: readonly ("story" | PageView)[] = ["check", "story", "leaderboard", "method", "data", "about"];
-const NAV_TITLES: Record<"story" | PageView, string> = { story: "Story", ...PAGE_TITLES };
 
 type Intro = "waiting" | "playing" | "done";
 
@@ -328,8 +326,19 @@ export function App() {
     "--home-delay": hasLeftHome ? "700ms" : "0ms",
   } as CSSProperties;
 
+  // A page scrolls under the header, which then gets a ground to stand on. The pages are several
+  // components with a scroller each, so the event is caught here on its way down.
+  const main = useRef<HTMLElement>(null);
+  const noteScroll = useCallback((e: UIEvent<HTMLElement>) => {
+    const page = e.target as HTMLElement;
+    if (page.classList.contains("page")) main.current?.toggleAttribute("data-scrolled", page.scrollTop > 4);
+  }, []);
+  useEffect(() => main.current?.removeAttribute("data-scrolled"), [view]);
+
   return (
     <main
+      ref={main}
+      onScrollCapture={noteScroll}
       className="relative h-dvh w-full overflow-hidden bg-void text-text"
       style={vars}
       data-view={page ? "page" : view}
@@ -352,25 +361,7 @@ export function App() {
           </svg>
           <span className="wordmark logo-word text-[18px] leading-6">Orbyt Earth</span>
         </Link>
-        <nav className="site-nav" aria-label="Site" inert={inModule && !inStory && (shown !== null || size.width < 1024)}>
-          {NAV.map((to) => (
-            <Link
-              key={to}
-              to={to}
-              className="text-button nav-link"
-              aria-label={to === "check" ? NAV_TITLES.check : undefined}
-              aria-current={view === to ? "page" : undefined}
-            >
-              {to === "check" ? (
-                <span>
-                  Check<span className="nav-long"> a company</span>
-                </span>
-              ) : (
-                NAV_TITLES[to]
-              )}
-            </Link>
-          ))}
-        </nav>
+        <SiteNav view={view} hidden={inModule && !inStory && shown !== null} onExplore={enterModule} />
       </header>
       <Stars />
       <EarthLimb />

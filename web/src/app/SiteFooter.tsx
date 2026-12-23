@@ -9,6 +9,20 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <p className="site-footer-line">{STANDING_LINE}</p>
+      <p className="site-footer-links">
+        <Link to="story" className="page-link">
+          Story
+        </Link>
+        <Link to="validation" className="page-link">
+          Validation
+        </Link>
+        <Link to="data" className="page-link">
+          Data
+        </Link>
+        <Link to="corrections" className="page-link">
+          Corrections
+        </Link>
+      </p>
       <p>
         Contact:{" "}
         <a className="page-link" href={`mailto:${CONTACT_EMAIL}`}>

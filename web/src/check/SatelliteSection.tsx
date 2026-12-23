@@ -1,3 +1,4 @@
+import { PlumeHero } from "../charts/PlumeHero";
 import { useFindingDetail } from "../data/findings";
 import { formatTonnes } from "../data/format";
 import type { RegisterDetail, RegisterSite } from "../data/register";
@@ -47,10 +48,17 @@ export function SatelliteSection({ site, detail, finding }: Props) {
 
 function Estimate({ finding }: { finding: Finding }) {
   const { observed, claimed, period, cluster } = finding;
+  const detail = useFindingDetail(finding.id);
+  const evidence = detail.status === "ready" ? detail.data.evidence : null;
   if (!observed) return null;
   const n = claimed?.n_facilities ?? 1;
   return (
     <>
+      {evidence ? (
+        <PlumeHero src={evidence.stack_image} stack={evidence.stack} year={period.label} />
+      ) : (
+        detail.status === "loading" && <div className="plume-hero plume-hero-wait skeleton-block" />
+      )}
       <div className="pair check-pair">
         <div>
           <p className="label">Reported</p>

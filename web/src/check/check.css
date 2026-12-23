@@ -779,3 +779,35 @@
     row-gap: 24px;
   }
 }
+
+/* The plume of a checked site, as wide as the section, above its two numbers. */
+.site-page .plume-hero {
+  --panel-pad: 0px;
+  margin: 0 0 8px;
+}
+
+.site-page .plume-hero-frame {
+  height: clamp(168px, 26vw, 340px);
+  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 84%, transparent), linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(transparent, #000 12%, #000 84%, transparent), linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+
+.site-page .plume-hero-wait {
+  height: clamp(192px, calc(26vw + 24px), 364px);
+}
+
+.site-page .plume-hero-wind {
+  right: 10%;
+}
+
+@media (min-width: 900px) {
+  .site-page .check-pair :is(.pair-record, .pair-instrument) {
+    font-size: 60px;
+  }
+}
+
+.check-value-number {
+  font-size: 18px;
+}

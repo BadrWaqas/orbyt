@@ -121,17 +121,6 @@ const ICONS: Record<HueName, ReactNode> = {
 };
 
 /**
- * A button that goes to a page by its address. The router reads the address when it hears a
- * popstate, so a page works here as soon as app/route.ts knows its path.
- */
-function goTo(e: React.MouseEvent<HTMLAnchorElement>) {
-  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
-  window.history.pushState(null, "", e.currentTarget.href);
-  window.dispatchEvent(new PopStateEvent("popstate"));
-}
-
-/**
  * One real check, in the two voices. The interval is the full one the verdict rests on, as a
  * ratio. The narrower sampling interval, in tonnes, is explained in the facility panel.
  */
@@ -210,15 +199,15 @@ export function Home({ shown, layout, example, onEnter, onOpen, failure }: Props
           sees over them.
         </p>
         <div className="home-actions home-item" style={item(2)}>
-          <a className="button-primary" href="/check" onClick={goTo}>
+          <Link to="check" className="button-primary">
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
               <path d="M8 13.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM12 12l4 4" />
             </svg>
             Check a company
-          </a>
-          <a className="button-secondary" href="/near" onClick={goTo}>
+          </Link>
+          <Link to="near" className="button-secondary">
             What&apos;s near me
-          </a>
+          </Link>
           <Link to="module" onNavigate={onEnter} className="button-secondary">
             Explore the globe
           </Link>

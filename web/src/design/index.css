@@ -338,6 +338,24 @@ main[data-globe="ready"] .globe-layer {
   background: var(--raised);
 }
 
+/* A choice to press: an example, a filter. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 9999px;
+  background: rgba(13, 18, 24, 0.72);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.chip:hover {
+  border-color: var(--text-2);
+  background: var(--raised);
+}
+
 .data-list {
   margin: 0;
   padding: 0;
@@ -1007,30 +1025,79 @@ sub {
   stroke: none;
 }
 
-/* On a phone the links need the width, so the pages show the mark alone too. */
-@media (max-width: 479px) {
-  main:is([data-view="page"], [data-view="home"]) .logo-word {
-    display: none;
-  }
-}
-
+/* The site's links (app/SiteNav.tsx): a row, or a Menu button with a list on a narrow window. */
 .site-nav {
-  display: flex;
+  position: relative;
   margin-right: -8px;
   pointer-events: auto;
+}
+
+.site-links {
+  display: flex;
+}
+
+.site-menu-button,
+.nav-link.nav-more {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .site-menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .site-menu-button svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  .site-links {
+    position: absolute;
+    right: 8px;
+    top: 48px;
+    display: none;
+    width: min(280px, calc(100vw - 2 * var(--margin-outer)));
+    padding: 8px;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-panel);
+    background: var(--panel-solid);
+  }
+
+  .site-nav[data-open="true"] .site-links {
+    display: grid;
+  }
+
+  .site-links .nav-link {
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+    border-radius: 6px;
+  }
+
+  .site-links .nav-link:hover,
+  .site-links .nav-link[aria-current="page"] {
+    background: var(--raised);
+  }
+
+  .site-links .nav-link.nav-more {
+    display: inline-flex;
+    font-weight: 400;
+    color: var(--text-2);
+  }
 }
 
 /* Inside a module the top right corner belongs to the legend and the panel. */
 main[data-view="module"][data-panel="open"] .site-nav {
   opacity: 0;
   visibility: hidden;
-}
-
-@media (max-width: 1023px) {
-  main[data-view="module"] .site-nav {
-    opacity: 0;
-    visibility: hidden;
-  }
 }
 
 .nav-link {
@@ -1059,27 +1126,14 @@ main[data-view="page"] .site-header::before {
   background: linear-gradient(to bottom, var(--void) 80%, transparent);
 }
 
-/* At the top of a page there is nothing to hide yet, so the ground fades in with the scroll.
-   A browser without scroll timelines has the ground all the time. */
-@supports (animation-timeline: scroll()) and (timeline-scope: --page) {
-  main[data-view="page"] {
-    timeline-scope: --page;
-  }
-
-  main[data-view="page"] .page {
-    scroll-timeline: --page block;
-  }
-
-  main[data-view="page"] .site-header::before {
-    animation: header-ground linear both;
-    animation-timeline: --page;
-    animation-range: 0 72px;
-  }
+/* At the top of a page there is nothing to hide yet. app/App.tsx sets data-scrolled. */
+main[data-view="page"]:not([data-scrolled]) .site-header::before {
+  opacity: 0;
 }
 
-@keyframes header-ground {
-  from {
-    opacity: 0;
+@media (prefers-reduced-motion: no-preference) {
+  main[data-view="page"] .site-header::before {
+    transition: opacity 160ms ease;
   }
 }
 
@@ -1464,6 +1518,10 @@ main[data-view="home"] .home[data-kind="stack"] .home-flow {
   background: linear-gradient(transparent calc(var(--home-title-top) - 80px), var(--void) calc(var(--home-title-top) + 40px));
 }
 
+.home[data-kind="stack"] .hero-title {
+  font-size: min(var(--size-display), 52px); /* each line stays whole in the 600 px column */
+}
+
 .home[data-kind="stack"] .home-lead {
   margin-top: 12px;
   font-size: 16px;
@@ -1530,6 +1588,29 @@ main[data-view="home"] .home[data-kind="stack"] .home-flow {
   .module-prompt {
     top: 14px;
     bottom: auto;
+  }
+}
+
+/* On a small window the legend is a strip under the header, the colours beside the circles, so
+   it stays off the globe. With a facility open only the day's name is left of it. */
+@media (max-width: 1023px) {
+  .legend[data-site="true"] {
+    width: 188px;
+  }
+
+  .legend[data-site="false"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: min(440px, calc(100% - 2 * var(--margin-outer)));
+  }
+
+  .legend .legend-markers {
+    align-content: center;
+    margin: 0;
+    padding: 0 0 0 16px;
+    border-top: 0;
+    border-left: 1px solid var(--hairline);
   }
 }
 
@@ -1614,13 +1695,15 @@ main:not([data-view="home"]) .home-planned {
   position: absolute;
   inset: 0;
   overflow: hidden auto;
-  padding: 0 var(--margin-outer) 72px;
+  padding: 104px var(--margin-outer) 72px;
+  isolation: isolate; /* so the picture of the Earth stays under everything on the page */
 }
 
 .page::before {
   --earth: clamp(900px, 118vw, 1900px);
   content: "";
   position: absolute;
+  z-index: -1;
   left: 50%;
   top: calc(var(--earth) * -1.06 + 292px); /* its lower edge is this far down */
   width: calc(var(--earth) * 1.12);
@@ -1634,6 +1717,11 @@ main:not([data-view="home"]) .home-planned {
   pointer-events: none;
 }
 
+/* The search page has its own picture: every site in Europe as a point. */
+.check-page::before {
+  display: none;
+}
+
 .page-column {
   position: relative;
   max-width: 680px;
@@ -1644,7 +1732,7 @@ main:not([data-view="home"]) .home-planned {
 .page-title {
   display: flex;
   align-items: flex-end;
-  min-height: 228px;
+  min-height: 124px;
   font-weight: 600;
   font-stretch: 118%;
   font-size: var(--size-page);
@@ -1660,7 +1748,7 @@ main:not([data-view="home"]) .home-planned {
   }
 
   .page-title {
-    min-height: 176px;
+    min-height: 72px;
   }
 }
 
@@ -2459,6 +2547,7 @@ main:not([data-view="home"]) .home-planned {
 @media (min-width: 768px) {
   .time-rail {
     left: calc(var(--margin-outer) + 272px + 16px); /* beside the legend */
+    bottom: 48px; /* over the map's credits line, which reaches under it */
     right: auto;
     width: min(560px, calc(100% - var(--margin-outer) * 2 - 272px - 16px - 420px - 24px));
     min-width: 320px;
@@ -2893,22 +2982,6 @@ main[data-view="story"] .maplibregl-canvas-container {
   line-height: 36px;
 }
 
-/* On a phone the five quiet links need the width, so the pages and the story keep the mark. */
-@media (max-width: 599px) {
-  main[data-view="page"] .logo-word,
-  main[data-view="story"] .logo-word {
-    display: none;
-  }
-
-  .site-nav .text-button {
-    padding: 0 6px;
-  }
-
-  .nav-long {
-    display: none;
-  }
-}
-
 /* A hidden tab stands still (PLAN.md 9.10). app/visibility.ts sets the attribute. */
 html[data-hidden] *,
 html[data-hidden] *::before,
@@ -2928,6 +3001,13 @@ html[data-hidden] *::after {
 
 .site-footer > * + * {
   margin-top: 12px;
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 16px;
 }
 
 .site-footer-line {
@@ -2967,10 +3047,6 @@ html[data-hidden] *::after {
 }
 
 @media (max-width: 359px) {
-  .site-nav .text-button {
-    padding: 0 2px;
-  }
-
   .fields th {
     white-space: normal;
     overflow-wrap: anywhere;
