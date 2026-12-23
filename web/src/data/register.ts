@@ -37,6 +37,8 @@ export interface Register {
   latest_year: number;
   /** Other register names of the sites that have them, by site id. */
   other_names: Record<string, string[]>;
+  /** Sites whose latest NOx or CO2 value stands out and may be a slip in the register. */
+  unusual: Record<string, string[]>;
   /** By name. The order ranks nobody. */
   sites: RegisterSite[];
 }

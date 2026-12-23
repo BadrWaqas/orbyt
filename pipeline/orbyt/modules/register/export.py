@@ -178,6 +178,7 @@ class Surroundings:
             year=int(year),
             footprint_km=self.ccfg["footprint_km"],
             footprint_t=round(float(tonnes[inside].sum()), 1),
+            min_reliable_t=self.ccfg["reliable_min_t"],
             n_others=int(inside.sum()) - 1,
             others_t=round(max(float(tonnes[inside].sum()) - own, 0.0), 1),
             neighbour=neighbour,
@@ -234,6 +235,7 @@ def build(
 
     rows, shards = [], defaultdict(dict)
     other_names: dict[str, list[str]] = {}
+    stands_out: dict[str, list[str]] = {}
     for rid, s in listed.items():
         sid = site_id(rid)
         shard = shards[sid[:2]]
@@ -256,6 +258,9 @@ def build(
             other_names[sid] = others
         country = eea.COUNTRY_ISO2.get(s["country"], s["country"])
         ph_id = subject if subject in subjects else None
+        flagged = [g for g in ("nox", "co2") if s[g] and s[g][-1][0] in unusual.get(g, [])]
+        if flagged:
+            stands_out[sid] = flagged
         shard[sid] = c.RegisterDetail(
             name=name,
             city=s["city"],
@@ -286,6 +291,7 @@ def build(
         columns=list(c.REGISTER_COLUMNS),
         rows=rows,
         other_names=dict(sorted(other_names.items())),
+        unusual=dict(sorted(stands_out.items())),
     )
     return index, {k: dict(sorted(v.items())) for k, v in sorted(shards.items())}
 

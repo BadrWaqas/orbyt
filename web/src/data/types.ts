@@ -429,6 +429,9 @@ export interface RegisterIndex {
   ][];
   source: string;
   source_url: string;
+  unusual: {
+    [k: string]: string[];
+  };
 }
 /**
  * ``register/sites/<xx>.json``: the sites whose id starts with these two characters.
@@ -485,6 +488,7 @@ export interface RegisterPartOf {
 export interface RegisterSurroundings {
   footprint_km: number;
   footprint_t: number;
+  min_reliable_t: number;
   n_others: number;
   neighbour?: ClusterNeighbour | null;
   others_t: number;

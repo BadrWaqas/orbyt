@@ -1263,6 +1263,15 @@
         },
         "source_url": {
           "type": "string"
+        },
+        "unusual": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "object"
         }
       },
       "required": [
@@ -1272,7 +1281,8 @@
         "latest_year",
         "columns",
         "rows",
-        "other_names"
+        "other_names",
+        "unusual"
       ],
       "title": "RegisterIndex",
       "type": "object"
@@ -1313,6 +1323,9 @@
         "footprint_t": {
           "type": "number"
         },
+        "min_reliable_t": {
+          "type": "number"
+        },
         "n_others": {
           "type": "integer"
         },
@@ -1338,6 +1351,7 @@
         "year",
         "footprint_km",
         "footprint_t",
+        "min_reliable_t",
         "n_others",
         "others_t"
       ],

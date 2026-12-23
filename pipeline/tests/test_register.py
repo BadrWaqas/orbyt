@@ -106,6 +106,7 @@ def test_unusual_values_are_marked_and_not_changed(built):
     assert detail(built, HERNING).unusual.co2 == [2023, 2024]
     assert dict(detail(built, HERNING).co2)[2023] == pytest.approx(287_407.817)
     assert detail(built, ATHERINOLAKKOS).unusual is None
+    assert built[0].unusual == {export.site_id(HERNING): ["co2"]}
 
 
 def test_unusual_years_rules():
@@ -134,7 +135,14 @@ def _site(nox):
 
 
 def _around(**kw):
-    base = {"year": 2024, "footprint_km": 20, "footprint_t": 9000, "n_others": 0, "others_t": 0}
+    base = {
+        "year": 2024,
+        "footprint_km": 20,
+        "footprint_t": 9000,
+        "min_reliable_t": 6000,
+        "n_others": 0,
+        "others_t": 0,
+    }
     return c.RegisterSurroundings(**{**base, **kw})
 
 
