@@ -22,9 +22,9 @@ function niceStep(max: number): number {
 }
 
 const short = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
-/** Axis values: "2,000", "250k", "7.5m". The full number is on the chart and in the table. */
+/** Axis values: "2,000", "250k", "7.5M". The full number is on the chart and in the table. */
 function axisText(v: number): string {
-  if (v >= 1e6) return `${short.format(v / 1e6)}m`;
+  if (v >= 1e6) return `${short.format(v / 1e6)}M`;
   if (v >= 1e4) return `${short.format(v / 1e3)}k`;
   return short.format(v);
 }

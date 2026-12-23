@@ -427,6 +427,9 @@ export interface RegisterIndex {
     number | null,
     string | null
   ][];
+  same_name: {
+    [k: string]: string;
+  };
   source: string;
   source_url: string;
   unusual: {

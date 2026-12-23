@@ -1,7 +1,10 @@
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
+import { useFindings } from "../data/findings";
 import { countryName, formatTonnes } from "../data/format";
+import type { Verdict } from "../data/types";
+import { VERDICT_LABEL } from "../panels/VerdictBlock";
 import { loadRegisterIndex, sitePath } from "../data/register";
 import type { Register, RegisterSite } from "../data/register";
 import { SiteFooter } from "../app/SiteFooter";
@@ -39,6 +42,7 @@ export function CheckPage() {
   const [active, setActive] = useState(-1);
   const [hovered, setHovered] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [byAmount, setByAmount] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
 
@@ -76,7 +80,19 @@ export function CheckPage() {
   const index = useMemo(() => (register ? buildIndex(register) : null), [register]);
   // The field always keeps up with the typing. The search follows as fast as the device allows.
   const settled = useDeferredValue(query);
-  const result = useMemo(() => (index ? search(index, settled) : null), [index, settled]);
+  const result = useMemo(() => {
+    const found = index ? search(index, settled) : null;
+    // By amount only when the visitor asks for it. Sites with no NOx figure go last.
+    if (found && byAmount) for (const g of found.groups) g.sites.sort((a, b) => (b.nox_t ?? -1) - (a.nox_t ?? -1));
+    return found;
+  }, [index, settled, byAmount]);
+
+  // Sites with a published result of the satellite check say so in the list.
+  const findings = useFindings();
+  const verdicts = useMemo(() => {
+    const list = findings.status === "ready" ? findings.data.findings : [];
+    return new Map<string, Verdict>(list.flatMap((f) => (f.verdict ? [[f.subject.id, f.verdict] as const] : [])));
+  }, [findings]);
   const flat = useMemo(() => result?.groups.flatMap((g) => g.sites) ?? [], [result]);
   const lit = useMemo(
     () => (result && result.tokens.length > 0 ? new Set(flat.map((s) => s.id)) : null),
@@ -138,7 +154,7 @@ export function CheckPage() {
           <h1 className="check-title">Check a company</h1>
           <p className="check-intro">
             See what an industrial site in Europe reported for NO<sub>x</sub> and CO<sub>2</sub>, and
-            whether a satellite has checked it.
+            whether a satellite has checked it. The search covers 30 countries. The UK and Norway are not in it.
           </p>
 
           <form role="search" className="check-form" onSubmit={(e) => e.preventDefault()}>
@@ -253,6 +269,17 @@ export function CheckPage() {
               Nothing is spelled exactly like &ldquo;{query.trim()}&rdquo;. These are close.
             </p>
           )}
+          {flat.length > 1 && (
+            <div role="group" aria-label="Order of the list" className="check-order">
+              <span>Order</span>
+              <button type="button" className="text-button" aria-pressed={!byAmount} onClick={() => setByAmount(false)}>
+                Best match, then name
+              </button>
+              <button type="button" className="text-button" aria-pressed={byAmount} onClick={() => setByAmount(true)}>
+                Largest reported <Nox />
+              </button>
+            </div>
+          )}
           <div id={listId} role="listbox" aria-label="Sites found" className="check-results">
             {result?.groups.map((g) => {
               const from = row;
@@ -273,6 +300,8 @@ export function CheckPage() {
                   </div>
                   {visible.map((site, i) => {
                     const at = from + i;
+                    const verdict = site.ph_id ? verdicts.get(site.ph_id) : undefined;
+                    const twin = register?.same_name[site.id];
                     const former = register?.other_names[site.id]?.[0];
                     return (
                       <SiteLink
@@ -289,6 +318,10 @@ export function CheckPage() {
                         <span className="check-row-name">{site.name}</span>
                         <span className="check-row-place">
                           {[site.city, countryName(site.country)].filter(Boolean).join(", ")}
+                          {twin && <span className="check-row-former">Register ID {twin}</span>}
+                          {verdict && (
+                            <span className="check-row-verdict">Satellite check: {VERDICT_LABEL[verdict]}</span>
+                          )}
                           {former && <span className="check-row-former">In the register: {former}</span>}
                         </span>
                         <span className="check-row-values">

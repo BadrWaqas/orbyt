@@ -2,7 +2,7 @@ import { useFindingDetail } from "../data/findings";
 import { formatTonnes } from "../data/format";
 import type { RegisterDetail, RegisterSite } from "../data/register";
 import { sitePath } from "../data/register";
-import type { Finding } from "../data/types";
+import type { Finding, NoCheckReason } from "../data/types";
 import { hrefFor } from "../app/route";
 import { ClusterNote } from "../panels/ValidationCheck";
 import { VERDICT_LABEL, VerdictBlock, VerdictIcon } from "../panels/VerdictBlock";
@@ -16,6 +16,16 @@ const GATE: Record<string, string> = {
   source_offset: "the plume did not start at the site",
   lifetime_out_of_range: "the plume faded at a rate that is not physical",
   low_signal_to_noise: "the signal was too noisy",
+};
+
+/** Why there is no check, in a few words. The section says the same and then explains. */
+export const NO_CHECK_LABEL: Record<NoCheckReason, string> = {
+  part_of_tested: "Counted in the check of a site nearby",
+  no_recent_nox: "No recent NO\u2093 figure to check",
+  no_location: "No location to look at",
+  too_small: "Too small for this satellite method",
+  near_others: "Too close to other sources",
+  not_tested: "Not checked yet",
 };
 
 const joined = (parts: string[]) =>

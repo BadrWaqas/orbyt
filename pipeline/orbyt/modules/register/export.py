@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -282,6 +282,9 @@ def build(
         )
         place = (s["city"], country, s["sector"], s["lat"], s["lon"])
         rows.append((sid, name, *place, *(nox or (None, None)), *(co2 or (None, None)), ph_id))
+    twins = Counter((r[1], r[2]) for r in rows)
+    register_ids = {sid: d.register_id for shard in shards.values() for sid, d in shard.items()}
+    same_name = {r[0]: register_ids[r[0]] for r in rows if twins[r[1], r[2]] > 1}
     rows.sort(key=lambda r: (r[1].casefold(), r[0]))  # by name: this list ranks nobody
     index = c.RegisterIndex(
         source=eea.SOURCE,
@@ -292,6 +295,7 @@ def build(
         rows=rows,
         other_names=dict(sorted(other_names.items())),
         unusual=dict(sorted(stands_out.items())),
+        same_name=dict(sorted(same_name.items())),
     )
     return index, {k: dict(sorted(v.items())) for k, v in sorted(shards.items())}
 

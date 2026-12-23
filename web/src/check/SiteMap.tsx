@@ -15,6 +15,15 @@ const TOP = mercator(BOUNDS.north);
 const HEIGHT = TOP - mercator(BOUNDS.south);
 const WIDTH = BOUNDS.east - BOUNDS.west;
 
+/** The two gaps a visitor asks about, and a few names in the empty sea to read the map by. */
+const LABELS = [
+  { lines: ["UK", "not in this search"], lat: 55.8, lon: 0.2 },
+  { lines: ["Norway", "not in this search"], lat: 62.4, lon: 6.5 },
+  { lines: ["Iceland"], lat: 62.3, lon: -19 },
+  { lines: ["Ireland"], lat: 50.4, lon: -9.5 },
+  { lines: ["Canary Islands"], lat: 29.9, lon: -15.5 },
+];
+
 interface Props {
   sites: RegisterSite[];
   /** The ids to light, or null when nothing has been searched for. */
@@ -60,6 +69,14 @@ export function SiteMap({ sites, lit, active }: Props) {
           dot(s, halo, 0.18);
           dot(s, base + 1.2, 1);
         }
+      }
+      context.font = '500 12px "Mona Sans Variable", system-ui, sans-serif';
+      context.textAlign = "center";
+      context.fillStyle = "#8a94a3";
+      for (const { lines, lat, lon } of LABELS) {
+        const x = left + (lon - BOUNDS.west) * scale;
+        const y = top + (TOP - mercator(lat)) * scale;
+        lines.forEach((text, i) => context.fillText(text, x, y + i * 15));
       }
       const at = active && sites.find((s) => s.id === active);
       if (at && at.lat !== null && at.lon !== null) {

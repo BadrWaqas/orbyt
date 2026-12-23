@@ -69,8 +69,10 @@ in place of the reason. The city and NO2 map checks of `candidates.py` need data
 ## Search
 
 `web/src/check/search.ts`, tested on the published index by `npm test` in `web/`. It folds accents,
-case, Greek and Cyrillic, knows common English city names, and allows one wrong letter from 4 letters
-and two from 8, only when nothing matches as typed. Order: best match, then name. Never by amount.
+case, Greek and Cyrillic, knows common English city names, and allows one wrong letter from 5 letters
+and two from 8, only when nothing matches as typed. Order: best match, then name. The visitor can switch
+to the largest reported NOx, which orders by each site's latest figure, whatever its year. The page never
+gives a site a rank.
 
 Sites that share a word in their name are listed as "22 sites with 'holcim' in the name", with a line
 saying it is a text match and not an ownership list. No total is shown for a name.
