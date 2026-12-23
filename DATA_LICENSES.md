@@ -16,6 +16,7 @@ The site shows the credits for the sources in use in the footer of every page, a
 | OpenFreeMap vector tiles | Basemap | Free public tiles. Show the OpenFreeMap, OpenMapTiles and "OpenStreetMap contributors" credit on the map. | M0 |
 | OpenStreetMap | Basemap data | ODbL. Show "OpenStreetMap contributors". | M0 |
 | NASA Black Marble (VIIRS night lights, 2016 composite) via NASA GIBS | Night lights under the globe at low zoom | Free and open. NASA asks for an acknowledgement: credit NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Roman, NASA GSFC, and acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS). Shown in the map's credits, the footer and the About page. Self-hosted copy of zoom 0 to 5, recoloured onto the site's palette. | M7.2 |
+| Natural Earth 1:50m countries, from the `world-atlas` package | The locator map in the site report PDF | Public domain. No credit is required; the report prints "Map: Natural Earth". One change: Crimea is drawn as part of Ukraine (UN General Assembly resolution 68/262), Natural Earth files it under Russia. | M8, site report |
 
 ## Sources named in the plan, not in use yet
 
@@ -26,6 +27,10 @@ The site shows the credits for the sources in use in the footer of every page, a
 | Sentinel-2 cloudless by EOX | Satellite image base layer | Only the 2016 edition is CC BY 4.0. Later editions are non-commercial and must not be used here. If used, credit "Sentinel-2 cloudless, s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)". | Not used |
 | Carbon Mapper | Methane plume data | Non-commercial and share-alike. Display with attribution, do not rehost bulk data, and do not mix it into the MIT-licensed downloads. | Not used |
 | IMEO Eye on Methane | Methane data | Open. Read and follow the terms of use on the day it is added. | Not used |
+
+## Fonts in the site report
+
+The PDF report embeds cut-down copies of Mona Sans and Source Serif 4, both under the SIL Open Font License 1.1. That licence reserves the names "Mona" and "Source" for the originals, so the copies in `web/src/report/assets/` carry other names. The licence texts are next to them.
 
 ## Rules for adding a source
 
