@@ -1,4 +1,5 @@
 import { CONTACT_EMAIL } from "./credits";
+import { Link } from "./Link";
 
 /** One entry of the log. Add new entries at the top, and mirror them in CORRECTIONS.md. */
 export interface Correction {
@@ -54,9 +55,9 @@ export function CorrectionsBody() {
       <p>
         The estimates are uncertain and are not findings of non-compliance. How they are made is on
         the{" "}
-        <a className="page-link" href="/method">
+        <Link to="method" className="page-link">
           method page
-        </a>
+        </Link>
         .
       </p>
     </>

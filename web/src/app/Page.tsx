@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
+import type { FindingsState } from "../data/findings";
 import { Leaderboard } from "../panels/Leaderboard";
 import { CorrectionsBody } from "./CorrectionsBody";
 import { STANDING_LINE } from "./credits";
@@ -25,8 +26,7 @@ export const PAGE_TITLES: Record<PageView, string> = {
   corrections: "Corrections",
 };
 
-const BODIES: Record<PageView, ReactNode> = {
-  leaderboard: <Leaderboard />,
+const BODIES: Record<Exclude<PageView, "leaderboard">, ReactNode> = {
   method: <MethodBody />,
   validation: <ValidationBody />,
   data: <DataBody />,
@@ -69,7 +69,7 @@ const BODIES: Record<PageView, ReactNode> = {
   corrections: <CorrectionsBody />,
 };
 
-export function Page({ view }: { view: PageView }) {
+export function Page({ view, findings }: { view: PageView; findings: FindingsState }) {
   // Keyboard and screen reader users land on the new page's title.
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus({ preventScroll: true }), [view]);
@@ -80,7 +80,9 @@ export function Page({ view }: { view: PageView }) {
         <h1 ref={title} tabIndex={-1} className="page-title">
           {PAGE_TITLES[view]}
         </h1>
-        <div className="page-body">{BODIES[view]}</div>
+        <div className="page-body">
+          {view === "leaderboard" ? <Leaderboard findings={findings} /> : BODIES[view]}
+        </div>
         <p className="mt-8 flex flex-wrap items-center gap-2">
           <Link to="module" className="glass quiet-button">
             Open Pollution Hunter

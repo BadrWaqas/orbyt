@@ -37,8 +37,15 @@ export interface ChapterFacts {
   year: string;
 }
 
-/** The body with its {placeholders} filled in. */
-export function chapterBody(chapter: Chapter, facts: ChapterFacts): string {
+/**
+ * The body with its {placeholders} filled in. Without the data, still loading or not to be had,
+ * a sentence that needs a number is left out.
+ */
+export function chapterBody(chapter: Chapter, facts: ChapterFacts | null): string {
+  if (!facts) {
+    const sentences = chapter.body.split(/(?<=\.) /);
+    return sentences.filter((s) => !s.includes("{")).join(" ");
+  }
   return chapter.body.replace(/\{(\w+)\}/g, (_, key: keyof ChapterFacts) => {
     const value = facts[key];
     return typeof value === "number" ? value.toLocaleString("en-IE") : String(value);

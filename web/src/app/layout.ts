@@ -118,6 +118,35 @@ export function homeLayout(viewportWidth: number, viewportHeight: number): HomeL
   };
 }
 
+/** Where the poster stands when there is no live globe to take its place, in the views that lay
+ *  something over the Earth. The same places the camera would have put it. */
+export function posterLayout(
+  view: "module" | "story",
+  panelOpen: boolean,
+  viewportWidth: number,
+  viewportHeight: number,
+): { cx: number; cy: number; diameter: number } {
+  const w = viewportWidth;
+  const h = viewportHeight;
+  const wide = w >= SIDE_PANEL_MIN_WIDTH_PX;
+  const story = view === "story";
+  // What the text covers: at the side on a wide window, at the bottom otherwise.
+  const left = story && wide ? STORY_COLUMN_PX + OUTER_MARGIN_PX : 0;
+  const right = !story && panelOpen && wide ? PANEL_WIDTH_PX + OUTER_MARGIN_PX : 0;
+  const bottom = story
+    ? wide ? 0 : h * STORY_SHEET_FRACTION
+    : panelOpen
+      ? wide ? 0 : h * SHEET_HEIGHT_FRACTION
+      : heroHeightPx(w, h) + 88; // with the line that says the globe is missing, and the list
+  const freeW = w - left - right;
+  const freeH = h - bottom;
+  return {
+    cx: left + freeW / 2,
+    cy: freeH / 2,
+    diameter: Math.max(96, Math.min(0.72 * Math.min(w, h), freeW - 48, freeH - 48)),
+  };
+}
+
 // From the home screen into a module (PLAN.md 9.7 and 9.11): the camera dives toward the Earth,
 // the cards fall away and the module's own light comes up. The hero lines arrive as it settles.
 export const DIVE_MS = 2400;

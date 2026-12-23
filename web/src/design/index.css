@@ -74,6 +74,17 @@ body {
   text-shadow: 0 0 0.5em rgba(255, 176, 46, 0.3);
 }
 
+/* The pair stands in two equal columns. The figures shrink with the panel, so five digits and
+   the unit still fit in half of it. */
+.number-pair {
+  container-type: inline-size;
+}
+
+.pair-number {
+  font-size: min(48px, 11.4cqi);
+  line-height: 48px;
+}
+
 /* Small text under the observed number: the interval and what it rests on. */
 .instrument-note {
   font-size: 14px;
@@ -408,6 +419,54 @@ sub {
   background: var(--raised);
 }
 
+/* Shown only when the wait is long enough to notice. */
+.late-notice {
+  animation: late-notice 0s 600ms both;
+}
+
+@keyframes late-notice {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* Every facility in one list, for the keyboard and for a browser with no live globe. */
+.facility-picker {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.facility-picker select {
+  flex: 0 1 260px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-chip);
+  background: var(--panel-solid);
+  color: var(--text);
+  font-size: 16px; /* smaller, and an iPhone zooms in on it */
+}
+
+.facility-picker button:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+
+.facility-picker-key {
+  position: absolute;
+  left: var(--margin-outer);
+  top: 72px;
+  width: min(360px, calc(100% - 2 * var(--margin-outer)));
+  padding: 8px;
+}
+
+.facility-picker-key:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Chart text (PLAN.md 9.8): text tokens for words, colour for the marks. */
 .chart-axis {
   font-family: var(--family-instrument);
@@ -610,6 +669,7 @@ sub {
   align-items: center;
   justify-content: space-between;
   pointer-events: none;
+  z-index: 1; /* it comes first in the document and still lies over the views */
 }
 
 .logo {
@@ -684,6 +744,17 @@ main[data-view="module"] .site-nav {
   align-items: center;
 }
 
+/* A page's text scrolls under the header. On a window too narrow for the two to stand side by
+   side it would run through the links, so the header gets a ground to stand on. */
+main[data-view="page"] .site-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * max(var(--margin-outer), env(safe-area-inset-top)) + 10px)
+    calc(-1 * var(--margin-outer)) -12px;
+  background: linear-gradient(to bottom, var(--void) 80%, transparent);
+}
+
 /* A page covers the globe. The map keeps its place underneath and holds still. */
 main[data-view="page"] .globe-layer {
   opacity: 0;
@@ -746,6 +817,42 @@ main[data-view="home"] .earth-halo {
 
 main[data-globe="ready"] .earth-poster {
   opacity: 0;
+}
+
+/* No live globe (no WebGL, or its code did not load): the poster stays, in every view that would
+   have had the globe, and one line says so. */
+main[data-globe="failed"]:not([data-view="page"]) .earth-halo {
+  opacity: 1;
+}
+
+.globe-notice {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.globe-notice a,
+.globe-notice button {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.story-notice {
+  position: absolute;
+  top: 64px;
+  left: var(--margin-outer);
+  right: var(--margin-outer);
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .story-notice {
+    top: auto;
+    left: calc(440px + var(--margin-outer) * 2);
+    bottom: 56px;
+  }
 }
 
 /* One orbit round the Earth, tilted, with a satellite on it. It is drawn as two halves: the far
@@ -1752,8 +1859,9 @@ main:not([data-view="home"]) .home-item {
   }
 }
 
-/* On a phone the sheet covers the rail while it is open. */
-@media (max-width: 767px) {
+/* On a phone the sheet covers the rail while it is open. Up to 1099 px the panel is a column that
+   reaches over it: the rail starts 312 px in, is at least 320 px wide and the panel takes 444. */
+@media (max-width: 1099px) {
   main[data-panel="open"] .time-rail {
     opacity: 0;
     visibility: hidden;
@@ -1780,15 +1888,13 @@ main:not([data-view="home"]) .home-item {
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-type: y proximity;
-  scrollbar-width: none;
-  pointer-events: none; /* the column takes the wheel and the touch, the globe shows through */
+  scrollbar-width: none; /* the whole window takes the wheel, and the globe shows through */
 }
 
 .story-column {
   margin: 0;
   padding: 0 var(--margin-outer) 40dvh;
   list-style: none;
-  pointer-events: auto;
 }
 
 .story-chapter {
@@ -1901,7 +2007,9 @@ main:not([data-view="home"]) .home-item {
   }
 
   .story-card {
-    max-height: 38dvh;
+    /* Most cards take about the bottom third. The fourth holds the two numbers under its text,
+       and at 38dvh they were below the fold of a box that did not look like it scrolls. */
+    max-height: 62dvh;
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -2026,4 +2134,24 @@ html[data-hidden] *::after {
 .correction-log time {
   color: var(--text);
   font-weight: 600;
+}
+/* The narrowest phones, and a page zoomed to 400 percent: nothing runs off the side. */
+.filters label,
+.filters select {
+  max-width: 100%;
+}
+
+.page-body code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 359px) {
+  .site-nav .text-button {
+    padding: 0 2px;
+  }
+
+  .fields th {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }

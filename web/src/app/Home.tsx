@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { modules, type HueName, type ModuleEntry } from "../modules/registry";
+import { GlobeNotice, type GlobeFailure } from "./GlobeNotice";
 import type { HomeLayout } from "./layout";
 import { Link } from "./Link";
 
@@ -181,9 +182,11 @@ interface Props {
   onEnter: () => void;
   /** The module the pointer or the keyboard focus is on, for the light around the Earth. */
   onHue: (hue: HueName | null) => void;
+  /** Set when the live globe could not be shown and the poster stands in for it. */
+  failure: GlobeFailure | null;
 }
 
-export function Home({ shown, layout, onEnter, onHue }: Props) {
+export function Home({ shown, layout, onEnter, onHue, failure }: Props) {
   const orbit = layout.kind === "orbit";
   return (
     <section
@@ -198,6 +201,7 @@ export function Home({ shown, layout, onEnter, onHue }: Props) {
         <div className="home-title home-item" style={css({ "--away": "translateY(18px)" })}>
           <h1 className="home-name">Orbyt Earth</h1>
           <p className="home-tagline">Fact-checking the world from space.</p>
+          {shown && failure && <GlobeNotice failure={failure} />}
         </div>
         <ul className="home-modules" aria-label="Modules">
           {modules.map((module, i) => {

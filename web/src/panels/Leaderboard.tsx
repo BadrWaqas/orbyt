@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { GapBar } from "../charts/GapBar";
 import { Link } from "../app/Link";
 import { hrefFor, selectFacility } from "../app/route";
-import { useFindings } from "../data/findings";
+import type { FindingsState } from "../data/findings";
 import { countryName, formatRatio, formatTonnes } from "../data/format";
 import { leaderboardRows, type Row } from "../data/leaderboard";
 import { VERDICT_LABEL, VerdictIcon, verdictColour } from "./VerdictBlock";
@@ -77,8 +77,7 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
   );
 }
 
-export function Leaderboard() {
-  const findings = useFindings();
+export function Leaderboard({ findings }: { findings: FindingsState }) {
   const rows = useMemo(
     () => (findings.status === "ready" ? leaderboardRows(findings.data.findings) : []),
     [findings],
