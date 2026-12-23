@@ -263,6 +263,9 @@ float driftNoise(vec2 p) {
 // Two copies of the frame slide along the wind half a cycle apart, and each is brightest in the
 // middle of its slide, so the jump back is never seen (flow mapping, Vlachos 2010).
 vec4 orbytDriftSample(sampler2D tex, vec2 uv) {
+  // Most of a day's frame is dark. A blurred look first, and nothing more where there is no light.
+  vec4 around = textureLod(tex, uv, 3.0);
+  if (max(around.r, max(around.g, around.b)) < 0.002) return vec4(0.0, 0.0, 0.0, 1.0);
   float phase = drift.seconds / ${DRIFT_CYCLE_S.toFixed(1)};
   float a = fract(phase);
   float b = fract(phase + 0.5);
@@ -728,7 +731,8 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
       if (now - last < DRIFT_FRAME_MS) return;
       const passed = Math.min(100, now - last) / 1000;
       last = now;
-      if (!plumeClock.get().playing || isHidden() || level <= 0) return;
+      // On a flight every frame counts, so the smoke waits until the camera has landed.
+      if (!plumeClock.get().playing || isHidden() || level <= 0 || map.isMoving()) return;
       driftSeconds = (driftSeconds + passed) % 960; // whole cycles, and small enough for a phone's floats
       draw();
     };

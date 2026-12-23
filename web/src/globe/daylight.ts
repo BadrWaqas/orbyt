@@ -19,8 +19,8 @@ const ARRIVE_MS = 900; // the crescent brightens over this long once its picture
 // Where the sun stands, seen on the screen: to the right, down, and a little behind the Earth.
 const SUN = normalise([0.8, -0.45, -0.05]);
 
-const COLUMNS = 96;
-const ROWS = 48;
+const COLUMNS = 72;
+const ROWS = 36;
 
 const VERTEX = `#version 300 es
 in vec3 a_at;
