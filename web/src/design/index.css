@@ -748,6 +748,42 @@ main[data-globe="ready"] .earth-poster {
   opacity: 0;
 }
 
+/* No live globe (no WebGL, or its code did not load): the poster stays, in every view that would
+   have had the globe, and one line says so. */
+main[data-globe="failed"]:not([data-view="page"]) .earth-halo {
+  opacity: 1;
+}
+
+.globe-notice {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.globe-notice a,
+.globe-notice button {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.story-notice {
+  position: absolute;
+  top: 64px;
+  left: var(--margin-outer);
+  right: var(--margin-outer);
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .story-notice {
+    top: auto;
+    left: calc(440px + var(--margin-outer) * 2);
+    bottom: 56px;
+  }
+}
+
 /* One orbit round the Earth, tilted, with a satellite on it. It is drawn as two halves: the far
    one behind the map and the near one in front, so the satellite passes behind the Earth. */
 .orbit-ring {

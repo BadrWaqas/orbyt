@@ -10,9 +10,11 @@ import { timeClock } from "../modules/pollution-hunter/timeClock";
 import type { HueName } from "../modules/registry";
 import { FacilityPanel } from "../panels/FacilityPanel";
 import { TimeRail, useNo2Layers } from "../panels/TimeRail";
+import { Boundary } from "./Boundary";
 import { EarthHalo, Home, OrbitRing } from "./Home";
-import { homeLayout, STORY_FLIGHT_MS, STORY_PANEL_LEAD_MS } from "./layout";
+import { homeLayout, posterLayout, STORY_FLIGHT_MS, STORY_PANEL_LEAD_MS } from "./layout";
 import { Link } from "./Link";
+import { GlobeNotice, type GlobeFailure } from "./GlobeNotice";
 import { Page, PAGE_TITLES } from "./Page";
 import { navigate, selectFacility, useRoute, type PageView } from "./route";
 import type { ChapterView } from "../globe/Globe";
@@ -20,7 +22,16 @@ import { chapters, type ChapterFacts } from "../story/chapters";
 import { Story } from "../story/Story";
 
 // MapLibre is the heaviest dependency. Loading it as its own chunk lets the text paint first.
-const Globe = lazy(() => import("../globe/Globe").then((m) => ({ default: m.Globe })));
+const Globe = lazy(() =>
+  import("../globe/Globe").then(
+    (m) => ({ default: m.Globe }),
+    () => {
+      throw new GlobeNotLoaded();
+    },
+  ),
+);
+/** The map's code did not arrive. Any other error from the globe means it could not run. */
+class GlobeNotLoaded extends Error {}
 
 // The intro (PLAN.md 9.7): the one orchestrated moment. It belongs to Pollution Hunter and plays
 // when the module opens. The matching animations are in design/index.css under "The intro".
@@ -169,11 +180,17 @@ export function App() {
   // The live map cross-fades in when it has drawn its first complete frame.
   const [globeReady, setGlobeReady] = useState(false);
   const showGlobe = useCallback(() => setGlobeReady(true), []);
+  // No WebGL, or the map's code did not load. The poster stands in for the globe and everything
+  // else works on: the cards, the panel, the pages and the story's text.
+  const [globeFailure, setGlobeFailure] = useState<GlobeFailure | null>(null);
+  const noteFailure = useCallback((error: unknown) => {
+    setGlobeFailure(error instanceof GlobeNotLoaded ? "load" : "start");
+  }, []);
   useEffect(() => {
-    if (globeReady || !globeWanted) return;
+    if (globeReady || globeFailure || !globeWanted) return;
     const timer = window.setTimeout(showGlobe, GLOBE_MAX_WAIT_MS);
     return () => window.clearTimeout(timer);
-  }, [globeReady, globeWanted, showGlobe]);
+  }, [globeReady, globeFailure, globeWanted, showGlobe]);
 
   // The intro.
   const [intro, setIntro] = useState<Intro>(() =>
@@ -182,10 +199,10 @@ export function App() {
   const [introTimes, setIntroTimes] = useState(INTRO_AT_MS);
   const introRuns = useRef(intro !== "done").current; // fixed for this page view
   useEffect(() => {
-    if (intro !== "waiting" || !globeReady) return;
+    if (intro !== "waiting" || !(globeReady || globeFailure)) return;
     setIntro("playing");
     introSeen();
-  }, [intro, globeReady]);
+  }, [intro, globeReady, globeFailure]);
   useEffect(() => {
     if (intro !== "playing") return;
     const timer = window.setTimeout(() => setIntro("done"), introTimes.button + INTRO_TAIL_MS);
@@ -229,7 +246,7 @@ export function App() {
   useEffect(() => () => window.clearTimeout(storyTimer.current), []);
   // Anything else the visitor picks in the meantime ends the wait. In the story the chapter
   // card is the text, so the panel stays closed.
-  const inFlight = storyId !== null && storyId === selectedId;
+  const inFlight = storyId !== null && storyId === selectedId && !globeFailure;
   const shown = inFlight || inStory ? null : selected;
   const close = useCallback(() => {
     setStoryId(null);
@@ -265,7 +282,8 @@ export function App() {
   const [zoomedIn, setZoomedIn] = useState(false);
   const [hasSelected, setHasSelected] = useState(selectedId !== null);
   if (selectedId && !hasSelected) setHasSelected(true);
-  const explored = zoomedIn || hasSelected;
+  // With no globe to explore, the opening view is where the visitor comes back to.
+  const explored = globeFailure ? selectedId !== null : zoomedIn || hasSelected;
   const noteZoom = useCallback(() => setZoomedIn(true), []);
   const heroHidden = !inModule || inStory || explored || findings.status === "error"; // the error notice takes its place
 
@@ -280,10 +298,14 @@ export function App() {
   }, [inModule]);
 
   const fromLoad = introTimes === INTRO_AT_MS;
+  const earth =
+    globeFailure && inModule
+      ? posterLayout(inStory ? "story" : "module", shown !== null, size.width, size.height)
+      : layout;
   const vars = {
-    "--globe-cx": `${Math.round(layout.cx)}px`,
-    "--globe-cy": `${Math.round(layout.cy)}px`,
-    "--globe-d": `${Math.round(layout.diameter)}px`,
+    "--globe-cx": `${Math.round(earth.cx)}px`,
+    "--globe-cy": `${Math.round(earth.cy)}px`,
+    "--globe-d": `${Math.round(earth.diameter)}px`,
     "--home-delay": hasLeftHome ? "700ms" : "0ms",
   } as CSSProperties;
 
@@ -294,7 +316,7 @@ export function App() {
       data-view={page ? "page" : view}
       data-entry={entry === "home" ? "home" : "other"}
       data-panel={shown ? "open" : "closed"}
-      data-globe={globeReady ? "ready" : "loading"}
+      data-globe={globeFailure ? "failed" : globeReady ? "ready" : "loading"}
       data-intro={intro}
       data-intro-runs={introRuns}
     >
@@ -302,28 +324,31 @@ export function App() {
       <EarthHalo hue={hue} />
       <OrbitRing half="far" diameter={layout.diameter} />
       {globeWanted && (
-        <Suspense fallback={null}>
-          <Globe
-            mode={page ? "idle" : inModule ? "module" : "home"}
-            chapter={chapterView}
-            findings={inModule && (!chapter || chapter.show.markers) ? list : null}
-            selected={selected}
-            storyId={storyId}
-            intro={introRuns}
-            months={months}
-            sitePlume={site?.plume ?? null}
-            onSitePlume={setSitePlumeShown}
-            onSelect={select}
-            onReady={showGlobe}
-            onNo2Visible={showLegend}
-            onExplore={noteZoom}
-          />
-        </Suspense>
+        <Boundary onError={noteFailure}>
+          <Suspense fallback={null}>
+            <Globe
+              mode={page ? "idle" : inModule ? "module" : "home"}
+              chapter={chapterView}
+              findings={inModule && (!chapter || chapter.show.markers) ? list : null}
+              selected={selected}
+              storyId={storyId}
+              intro={introRuns}
+              months={months}
+              sitePlume={site?.plume ?? null}
+              onSitePlume={setSitePlumeShown}
+              onSelect={select}
+              onReady={showGlobe}
+              onNo2Visible={showLegend}
+              onExplore={noteZoom}
+            />
+          </Suspense>
+        </Boundary>
       )}
       <OrbitRing half="near" diameter={layout.diameter} />
 
-      {!page && <Home shown={view === "home"} layout={layout} onEnter={enterModule} onHue={setHue} />}
+      {!page && <Home shown={view === "home"} layout={layout} onEnter={enterModule} onHue={setHue} failure={globeFailure} />}
       {page && <Page view={page} />}
+      {inStory && globeFailure && <GlobeNotice failure={globeFailure} className="story-notice" />}
       {inStory && (
         <Story
           facts={facts}
@@ -381,6 +406,9 @@ export function App() {
         <p className="intro-item mt-3 text-[14px] leading-5 text-text-2 md:text-[16px] md:leading-6" style={at(introTimes.tagline)}>
           Fact-checking the world from space.
         </p>
+        {inModule && globeFailure && (
+          <GlobeNotice failure={globeFailure} className={`mt-2 ${heroHidden ? "" : "pointer-events-auto"}`} />
+        )}
         {/* PLAN.md 9.7: a quiet button that flies to the first story facility. */}
         {showcaseId && (
           <button
