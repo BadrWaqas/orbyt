@@ -2,7 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useSt
 import type { KeyboardEvent } from "react";
 
 import { useFindings } from "../data/findings";
-import { countryName, formatTonnes } from "../data/format";
+import { cityName, countryName, formatTonnes } from "../data/format";
 import type { Verdict } from "../data/types";
 import { VERDICT_LABEL } from "../panels/VerdictBlock";
 import { loadRegisterIndex, sitePath } from "../data/register";
@@ -317,7 +317,7 @@ export function CheckPage() {
                       >
                         <span className="check-row-name">{site.name}</span>
                         <span className="check-row-place">
-                          {[site.city, countryName(site.country)].filter(Boolean).join(", ")}
+                          {[cityName(site.city), countryName(site.country)].filter(Boolean).join(", ")}
                           {twin && <span className="check-row-former">Register ID {twin}</span>}
                           {verdict && (
                             <span className="check-row-verdict">Satellite check: {VERDICT_LABEL[verdict]}</span>

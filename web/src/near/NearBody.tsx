@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { useFindings } from "../data/findings";
-import { compassWord, countryName, formatTonnes } from "../data/format";
+import { cityName, compassWord, countryName, formatTonnes } from "../data/format";
 import { CO2_NOTE, loadRegisterIndex, sitePath, type Register, type RegisterSite } from "../data/register";
 import { hrefOf, readAddress, type NearAddress } from "./address";
 import { distanceKm } from "./geo";
@@ -90,7 +90,7 @@ interface RowProps {
 
 function Row({ near, most, homeCountry, checked, active, onActive }: RowProps) {
   const { site } = near;
-  const where = [site.city, site.country === homeCountry ? null : countryName(site.country)].filter(Boolean).join(", ");
+  const where = [cityName(site.city), site.country === homeCountry ? null : countryName(site.country)].filter(Boolean).join(", ");
   return (
     <li
       data-active={active}
@@ -559,18 +559,18 @@ export function NearBody() {
       )}
 
       {!origin && !slug && (
-        <p>
-          Or start with{" "}
-          {EXAMPLES.map((e, i) => (
-            <span key={e.town}>
-              {i > 0 && (i === EXAMPLES.length - 1 ? " or " : ", ")}
-              <a className="page-link" href={hrefOf({ ...address, town: e.town })} onClick={(ev) => openExample(ev, e.town)}>
-                {e.name}
-              </a>
-            </span>
-          ))}
-          .
-        </p>
+        <div className="near-start">
+          <p>Or start with one of these</p>
+          <ul>
+            {EXAMPLES.map((e) => (
+              <li key={e.town}>
+                <a className="chip" href={hrefOf({ ...address, town: e.town })} onClick={(ev) => openExample(ev, e.town)}>
+                  {e.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <section className="near-limits">

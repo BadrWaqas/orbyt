@@ -5,7 +5,7 @@ import { CONTACT_EMAIL } from "../app/credits";
 import { hrefFor } from "../app/route";
 import { SiteFooter } from "../app/SiteFooter";
 import { useFindings } from "../data/findings";
-import { countryName, formatTonnes } from "../data/format";
+import { cityName, countryName, formatTonnes } from "../data/format";
 import { loadRegisterDetail, siteOf, sitePath } from "../data/register";
 import type { RegisterDetail, RegisterSite } from "../data/register";
 import type { Finding } from "../data/types";
@@ -122,7 +122,7 @@ function Result({ site, detail, title }: ResultProps) {
   // Only a site with a finding has to wait for the findings.
   const waiting = site.ph_id !== null && findings.status === "loading";
   const failed = site.ph_id !== null && findings.status === "error";
-  const place = [site.city, countryName(site.country)].filter(Boolean).join(", ");
+  const place = [cityName(site.city), countryName(site.country)].filter(Boolean).join(", ");
   const former = detail.names.filter((n) => n !== detail.register_name);
 
   return (
