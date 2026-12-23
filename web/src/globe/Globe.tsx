@@ -28,6 +28,7 @@ import { addNo2Layer, type No2Layer } from "../modules/pollution-hunter/no2Layer
 import type { SitePlumeSpec } from "../modules/pollution-hunter/sitePlume";
 import { followTimeClock } from "../modules/pollution-hunter/timePlayer";
 import { followGlobe } from "./limb";
+import { makeDaylight } from "./daylight";
 import { FIRST_LABEL_LAYER_ID, FIRST_OVERLAY_LAYER_ID, nightStyle } from "./style";
 
 const SPIN_DEG_PER_S = 2; // PLAN.md 9.6
@@ -61,6 +62,10 @@ const EXPLORE_ZOOM_STEPS = 0.4; // zooming in this far counts as leaving the ope
 // that on a phone, so the floor is lifted there and put back once the camera is past it.
 const MODULE_MIN_ZOOM = 0.5;
 const HOME_MIN_ZOOM = -2;
+
+// The home screen's Earth has a day side. In the module the sun goes down on the way in, so the
+// NO2 lies over an evenly dark Earth and its colours can be read against the legend.
+const MODULE_DAYLIGHT = 0.25;
 
 const NO_PADDING: PaddingOptions = { top: 0, right: 0, bottom: 0, left: 0 };
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
@@ -344,6 +349,7 @@ export function Globe({
       attributionControl: { compact: true, customAttribution: NO2_ATTRIBUTION },
     });
     mapRef.current = map;
+    const daylight = makeDaylight(scene === "home" ? 1 : MODULE_DAYLIGHT);
     // Dev server only: a handle on the map for the browser console. Not in production builds.
     if (import.meta.env.DEV) (window as unknown as { __orbytMap?: maplibregl.Map }).__orbytMap = map;
     map.setPadding(first.padding);
@@ -490,6 +496,7 @@ export function Globe({
 
     const goHome = () => {
       scene = "home";
+      daylight.setLevel(1, reducedMotion ? 0 : HOME_RETURN_MS);
       touched = false;
       pushIn = false;
       exploreArmed = false;
@@ -502,6 +509,7 @@ export function Globe({
 
     const dive = () => {
       scene = "module";
+      daylight.setLevel(MODULE_DAYLIGHT, reducedMotion ? 0 : DIVE_MS);
       pushIn = false;
       exploreArmed = true;
       opening = openingView(el);
@@ -585,6 +593,7 @@ export function Globe({
 
     map.once("load", () => {
       loaded = true;
+      map.addLayer(daylight.layer, FIRST_OVERLAY_LAYER_ID);
       no2Ref.current = addNo2Layer(map, {
         beforeId: FIRST_OVERLAY_LAYER_ID,
         reducedMotion,

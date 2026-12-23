@@ -29,6 +29,14 @@ const POSTER_PX = 1120; // a globe of 1000 px, sharp on a phone and on a large d
 const WEBP_QUALITY = 0.86;
 
 async function launch() {
+  // A browser elsewhere on the machine: ORBYT_BROWSER=/path/to/chrome npm run poster
+  if (process.env.ORBYT_BROWSER) {
+    return chromium.launch({
+      executablePath: process.env.ORBYT_BROWSER,
+      headless: true,
+      args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+    });
+  }
   for (const channel of ["msedge", "chrome"]) {
     try {
       return await chromium.launch({ channel, headless: true, args: ["--enable-unsafe-swiftshader"] });
@@ -74,6 +82,8 @@ try {
       cause: error,
     });
   }
+
+  await page.waitForTimeout(3000); // the day side loads after the map and fades in
 
   const dataUrl = await page.evaluate(
     async ({ scale, size, quality }) => {

@@ -315,9 +315,12 @@ async function hiddenRun(browser, base, route) {
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({
-  channel: "msedge",
+  // A browser elsewhere on the machine: ORBYT_BROWSER=/path/to/chrome node scripts/perf.mjs
+  ...(process.env.ORBYT_BROWSER ? { executablePath: process.env.ORBYT_BROWSER } : { channel: "msedge" }),
   headless: true,
-  args: gpu ? ["--ignore-gpu-blocklist", "--use-angle=d3d11"] : ["--enable-unsafe-swiftshader"],
+  args: process.env.ORBYT_BROWSER
+    ? ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+    : gpu ? ["--ignore-gpu-blocklist", "--use-angle=d3d11"] : ["--enable-unsafe-swiftshader"],
 });
 const report = { label, at: new Date().toISOString(), gpu, phone: { viewport: "412x915 @2.625x", cpuSlowdown: CPU_SLOWDOWN, net: "9 Mbit/s, 100 ms RTT, brotli" } };
 try {

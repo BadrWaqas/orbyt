@@ -286,6 +286,7 @@ export function App() {
       src: evidence.flipbook,
       sheet: evidence.flipbook_sheet,
       positions: frames.map((d) => d.frame as number),
+      winds: frames.map((d) => ({ ms: d.wind_ms, fromDeg: d.wind_dir_deg })),
     };
     return { plume, frames, fullScale: evidence.flipbook_sheet.full_scale_umol_m2 };
   }, [selected, detailData]);
