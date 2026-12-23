@@ -169,8 +169,12 @@ export function App() {
   }, [list, selectedId, inStory, chapterFacilityId]);
 
   // A link can name a facility that is no longer in the data. Drop it from the address.
+  // The prompt then says why no panel opened, until another one does.
+  const [unknownFacility, setUnknownFacility] = useState(false);
   useEffect(() => {
-    if (list && selectedId && !inStory && !selected) select(null);
+    if (!list || !selectedId || inStory) return;
+    setUnknownFacility(!selected);
+    if (!selected) select(null);
   }, [list, selectedId, selected, select, inStory]);
 
   // The map is only fetched once a view needs it. From then on the one instance lives for the
@@ -286,13 +290,14 @@ export function App() {
   // With no globe to explore, the opening view is where the visitor comes back to.
   const explored = globeFailure ? selectedId !== null : zoomedIn || hasSelected;
   const noteZoom = useCallback(() => setZoomedIn(true), []);
-  const heroHidden = !inModule || inStory || explored || findings.status === "error"; // the error notice takes its place
+  const heroHidden = !inModule || inStory || explored || unknownFacility || findings.status === "error"; // the error notice takes its place
 
   // Leaving the module ends its stay: the next visit starts from the opening view again.
   useEffect(() => {
     if (inModule) return;
     setZoomedIn(false);
     setHasSelected(false);
+    setUnknownFacility(false);
     setStoryId(null);
     setIntro("done");
     timeClock.reset();
@@ -433,14 +438,21 @@ export function App() {
             </button>
           </p>
         ) : (
-          explored &&
           list &&
-          !selectedId && (
-            <p className="glass pointer-events-none absolute bottom-[calc(var(--time-rail-h)+max(48px,env(safe-area-inset-bottom)))] left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-2 text-[14px] leading-5 text-text-2 md:bottom-[max(48px,env(safe-area-inset-bottom))]">
-              Pick a facility on the globe
+          !selectedId &&
+          (unknownFacility || explored) && (
+            <p role="status" className="glass pointer-events-none absolute bottom-[calc(var(--time-rail-h)+max(48px,env(safe-area-inset-bottom)))] left-1/2 -translate-x-1/2 w-max max-w-[calc(100%-2*var(--margin-outer))] px-4 py-2 text-center text-[14px] leading-5 text-text-2">
+              {unknownFacility && "That facility is not in the current data. "}
+              {globeFailure ? "Pick one from the leaderboard" : "Pick a facility on the globe"}
             </p>
           )
         ))}
+      {/* A link to a facility, and the data is slow: say so, where there would be nothing. */}
+      {inModule && !inStory && selectedId && findings.status === "loading" && (
+        <p className="glass late-notice pointer-events-none absolute bottom-[max(48px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-2 text-[14px] leading-5 text-text-2" role="status">
+          Loading the facility
+        </p>
+      )}
 
       <FacilityPanel
         finding={shown}

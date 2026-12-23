@@ -408,6 +408,17 @@ sub {
   background: var(--raised);
 }
 
+/* Shown only when the wait is long enough to notice. */
+.late-notice {
+  animation: late-notice 0s 600ms both;
+}
+
+@keyframes late-notice {
+  from {
+    visibility: hidden;
+  }
+}
+
 /* Chart text (PLAN.md 9.8): text tokens for words, colour for the marks. */
 .chart-axis {
   font-family: var(--family-instrument);
