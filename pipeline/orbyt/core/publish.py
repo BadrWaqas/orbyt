@@ -21,6 +21,7 @@ from typing import Any
 
 from orbyt.core import contracts as c
 from orbyt.core import exports
+from orbyt.core import verdict as vd
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DATA_ROOT = REPO_ROOT / "web" / "public" / "data" / "v1"
@@ -84,6 +85,22 @@ def _read(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def check_finding(f: c.Finding, detail: c.FindingDetail) -> None:
+    """The estimate, ratio and verdict of a finding must come from one run. Raises if not."""
+    obs, ratio = f.observed, f.ratio
+    if f.verdict in vd.CALLS and (obs is None or ratio is None):
+        raise ValueError(f"{f.id}: verdict {f.verdict} with no estimate or ratio")
+    if detail.observed != obs:
+        raise ValueError(f"{f.id}: the detail file holds another estimate than findings.json")
+    if obs and not obs.lo <= obs.value <= obs.hi:
+        raise ValueError(f"{f.id}: the estimate is outside its interval")
+    if obs and ratio and f.claimed and f.claimed.value > 0:
+        # Both numbers are rounded for publishing, the ratio to 2 digits.
+        got = obs.value / f.claimed.value
+        if abs(got - ratio.value) > 0.006 + 0.6 * (1 + got) / f.claimed.value:
+            raise ValueError(f"{f.id}: ratio {ratio.value} but estimate / reported is {got:.3f}")
+
+
 def validate_module(module_dir: Path) -> dict[str, int]:
     """Validate one module's findings and detail files. Raises on the first problem."""
     payload = c.FindingsPayload.model_validate(_read(module_dir / "findings.json"))
@@ -104,10 +121,11 @@ def validate_module(module_dir: Path) -> dict[str, int]:
         raise ValueError(
             f"{module_dir.name}: missing detail {sorted(missing)[:5]}, orphan {sorted(orphan)[:5]}"
         )
-    for fid in ids:
+    for fid, finding in zip(ids, payload.findings, strict=True):
         detail = c.FindingDetail.model_validate(_read(detail_dir / f"{fid}.json"))
         if detail.id != fid:
             raise ValueError(f"{fid}: detail file says id {detail.id}")
+        check_finding(finding, detail)
     return {"findings": len(ids), "details": len(ids)}
 
 
