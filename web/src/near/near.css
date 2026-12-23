@@ -20,11 +20,9 @@
   position: relative;
 }
 
-.near-search label,
-.near-choice legend {
+.near-search label {
   display: block;
   margin-bottom: 6px;
-  padding: 0;
   font-size: 14px;
   line-height: 20px;
   color: var(--text-2);
@@ -105,6 +103,46 @@
   line-height: 20px;
 }
 
+.near-privacy summary {
+  width: fit-content;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+/* Once there is a place on show the question steps back and the answer takes the screen. */
+.page[data-page="near"]:has(.near-ask[data-compact="true"]) {
+  padding-top: 72px;
+}
+
+.page[data-page="near"]:has(.near-ask[data-compact="true"])::before {
+  display: none;
+}
+
+.page[data-page="near"]:has(.near-ask[data-compact="true"]) .page-title {
+  min-height: 0;
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: 0;
+}
+
+.page[data-page="near"]:has(.near-ask[data-compact="true"]) .page-body {
+  margin-top: 12px;
+}
+
+.near-ask[data-compact="true"] {
+  gap: 0 12px;
+  margin-top: 0;
+}
+
+.near-ask[data-compact="true"] .near-search > label,
+.near-choice legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .near-failure {
   color: var(--text);
 }
@@ -113,11 +151,8 @@
 .near-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 32px;
-  align-items: end;
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid var(--hairline);
+  gap: 12px 20px;
+  margin-top: 8px;
 }
 
 .near-choice {
@@ -171,30 +206,71 @@
   border-radius: var(--radius-panel);
 }
 
-.near-origin {
-  flex: 1 1 260px;
-  font-size: 14px;
-  line-height: 20px;
-}
-
-/* The scope on the left stays in view while the list scrolls. */
+/* The answer and the largest sites, the circle, then the rest. One column on a phone, in that
+   order. On a wide screen the circle stands on the left and stays in view while the list scrolls. */
 .near-results {
   display: grid;
   gap: 24px;
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
 @media (min-width: 900px) {
   .near-results {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 40px;
+    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 40px;
   }
 
   .near-map {
+    grid-area: 1 / 1 / span 2;
     position: sticky;
     top: 24px;
     align-self: start;
   }
+
+  .near-lead-part,
+  .near-rest {
+    grid-column: 2;
+  }
+}
+
+.near-page .near-results[data-sample="true"] {
+  margin-top: 40px;
+}
+
+.near-example {
+  margin: 0 0 4px;
+}
+
+.near-page .near-answer {
+  margin: 0;
+  font-size: 22px;
+  line-height: 30px;
+  text-wrap: pretty;
+}
+
+.near-answer-site {
+  text-decoration: underline;
+  text-decoration-color: var(--text-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.near-answer-site:hover {
+  text-decoration-color: currentColor;
+}
+
+.near-answer-amount {
+  font-family: var(--family-record);
+  font-weight: 400;
+  color: var(--ledger);
+  white-space: nowrap;
+}
+
+.near-measured {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
 }
 
 .near-scope {
@@ -210,7 +286,7 @@
 
 .scope-specks {
   fill: none;
-  stroke: #7488a0;
+  stroke: #2f3b49;
   stroke-linecap: round;
 }
 
@@ -279,6 +355,23 @@
   paint-order: stroke;
   stroke: var(--earth-ocean);
   stroke-width: 4px;
+  pointer-events: none;
+}
+
+.scope-town-dot {
+  fill: #8fa1b8;
+}
+
+.scope-you-name {
+  font-family: var(--family-instrument);
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--focus);
+  paint-order: stroke;
+  stroke: var(--earth-ocean);
+  stroke-width: 4px;
+  stroke-linejoin: round;
   pointer-events: none;
 }
 
@@ -368,14 +461,7 @@
   background: #7488a0;
 }
 
-.near-page .near-list h2 {
-  margin-top: 0;
-  font-size: 28px;
-  line-height: 34px;
-  text-wrap: balance;
-}
-
-.near-lead,
+.near-note,
 .near-missing {
   margin-top: 8px;
   font-size: 14px;
@@ -388,7 +474,7 @@
   color: var(--text);
 }
 
-.near-list .notice {
+.near-results .notice {
   margin-top: 16px;
 }
 
@@ -397,6 +483,11 @@
   padding: 0;
   list-style: none;
   counter-reset: site;
+}
+
+.near-page .near-rows-more {
+  margin-top: -16px;
+  counter-reset: site 3; /* LEAD_ROWS in NearBody.tsx */
 }
 
 /* Each row: the site on the left, its figures on the right, the bar under both. The link covers
@@ -509,13 +600,33 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The button beside the field, as its icon. Its name stays for screen readers. */
+  .near-ask[data-compact="true"] {
+    grid-template-columns: minmax(0, 1fr) 52px;
+    column-gap: 8px;
+  }
+
+  .near-ask[data-compact="true"] .near-locate {
+    padding: 0;
+  }
+
+  .near-ask[data-compact="true"] .near-locate span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .near-controls {
-    gap: 16px 20px;
+    flex-wrap: nowrap;
+    gap: 12px;
   }
 
   .near-choice label {
-    min-width: 60px;
+    min-width: 0;
     padding: 0 12px;
+    white-space: nowrap;
   }
 }
 

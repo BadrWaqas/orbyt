@@ -12,9 +12,13 @@ A visitor types a town, or presses "Use my location", and sees the industrial si
 
 Cases the page handles in words: nothing in the circle (with the nearest site and a wider circle to try), a country with no recent reports in the register (the UK, last year 2019, and Norway, 2017, are not in the lookup), sites whose location the register withholds, a visitor outside Europe, an address with an unknown town, and files that do not load.
 
+Once a place is chosen the page leads with one sentence that names the largest site, its distance and its amount, then the largest three rows, the circle and the rest. A figure the register lookup marks as unusual says so, in that sentence and in its row. Where no site in the circle has a satellite check, the page gives the published reason for the largest one and links to its page.
+
+Before a search it shows a sample: the live result for the first town in `EXAMPLES`, not stored figures.
+
 ## Location
 
-The browser is asked for a position only when the button is pressed. The position stays in the memory of the open page. It is not stored and not sent, and `near/address.ts` has no field that could hold it, so it cannot end up in the address. The browser itself may use its maker's location service to find the position, and the page says so.
+The browser is asked for a position only when the button is pressed. The position stays in the memory of the open page. It is not stored in the browser and not sent. A marker in the browser history, `nearDevice`, says only that a location was used, so that Back from a site page can show the list again until the page is closed. `near/address.ts` has no field that could hold it, so it cannot end up in the address. The browser itself may use its maker's location service to find the position, and the page says so.
 
 An address holds a town picked by name: `/near?town=cork-ie-county-cork&r=25&gas=co2`. `r` is left out at 50 and `gas` at NOx.
 
@@ -24,8 +28,8 @@ An address holds a town picked by name: `/near?town=cork-ie-county-cork&r=25&gas
 
 | File | Holds | Size, gzip | Loaded |
 |---|---|---|---|
-| `places/towns.json` | 17,324 places of 5,000 people and more | 281 KB | when the search field is first used, or a town is on show |
-| `places/villages.json` | 46,464 smaller places | 479 KB | from the third letter typed, when an address names one, and in the background once results show, for the specks on the scope (skipped when the browser asks to save data) |
+| `places/towns.json` | 17,324 places of 5,000 people and more | 281 KB | when the page opens, for the sample and the search |
+| `places/villages.json` | 46,464 smaller places | 479 KB | from the third letter typed, or when an address names one |
 
 Both cover the 32 countries of the EEA register and share one columnar shape:
 
@@ -40,11 +44,11 @@ Both cover the 32 countries of the EEA register and share one columnar shape:
 
 The region is the county in Ireland and the UK, unless it has the town's own name. Where two towns in one region share a name, the county is added, and where that is not enough the search names the nearest city. Entries with the same name in the same region within 3 km are merged.
 
-The search ignores case and accents and treats "ue" like "ü" and "aa" like "å". It allows one typing error from four letters and two from eight, and only when the letters as typed find fewer than three places. "Newport, Wales" narrows by region or country.
+The search ignores case and accents and treats "ue" like "ü" and "aa" like "å". It allows one typing error from four letters and two from eight, and only when the letters as typed find fewer than three places and no exact name. "Newport, Wales" narrows by region or country.
 
 ## The scope
 
-A drawing with north up and distance to scale. The size of a dot grows with the square root of the reported amount, from a smallest size that stays visible, relative to the largest in the circle. The specks are the places in both files, which is why coasts and mountains show without a map. The drawing is hidden from screen readers because the list beside it says the same in words.
+A drawing with north up and distance to scale. The size of a dot grows with the square root of the reported amount, from a smallest size that stays visible, relative to the largest in the circle. The faint specks are the other places in `towns.json`. The drawing is hidden from screen readers because the list beside it says the same in words.
 
 ## Tests
 

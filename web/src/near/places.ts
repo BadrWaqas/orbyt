@@ -181,6 +181,9 @@ function searchName(places: readonly Place[], name: string, within: string, coun
     let key = 0;
     for (let k = 0; k < place.keys.length; k++) {
       const s = scoreKey(name, place.keys[k]);
+      // Another name only counts when it is typed in full, or when the main one does not match:
+      // "Dublin" should find South Dublin by its own name, not by a Polish one.
+      if (k > 0 && score < NO_MATCH && s !== EXACT) continue;
       if (s < score) {
         score = s;
         key = k;
@@ -191,7 +194,7 @@ function searchName(places: readonly Place[], name: string, within: string, coun
 
   // Typos only when the letters as typed lead almost nowhere, so they never crowd out a real match.
   const max = typosAllowed(name.length);
-  if (max > 0 && found.length < 3) {
+  if (max > 0 && found.length < 3 && !found.some((f) => f.score === EXACT)) {
     const mask = letters(name);
     const known = new Set(found.map((f) => f.place));
     for (const place of places) {
