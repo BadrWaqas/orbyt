@@ -1,5 +1,6 @@
+import { Chem } from "../app/Chem";
 import { Link } from "../app/Link";
-import { METHOD_STEPS } from "../app/MethodBody";
+import { METHOD_STEPS } from "../app/methodText";
 import { formatOneDecimal, formatTonnes } from "../data/format";
 import type { Finding } from "../data/types";
 
@@ -27,8 +28,8 @@ export function MethodDrawer({ finding }: { finding: Finding }) {
       <ol>
         {METHOD_STEPS.map((s, i) => (
           <li key={s.title}>
-            <strong>{s.title}.</strong> {s.text}
-            {facts[i] && <span className="method-fact">{facts[i]}</span>}
+            <strong>{s.title}.</strong> <Chem text={s.text} />
+            {facts[i] && <span className="method-fact"><Chem text={facts[i]} /></span>}
           </li>
         ))}
       </ol>
