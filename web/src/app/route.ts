@@ -32,6 +32,7 @@ const PAGE_PATHS: Record<PageView, string> = {
   about: "/about",
   corrections: "/corrections",
 };
+const SHARE_PATH = /^\/f\/(?:.*-)?(ph-[a-z]+-[0-9a-z]+)$/; // see data/slug.mjs
 const PAGE_VIEWS = Object.keys(PAGE_PATHS) as PageView[];
 
 /** The address of a view. */
@@ -50,6 +51,10 @@ function readRoute(): Route {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === MODULE_PATH) return { view: "module", selectedId: null };
   if (path === STORY_PATH) return { view: "story", selectedId: null };
+  // A share page is a file of its own that moves the address on. One that no longer exists is
+  // answered with the app, and the id at the end of its name still says which facility it was.
+  const shared = SHARE_PATH.exec(path);
+  if (shared) return { view: "module", selectedId: shared[1] };
   const page = PAGE_VIEWS.find((view) => PAGE_PATHS[view] === path);
   return { view: page ?? "home", selectedId: null };
 }
@@ -61,6 +66,12 @@ let current = readRoute();
 // so closing the panel later leaves the visitor in the module and not on the home screen.
 if (current.view === "module" && here() !== hrefFor("module", current.selectedId)) {
   window.history.replaceState(null, "", hrefFor("module", current.selectedId));
+}
+
+// No such page: the visitor gets the home screen, so the address says so too. The hidden card
+// route is read in main.tsx after this has run, so it is left alone.
+if (current.view === "home" && !/^\/(card\/.*)?$/.test(window.location.pathname)) {
+  window.history.replaceState(null, "", "/");
 }
 
 const listeners = new Set<() => void>();
