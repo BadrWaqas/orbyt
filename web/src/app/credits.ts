@@ -30,4 +30,5 @@ export const CREDITS: readonly { label: string; text: string }[] = [
     label: "Night lights",
     text: "NASA Black Marble (VIIRS), served through NASA Global Imagery Browse Services (GIBS)",
   },
+  { label: "Town names", text: "GeoNames (geonames.org), CC BY 4.0" },
 ];
