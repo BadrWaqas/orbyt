@@ -217,6 +217,9 @@ export function Globe({
   const flyChapterRef = useRef<(view: ChapterView) => void>(() => {});
   const setStoryRef = useRef<(on: boolean) => void>(() => {});
 
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+
   // Facility markers, once both the map and the findings are there.
   useEffect(() => {
     const map = mapRef.current;
@@ -498,16 +501,19 @@ export function Globe({
 
     const dive = () => {
       scene = "module";
-      touched = false;
       pushIn = false;
       exploreArmed = true;
       opening = openingView(el);
-      setInteractive(true);
+      setInteractive(chapterRef.current === null);
       const lng = map.getCenter().lng;
       const turn = turnDeg(lng, START[0]);
       window.clearTimeout(no2Timer);
       if (reducedMotion) no2Ref.current?.setShown(true, 0);
       else no2Timer = window.setTimeout(() => no2Ref.current?.setShown(true, DIVE_NO2_FADE_MS), DIVE_NO2_DELAY_MS);
+      // Into the story, or straight to a facility from another page: the camera is already on its
+      // way there, and a dive to the opening view would call it back.
+      if (chapterRef.current || selectedRef.current) return;
+      touched = false;
       // The further the Earth has to turn to bring Europe round, the longer the dive.
       moveTo(opening, lng + turn, DIVE_MS + DIVE_TURN_MS * (Math.abs(turn) / 180));
     };
