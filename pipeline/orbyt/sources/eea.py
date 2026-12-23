@@ -330,7 +330,10 @@ def export_details(con: duckdb.DuckDBPyConnection, payload: dict, out_dir: Path)
     wanted = {f"{f['id']}.json" for f in payload["findings"]}
     # Only EEA findings get their reported side from the register. Others (the US validation
     # plants, PLAN.md 1.7) keep the detail files their own module wrote.
-    findings = [f for f in payload["findings"] if f["subject"]["register"] == "EEA"]
+    # Findings that compare.py wrote have the series of their footprint, not of one facility.
+    findings = [
+        f for f in payload["findings"] if f["subject"]["register"] == "EEA" and not from_compare(f)
+    ]
     series = reported_series(con, [f["subject"]["register_id"] for f in findings])
     out_dir.mkdir(parents=True, exist_ok=True)
     for stale in out_dir.glob("*.json"):
@@ -361,18 +364,37 @@ def _read_json(path: Path) -> dict | None:
 SATELLITE_FIELDS = ("observed", "ratio", "verdict", "grade")
 
 
+def from_compare(finding: dict) -> bool:
+    """True for a finding that compare.py wrote: its reported value is a footprint total."""
+    return "n_facilities" in (finding.get("claimed") or {})
+
+
 def keep_satellite_side(payload: dict, previous: dict | None) -> dict:
     """Carry the satellite estimates of an earlier findings.json into a fresh payload.
 
     A finding is matched by id, which holds the subject and the year, so an estimate is only
     kept next to the reported value for the same year. ``showcase`` is kept while its finding
     still has an estimate. Findings that left the top list lose their estimate with them.
+
+    A finding that compare.py wrote is kept whole (footprint total, cluster note, verdict), and
+    also when its facility is not in the top list, because the export knows one facility only.
+    Run compare.py after a new register release to refresh it. If the fresh payload holds the
+    same subject for another year, the fresh finding wins.
     """
     if not previous:
         return payload
     # Findings from other registers (the US plants) are not the EEA export's to drop.
     others = [f for f in previous.get("findings", []) if f["subject"].get("register") != "EEA"]
-    payload["findings"] = [*payload["findings"], *others]
+    compared = {
+        f["subject"]["id"]: f
+        for f in previous.get("findings", [])
+        if f["subject"].get("register") == "EEA" and from_compare(f)
+    }
+    fresh = []
+    for f in payload["findings"]:
+        old_f = compared.pop(f["subject"]["id"], None)
+        fresh.append(old_f if old_f and old_f["id"] == f["id"] else f)
+    payload["findings"] = [*fresh, *compared.values(), *others]
     payload["count"] = len(payload["findings"])
     old = {f["id"]: f for f in previous.get("findings", []) if f.get("observed")}
     for f in payload["findings"]:
