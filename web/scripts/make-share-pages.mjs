@@ -172,6 +172,30 @@ await writeFile(
   }),
 );
 
+// The site's own pages. Without a file each, the host answers them with the home page, whose
+// canonical address tells a search engine that they are all copies of it. As <name>.html the host
+// serves them at /<name>, the address the app uses, with no redirect.
+const PAGES = [
+  ["story", "Story", "How a satellite sees the plume of one power station, in five steps over the live globe."],
+  ["leaderboard", "Leaderboard", "Every source checked so far: the reported figure, the satellite-based estimate and the gap with its interval."],
+  ["method", "Method", "How a satellite image becomes an emission estimate, how it is tested and where it falls short."],
+  ["data", "Data", "Every number on Orbyt Earth is in a file you can download and check."],
+  ["about", "About", homeDescription],
+  ["corrections", "Corrections", "What was changed on the site after it was published, and how to report an error."],
+];
+for (const [name, title, description] of PAGES) {
+  await writeFile(
+    path.join(DIST, `${name}.html`),
+    patch(shell, {
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      url: `${SITE_URL}/${name}`,
+      image: await cardImage("home"),
+      alt: "Reported on paper. Measured from orbit. A night globe over Europe.",
+    }),
+  );
+}
+
 // One page per finding.
 const slugs = new Set();
 for (const f of payload.findings) {
@@ -193,4 +217,4 @@ for (const f of payload.findings) {
   await writeFile(path.join(dir, "index.html"), html);
 }
 
-console.log(`wrote ${slugs.size} share pages and the home tags, pictures at ${SITE_URL}`);
+console.log(`wrote ${slugs.size} share pages, ${PAGES.length} site pages and the home tags, pictures at ${SITE_URL}`);

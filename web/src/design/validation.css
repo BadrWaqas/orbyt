@@ -1,0 +1,183 @@
+/* The /validation page (PLAN.md M4.6): the scatter, its key and its tables. */
+.val-figure {
+  padding: 8px 16px 16px;
+  background: var(--panel-solid);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-panel);
+}
+
+.val-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+}
+
+@media (max-width: 479px) {
+  .val-controls .label {
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .val-controls .text-button:first-of-type {
+    padding-left: 0;
+  }
+}
+
+.val-figure figcaption {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+
+.val-band {
+  fill: rgba(255, 255, 255, 0.045);
+}
+
+.val-equal {
+  stroke: var(--text-3);
+  stroke-width: 1.5;
+}
+
+.val-whisker {
+  stroke: var(--hue-no2-mark);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.val-mark {
+  fill: var(--hue-no2-glow);
+  stroke: var(--panel-solid);
+  stroke-width: 2;
+}
+
+.val-mark-open {
+  fill: var(--panel-solid);
+  stroke: var(--hue-no2-glow);
+}
+
+/* The marks take the pointer through the plot's own rectangle, which finds the nearest one. */
+.val-point {
+  pointer-events: none;
+  outline: none;
+}
+
+.val-point[data-aside="true"] {
+  opacity: 0.45;
+}
+
+.val-point:focus-visible .val-mark {
+  stroke: var(--focus);
+}
+
+/* Room for the longest readout, so the page does not jump while the reader moves. */
+.val-readout {
+  min-height: 84px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-body .val-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.page-body .val-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.val-key-line {
+  width: 18px;
+  border-top: 1.5px solid var(--text-3);
+}
+
+.val-key-band {
+  width: 18px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.val-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.val-table caption {
+  padding-bottom: 4px;
+  text-align: left;
+  color: var(--text-2);
+}
+
+.val-table th,
+.val-table td {
+  padding: 8px 0 8px 12px;
+  border-top: 1px solid var(--hairline);
+  text-align: right;
+  vertical-align: top;
+}
+
+.val-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.val-table thead th {
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.val-table tbody th {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.val-table tbody span {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.val-record {
+  font-family: var(--family-record);
+  color: var(--ledger);
+}
+
+.val-table .val-reason,
+.val-table thead th.val-reason {
+  text-align: left;
+}
+
+.val-failed summary {
+  padding: 12px 0; /* 44 px to touch, and the browser keeps its open and closed mark */
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.val-failed summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.val-failed > p {
+  margin-bottom: 12px;
+}

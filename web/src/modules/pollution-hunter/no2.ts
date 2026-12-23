@@ -19,7 +19,7 @@ export const NO2_HI_UMOL = 250;
 
 /** The year of the annual mean, the layer the module opens with. */
 export const NO2_YEAR = 2024;
-export const NO2_ATTRIBUTION = `Contains modified Copernicus Sentinel data ${NO2_YEAR}`;
+export const NO2_ATTRIBUTION = "Contains modified Copernicus Sentinel data 2022 to 2026";
 
 /** First and last tile of a zoom that a layer has for the region: x0, y0, x1, y1, all included. */
 type TileRange = [number, number, number, number];
@@ -55,6 +55,10 @@ export function loadNo2Layers(): Promise<No2Layers> {
   layersRequest ??= fetch(LAYERS_URL).then((response) => {
     if (!response.ok) throw new Error(`${LAYERS_URL} answered ${response.status}`);
     return response.json() as Promise<No2Layers>;
+  });
+  // A failed request is not kept: the next one to ask, the time rail or the globe, tries again.
+  layersRequest.catch(() => {
+    layersRequest = null;
   });
   return layersRequest;
 }

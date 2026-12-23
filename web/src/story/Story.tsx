@@ -13,7 +13,8 @@ import { chapterBody, chapters, type ChapterFacts } from "./chapters";
 // Styles are in design/index.css under "The scroll story".
 
 interface Props {
-  facts: ChapterFacts;
+  /** Null until the data is there. */
+  facts: ChapterFacts | null;
   /** The first story facility, whose two numbers the fourth chapter shows. Null until loaded. */
   showcase: Finding | null;
   /** Called with the index of the chapter in the middle of the screen when it changes. */
@@ -38,7 +39,7 @@ function NumberPair({ finding }: { finding: Finding }) {
           <p className="label">Satellite estimate</p>
           <p className="observed-number story-pair-number">{formatTonnes(observed.value)} t</p>
           <p className="instrument-note">
-            {formatTonnes(observed.lo)} to {formatTonnes(observed.hi)}
+            {formatTonnes(observed.lo)} to {formatTonnes(observed.hi)}, 95% sampling interval
           </p>
         </div>
       </div>
@@ -51,6 +52,9 @@ export function Story({ facts, showcase, onChapter }: Props) {
   const [active, setActive] = useState(0);
   const report = useRef(onChapter);
   report.current = onChapter;
+
+  // The page itself does not scroll, this does. With the focus here, so do the keys.
+  useEffect(() => column.current?.focus({ preventScroll: true }), []);
 
   // A chapter becomes the active one when it covers the middle of the screen.
   useEffect(() => {
@@ -74,8 +78,8 @@ export function Story({ facts, showcase, onChapter }: Props) {
   }, []);
 
   return (
-    <div ref={column} className="story" data-active={active}>
-      <ol className="story-column" aria-label="Story">
+    <div ref={column} className="story" data-active={active} tabIndex={0} role="region" aria-label="Story">
+      <ol className="story-column">
         {chapters.map((chapter, i) => (
           <li key={chapter.id} data-chapter={i} className="story-chapter" data-active={i === active}>
             <div className="story-card glass">

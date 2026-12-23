@@ -113,3 +113,28 @@ def test_region_covers_checks_the_cell_and_the_hours(tmp_path):
     assert not era5_levels.region_covers(path, 40.0, -94.57, have)  # cell outside the box
     missing = [datetime(2023, 1, 6, 19, tzinfo=UTC)]
     assert not era5_levels.region_covers(path, 32.26, -94.57, missing)
+
+
+def test_wind_covers_needs_every_cached_day(tmp_path: Path):
+    path = tmp_path / "wind.json"
+    path.write_text(json.dumps({"days": [{"day": "2024-05-01"}]}), encoding="utf-8")
+    (tmp_path / "20240501_a.npz").touch()
+    assert batch._wind_covers(path, [2024])
+    (tmp_path / "20240502_b.npz").touch()
+    assert not batch._wind_covers(path, [2024])
+    (tmp_path / "20240502_b.npz").rename(tmp_path / "20230502_b.npz")
+    assert batch._wind_covers(path, [2024])  # another year's patches do not matter
+
+
+def test_null_region_files_come_first_and_groups_are_null_sites(tmp_path: Path):
+    for n in ("eu_2024-Q1.nc", "nullalps_2024-Q1.nc", "us_2024-Q1.nc", "eu_2024-Q2.nc"):
+        (tmp_path / n).touch()
+    names = [p.name for p in era5_levels.region_files(2024, 1, tmp_path)]
+    assert names == ["nullalps_2024-Q1.nc", "eu_2024-Q1.nc", "us_2024-Q1.nc"]
+    from orbyt.modules.pollution_hunter import null_sites
+
+    ids = {s["subject_id"] for s in json.loads(null_sites.OUT_JSON.read_text(encoding="utf-8"))}
+    grouped = [i for g in era5_levels.NULL_GROUPS.values() for i in g["ids"]]
+    assert len(grouped) == len(set(grouped)) and set(grouped) <= ids
+    for g in era5_levels.NULL_GROUPS.values():
+        assert g["levels_hpa"] == sorted(g["levels_hpa"], reverse=True)

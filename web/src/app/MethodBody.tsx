@@ -1,3 +1,5 @@
+import { Link } from "./Link";
+
 /** The /method page, in plain words. The full constants and their sources are in METHODS.md. */
 export const METHOD_STEPS = [
   {
@@ -18,7 +20,7 @@ export const METHOD_STEPS = [
   },
   {
     title: "Convert and add the uncertainty",
-    text: "NO2 is converted to NOx and corrected for the satellite reading low near point sources, with constants from the published literature. The days are then resampled 200 times to get an interval. A systematic uncertainty of 40%, measured against US stack monitors, is added before any verdict.",
+    text: "NO2 is converted to NOx and corrected for the satellite reading low near point sources, with constants from the published literature. The days are then resampled 200 times to get an interval. A systematic uncertainty of 40%, set from a test at US power plants, is added before any verdict.",
   },
 ] as const;
 
@@ -27,7 +29,7 @@ export function MethodBody() {
     <>
       <p>
         Every satellite estimate on Orbyt Earth comes from the same method, version ph-emg-1.2. It
-        estimates the NOx a source released in a year, in tonnes as NO<sub>2</sub> mass, the same
+        gives a NOx emission rate in tonnes a year, as NO<sub>2</sub> mass, the same
         convention as the European register and the US stack monitors. It is an estimate from clear,
         windy middays. It is not the annual total, and it says nothing about permits or compliance.
       </p>
@@ -63,7 +65,9 @@ export function MethodBody() {
         interval combines the sampling noise of the days with a 40% systematic term. A source is
         &quot;higher than reported&quot; only when the whole interval sits above 1.25 times the reported
         figure, and &quot;lower than reported&quot; only when it sits below 0.8. Both need two separate years
-        to agree. Anything between is &quot;consistent with reported&quot;. In practice that means a gap
+        to agree. If only one
+        year clears the bar, the result is &quot;inconclusive&quot;. Anything between is
+        &quot;consistent with reported&quot;. In practice that means a gap
         has to be about 3 times before the site flags it.
       </p>
       <p>
@@ -73,10 +77,16 @@ export function MethodBody() {
 
       <h2>How we tested it</h2>
       <p>
-        We ran the method on 33 US power plants whose stacks measure NOx every hour, for 2023 and
-        2024. Seven of the 66 estimates passed every check. Those seven agreed with the monitors with
-        no bias we could detect, and they scatter by about 40%, which is where the systematic term
-        comes from. The 13 plants that pass all the isolation checks are on the map as test sites.
+        We ran the method on 33 US power plant sites whose stacks measure NOx every hour, for 2023 and
+        2024. Seven of the 66 estimates passed every check. We compared those seven with all the NOx
+        known in the area: the monitors, plus the EPA inventory for sources without monitors. They
+        average 0.91 times that total, too close to 1 for seven estimates to show a bias, and they
+        scatter by about 40%. The systematic term is that scatter with the sampling noise taken out,
+        rounded up. The 13 sites that pass all the isolation checks are on the map as test sites.{" "}
+        <Link to="validation" className="page-link">
+          See every estimate against its monitors
+        </Link>
+        .
       </p>
       <p>
         We ran that test twice, once with the wind 100 metres up and once with the wind about 500
@@ -87,8 +97,8 @@ export function MethodBody() {
         the 500 metre wind.
       </p>
       <p>
-        The test also set a practical floor. No estimate passed when the area&apos;s reported total was
-        under 4,000 tonnes a year, and almost none under 6,000. Sources below that stay on the site
+        The test also set a practical floor. No estimate passed when the area&apos;s known total was
+        under 4,000 tonnes a year, and only one passed between 4,000 and 6,000. Sources below that stay on the site
         and are labelled &quot;below reliable detection&quot;.
       </p>
 
@@ -105,7 +115,7 @@ export function MethodBody() {
       <h2>Data</h2>
       <ul>
         <li>NO<sub>2</sub>: Copernicus Sentinel-5P TROPOMI, July 2022 on.</li>
-        <li>Wind: ERA5 hourly, ECMWF.</li>
+        <li>Wind: ERA5 hourly, Copernicus Climate Change Service.</li>
         <li>Reported emissions: EEA Industrial Reporting database.</li>
         <li>US monitors: EPA CAMPD hourly stack monitors, with the 2023 National Emissions Inventory for sources the monitors cannot see.</li>
       </ul>

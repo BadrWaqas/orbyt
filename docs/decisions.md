@@ -413,3 +413,15 @@ Still open: the null test at 500 m (previous entry).
 **Not met.** Flights run at 32 to 39 fps on the stand-in phone, short of 50. The halo is not the cost: taking it out changed nothing, so the "drop the halo first" fallback in 9.10 would not help. Panel blur and labels are not the cost either. A lower pixel ratio gains about 4 fps and would cross the cap of 2. The flight profile is flat across MapLibre and deck.gl. This needs a run on a real mid-range Android phone, which has not been done.
 
 **Left alone.** deck.gl's own animation loop keeps waking the page at the display rate. Stopping it needs the overlay's private `_deck` and was not tested for restarting, and the browser already stops it in a hidden tab.
+
+## 2026-12-23, Plan audit: the validation page, the estimate over time, the month in the address
+
+**Validation page (M4.6).** `/validation` reads `validation.json`, written by `validation_export.py` from `docs/validation/validation_table.csv`. Only the wind level in use is published. An estimate that failed a gate is listed with its reason and without its number, the rule of METHODS.md 4, with a link to the full table. The statistics before the gates are on the page too, so the selection is in plain sight. The default comparison is the stack monitors alone. "All known sources" adds the inventory (V1f), which matters for R S Nelson: 4.7 times its monitors, 0.8 times everything known in the footprint.
+
+**Estimate over time (PLAN.md 9.6).** The rolling windows are shown only for a facility whose headline year has a number. Some inconclusive subjects have windows that pass (Melilla 31, Tornio 8, Maritsa East 2 4), but a curve next to the reported steps would claim a gap that the verdict rules refuse. They stay in the detail files.
+
+**Month in the address (PLAN.md 2.7).** `t=2024-06` follows the time rail once it stands still. It replaces the entry and adds none, so Back never walks through months.
+
+**The `orbyt` command.** `orbyt/cli.py` runs the existing stages by the names of PLAN.md 2.3. Standard library and not Typer, because every stage already parses its own options.
+
+**Full status.** `docs/plan-status.md`.

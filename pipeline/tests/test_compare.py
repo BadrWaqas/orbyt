@@ -7,6 +7,7 @@ from math import exp
 
 from orbyt.core import verdict as vd
 from orbyt.modules.pollution_hunter import compare, observe
+from orbyt.modules.pollution_hunter.config import load_config
 
 RULES = vd.Rules(u_sys=0.35, higher_min=1.25, lower_max=0.80, min_periods=2, grade_a_min_days=80)
 
@@ -173,3 +174,25 @@ def test_detail_drops_an_old_estimate_once_the_headline_fails(tmp_path):
     )
     doc = compare.detail_json(passed, dict(base), [], tmp_path, True, 0.4)
     assert set(compare.SATELLITE_KEYS) <= set(doc)
+
+
+def test_the_facility_count_is_that_of_the_year_shown(tmp_path):
+    subject = {
+        **_subject({2023: 10_000.0, 2024: 9_000.0}, n_facilities=3),
+        **{"name": "X", "city": "c", "country": "Greece", "sector": "s"},
+        **{"lat": 35.0, "lon": 26.0, "register_id": "x"},
+    }
+    two = [{"register_id": i, "name": i, "reported_t": 4_500.0} for i in "xy"]
+    subject["years"]["2024"]["members"] = two
+    for y in (2023, 2024):
+        _write(tmp_path, y, _estimate(9_000))
+    r = compare.evaluate(subject, {"flags": []}, tmp_path, RULES, CFG)
+    f = compare.build_finding(r, None, 2024, {}, load_config())
+    assert f["claimed"]["n_facilities"] == 2
+    assert f["cluster"]["n_facilities"] == 2 and f["subject"]["kind"] == "cluster"
+
+    subject["years"]["2024"]["members"] = two[:1]
+    r = compare.evaluate(subject, {"flags": []}, tmp_path, RULES, CFG)
+    f = compare.build_finding(r, None, 2024, {}, load_config())
+    assert "cluster" not in f and f["subject"]["kind"] == "facility"
+    assert r["grade"] == "A"

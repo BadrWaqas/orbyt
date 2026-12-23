@@ -256,7 +256,7 @@ export function EstimateSeriesTable({ series, rolling }: Props) {
               <tr key={w.start} className="border-t border-hairline">
                 <td className="axis-text py-1.5">{w.label}</td>
                 <td className="py-1.5 text-right text-[14px] leading-5 tabular-nums text-text">
-                  {ok ? formatTonnes(w.value as number) : "No estimate"}
+                  {ok ? formatTonnes(w.value as number) : "Inconclusive"}
                 </td>
                 <td className="axis-text py-1.5 text-right">
                   {ok ? `${formatTonnes(w.lo as number)} to ${formatTonnes(w.hi as number)}` : ""}

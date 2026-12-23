@@ -1,4 +1,8 @@
 /* The data contract of /data/v1 (PLAN.md 2.5 and Appendix B).
+ * GENERATED from schemas/contract.schema.json, which comes from
+ * pipeline/orbyt/core/contracts.py. Do not edit by hand. Regenerate with
+ *   uv run python -m orbyt.core.publish --schemas --types
+ */
 
 /**
  * This interface was referenced by `Contract`'s JSON-Schema
@@ -29,6 +33,18 @@ export type Grade = "A" | "B" | "C";
  * via the `definition` "SubjectKind".
  */
 export type SubjectKind = "facility" | "cluster";
+/**
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "ValidationGroup".
+ */
+export type ValidationGroup = "isolated" | "all";
+/**
+ * What a US estimate is compared with, over the hours before each pass (METHODS.md 7).
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "ValidationReference".
+ */
+export type ValidationReference = "monitors" | "all_sources";
 
 /**
  * Every public document, so one schema file holds every definition.
@@ -37,6 +53,7 @@ export interface Contract {
   finding_detail: FindingDetail;
   findings: FindingsPayload;
   manifest: Manifest;
+  validation: ValidationPayload;
 }
 /**
  * This interface was referenced by `Contract`'s JSON-Schema
@@ -385,4 +402,61 @@ export interface ModuleEntry {
   method_version: string;
   status: string;
   title: string;
+}
+/**
+ * The check of the method against US stack monitors (PLAN.md 4.9, M4.6).
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "ValidationPayload".
+ */
+export interface ValidationPayload {
+  estimates: ValidationEstimate[];
+  hours_before_pass: number;
+  interval_basis: IntervalBasis;
+  method_version: string;
+  module: string;
+  n_sites: number;
+  sources: string[];
+  statistics: ValidationStatistic[];
+  u_sys: number;
+  unit: string;
+  wind_level: string;
+  years: number[];
+}
+/**
+ * One US plant and year. The estimate is null when it failed a quality gate.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "ValidationEstimate".
+ */
+export interface ValidationEstimate {
+  all_sources_t: number | null;
+  days: number | null;
+  estimate_t: number | null;
+  gates_failed: string[];
+  hi: number | null;
+  isolated: boolean;
+  lo: number | null;
+  monitors_t: number | null;
+  name: string;
+  passed: boolean;
+  place: string;
+  subject_id: string;
+  unmonitored_flag: boolean;
+  unmonitored_t: number | null;
+  year: number;
+}
+/**
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "ValidationStatistic".
+ */
+export interface ValidationStatistic {
+  bias_pct: number;
+  correlation: number | null;
+  group: ValidationGroup;
+  n: number;
+  passed_only: boolean;
+  ratio_max: number;
+  ratio_min: number;
+  reference: ValidationReference;
 }

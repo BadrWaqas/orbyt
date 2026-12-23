@@ -10,8 +10,8 @@ export const SHEET_HEIGHT_FRACTION = 0.56;
 
 // The hero lines grow with the window (PLAN.md 9.3: 72 px on a desktop, 40 px on a phone, here
 // held a little smaller so each line stays on one line). The CSS twin is ".hero-title" in
-// design/index.css: clamp(34px, min(8.6vw, 8.4vh), 72px), the token --size-display.
-const HERO_FONT_MIN_PX = 34;
+// design/index.css: clamp(26px, min(8.6vw, 8.4vh), 72px), the token --size-display.
+const HERO_FONT_MIN_PX = 26;
 const HERO_FONT_MAX_PX = 72;
 const HERO_LINES_PER_FONT = 2.12; // two lines at a line height of 1.06
 const HERO_REST_PX = 140; // the tagline, the button and the space under them
@@ -70,6 +70,35 @@ export function homeLayout(viewportWidth: number, viewportHeight: number): HomeL
     cy: HOME_STACK_TOP_PX + diameter / 2,
     diameter,
     titleTop: HOME_STACK_TOP_PX + 0.93 * diameter,
+  };
+}
+
+/** Where the poster stands when there is no live globe to take its place, in the views that lay
+ *  something over the Earth. The same places the camera would have put it. */
+export function posterLayout(
+  view: "module" | "story",
+  panelOpen: boolean,
+  viewportWidth: number,
+  viewportHeight: number,
+): { cx: number; cy: number; diameter: number } {
+  const w = viewportWidth;
+  const h = viewportHeight;
+  const wide = w >= SIDE_PANEL_MIN_WIDTH_PX;
+  const story = view === "story";
+  // What the text covers: at the side on a wide window, at the bottom otherwise.
+  const left = story && wide ? STORY_COLUMN_PX + OUTER_MARGIN_PX : 0;
+  const right = !story && panelOpen && wide ? PANEL_WIDTH_PX + OUTER_MARGIN_PX : 0;
+  const bottom = story
+    ? wide ? 0 : h * STORY_SHEET_FRACTION
+    : panelOpen
+      ? wide ? 0 : h * SHEET_HEIGHT_FRACTION
+      : heroHeightPx(w, h) + 88; // with the line that says the globe is missing, and the list
+  const freeW = w - left - right;
+  const freeH = h - bottom;
+  return {
+    cx: left + freeW / 2,
+    cy: freeH / 2,
+    diameter: Math.max(96, Math.min(0.72 * Math.min(w, h), freeW - 48, freeH - 48)),
   };
 }
 

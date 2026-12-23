@@ -5,13 +5,14 @@ import { useSyncExternalStore } from "react";
 //   /                                    the home screen
 //   /explore?m=pollution-hunter          a module
 //   /explore?m=pollution-hunter&f=<id>   a module with one facility open
+//   ...&t=2024-06                        the same, with the time rail on a month (monthLink.ts)
 //   /story                               the scroll story, over the same globe
-//   /leaderboard, /method, /data, /about, /corrections  pages
+//   /leaderboard, /method, /validation, /data, /about, /corrections  pages
 //
 // A link that names a facility always opens Pollution Hunter, whatever its path. Links shared
 // before the home screen existed look like /?f=<id>, and they keep working.
 
-export type PageView = "leaderboard" | "method" | "data" | "about" | "corrections";
+export type PageView = "leaderboard" | "method" | "validation" | "data" | "about" | "corrections";
 export type View = "home" | "module" | "story" | PageView;
 
 export interface Route {
@@ -28,10 +29,12 @@ const FACILITY_PARAM = "f";
 const PAGE_PATHS: Record<PageView, string> = {
   leaderboard: "/leaderboard",
   method: "/method",
+  validation: "/validation",
   data: "/data",
   about: "/about",
   corrections: "/corrections",
 };
+const SHARE_PATH = /^\/f\/(?:.*-)?(ph-[a-z]+-[0-9a-z]+)$/; // see data/slug.mjs
 const PAGE_VIEWS = Object.keys(PAGE_PATHS) as PageView[];
 
 /** The address of a view. */
@@ -50,17 +53,35 @@ function readRoute(): Route {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === MODULE_PATH) return { view: "module", selectedId: null };
   if (path === STORY_PATH) return { view: "story", selectedId: null };
+  // A share page is a file of its own that moves the address on. One that no longer exists is
+  // answered with the app, and the id at the end of its name still says which facility it was.
+  const shared = SHARE_PATH.exec(path);
+  if (shared) return { view: "module", selectedId: shared[1] };
   const page = PAGE_VIEWS.find((view) => PAGE_PATHS[view] === path);
   return { view: page ?? "home", selectedId: null };
 }
 
 const here = () => window.location.pathname + window.location.search;
 
+/** The month a link names on the time rail (monthLink.ts), or null. */
+export function monthInAddress(): string | null {
+  const value = new URLSearchParams(window.location.search).get("t");
+  return value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : null;
+}
+
 let current = readRoute();
+/** The month this page load was opened on, read before the address is tidied below. */
+export const linkedMonth = current.view === "module" ? monthInAddress() : null;
 // An old facility link, or /explore without its module: show the address the view goes by now,
 // so closing the panel later leaves the visitor in the module and not on the home screen.
 if (current.view === "module" && here() !== hrefFor("module", current.selectedId)) {
   window.history.replaceState(null, "", hrefFor("module", current.selectedId));
+}
+
+// No such page: the visitor gets the home screen, so the address says so too. The hidden card
+// route is read in main.tsx after this has run, so it is left alone.
+if (current.view === "home" && !/^\/(card\/.*)?$/.test(window.location.pathname)) {
+  window.history.replaceState(null, "", "/");
 }
 
 const listeners = new Set<() => void>();
@@ -77,14 +98,23 @@ export function navigate(view: View) {
   set({ view, selectedId: null });
 }
 
+/** Marks the entry of a facility that was opened from the module itself. */
+const OPENED_HERE = { openedHere: true };
+
 /** Open a facility in the module, or close the open one with null. */
 export function selectFacility(subjectId: string | null) {
   const href = hrefFor("module", subjectId);
   // Opening the panel adds a history entry, so Back closes it. Moving between facilities
   // and closing replace the entry, so Back never has to walk through every facility visited.
   const opening = subjectId !== null && current.selectedId === null;
-  if (opening) window.history.pushState(null, "", href);
-  else window.history.replaceState(null, "", href);
+  if (opening) {
+    window.history.pushState(current.view === "module" ? OPENED_HERE : null, "", href);
+  } else if (subjectId === null && window.history.state?.openedHere) {
+    // The entry before this one is the module with no facility open, which is where closing
+    // leads. A replaced entry would leave two of it, and a Back that seems to do nothing.
+    window.history.back();
+    return;
+  } else window.history.replaceState(window.history.state, "", href);
   set({ view: "module", selectedId: subjectId });
 }
 

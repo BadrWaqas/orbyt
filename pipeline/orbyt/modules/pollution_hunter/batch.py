@@ -46,11 +46,13 @@ def _log(entry: dict, path: Path = LOG) -> None:
 
 
 def _wind_covers(path: Path, years: list[int]) -> bool:
+    """True when the wind file has a row for every day of ``years`` with a cached patch."""
     if not path.exists():
         return False
-    days = json.loads(path.read_text(encoding="utf-8"))["days"]
-    have = {int(d["day"][:4]) for d in days}
-    return all(y in have for y in years)
+    have = {d["day"] for d in json.loads(path.read_text(encoding="utf-8"))["days"]}
+    names = {p.name[:8] for p in path.parent.glob("*.npz")}
+    cached = {f"{n[:4]}-{n[4:6]}-{n[6:]}" for n in names if n[:4] in {str(y) for y in years}}
+    return cached <= have and {str(y) for y in years} <= {d[:4] for d in have}
 
 
 def run_subject(
@@ -139,11 +141,13 @@ def main() -> None:
         print(f"--- {n}/{len(ids)} {sid}", flush=True)
         try:
             run_subject(sid, args.years, args.workers, args.out_dir, args.levels, redo=args.redo)
-        except Exception as exc:  # one bad subject must not stop the batch
+        except (Exception, SystemExit) as exc:  # one bad subject must not stop the batch
             traceback.print_exc()
             _log({"subject_id": sid, "step": "failed", "error": f"{type(exc).__name__}: {exc}"})
             failed.append(sid)
     print(f"done: {len(ids) - len(failed)} of {len(ids)} subjects; failed: {failed or 'none'}")
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

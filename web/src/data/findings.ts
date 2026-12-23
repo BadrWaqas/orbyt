@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import type { FindingDetail, FindingsPayload, Manifest } from "./types";
+import type { FindingDetail, FindingsPayload, Manifest, ValidationPayload } from "./types";
 
 const BASE = "/data/v1/pollution-hunter";
 
@@ -41,9 +41,16 @@ export function useFindings() {
   return useJson<FindingsPayload>(`${BASE}/findings.json`);
 }
 
+export type FindingsState = ReturnType<typeof useFindings>;
+
 /** Full detail for the panel. Small, and cached by the browser after the first visit. */
 export function useFindingDetail(findingId: string | null) {
   return useJson<FindingDetail>(findingId ? `${BASE}/finding/${findingId}.json` : null);
+}
+
+/** The check of the method against US stack monitors, for the /validation page. */
+export function useValidation() {
+  return useJson<ValidationPayload>(`${BASE}/validation.json`);
 }
 
 export interface FieldDescription {

@@ -9,6 +9,7 @@ import { sharePath } from "../data/slug.mjs";
 import type { Finding } from "../data/types";
 import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
 import { Evidence } from "./Evidence";
+import { FigureVersion, GapCaveat } from "./FindingNotes";
 import { MethodDrawer } from "./MethodDrawer";
 import { ClusterNote, DetectionNote, ValidationCheck } from "./ValidationCheck";
 import { SheetHandle, SNAP_CSS, type Snap } from "./SheetHandle";
@@ -60,8 +61,19 @@ export function FacilityPanel({ finding, lastYear, onClose }: Props) {
   const shownId = shown?.id;
   // On a phone the panel is a sheet with three snap points. Each facility opens at the middle one.
   const [snap, setSnap] = useState<Snap>("half");
+  // Where the focus was before the panel took it, to hand it back when the panel closes.
+  const opener = useRef<Element | null>(null);
+  useEffect(() => {
+    if (!closing || !panel.current?.contains(document.activeElement)) return;
+    const from = opener.current;
+    if (from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
+    if (document.activeElement === from) return;
+    // It is gone or hidden by now, like the hero's button: the globe takes the focus.
+    document.querySelector<HTMLElement>(".maplibregl-canvas")?.focus({ preventScroll: true });
+  }, [closing]);
   useEffect(() => {
     if (!shownId) return;
+    if (!panel.current?.contains(document.activeElement)) opener.current = document.activeElement;
     panel.current?.focus({ preventScroll: true });
     scroller.current?.scrollTo({ top: 0 });
     setSnap("half");
@@ -151,7 +163,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
   const us = finding.validation_site === true;
   const ready = detail.status === "ready" && detail.data.id === finding.id ? detail.data : null;
   const evidence = ready?.evidence ?? null;
-  const rolling = ready && !us && hasEstimates(ready.rolling) ? ready.rolling : null;
+  const rolling = ready && observed && !us && hasEstimates(ready.rolling) ? ready.rolling : null;
 
   return (
     <>
@@ -230,15 +242,15 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
       {period.note && <p className="record-source mt-2">{period.note}</p>}
       {observed && (
         <p className="mt-3 text-[12px] leading-4 text-text-3">
-          Satellite-based estimate. The range under it covers sampling noise only. {finding.ratio
-            ? "The verdict below uses a wider one that adds the 40% error we measured against US stack monitors."
-            : "Checked against US stack monitors, estimates that pass every quality check scatter by about 40% more than that."}
+          Satellite-based estimate. The interval covers sampling noise only. From a test
+          at US power plants we add a further 40% systematic uncertainty before any verdict.
         </p>
       )}
       <VerdictBlock finding={finding} />
+      <GapCaveat finding={finding} detail={ready} />
       {finding.cluster && <ClusterNote cluster={finding.cluster} />}
       <MethodDrawer finding={finding} />
-      {finding.detection && <DetectionNote detection={finding.detection} measured={observed !== null} />}
+      {finding.detection && <DetectionNote detection={finding.detection} />}
 
       {us && detail.status === "ready" && detail.data.id === finding.id && detail.data.validation && (
         <ValidationCheck validation={detail.data.validation} />
@@ -325,7 +337,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
             ? "Hourly stack measurements summed over the calendar year, for every monitored power plant within 20 km."
             : "The register flags each value as measured, calculated or estimated. The public data files for this release leave that flag out."}
           {rolling &&
-            " Each satellite point covers 12 months and is drawn at their middle, with sampling noise only. Dots are calendar years, the only ones compared with the register. Gaps are 12 months that failed a quality check. The table has every year."}
+            " Each satellite point covers 12 months and sits at their middle, so neighbours share 11 months. A gap means a quality check failed. The band is sampling noise only. Verdicts use calendar years, marked with a dot, the only windows the register can be compared with. The table has every year."}
         </p>
       </section>
 
@@ -352,6 +364,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
         <p className="axis-text mt-3 [overflow-wrap:anywhere]">
           {us ? subject.register_id : `Register ID ${subject.register_id}`}
         </p>
+        <FigureVersion finding={finding} />
       </section>
     </>
   );

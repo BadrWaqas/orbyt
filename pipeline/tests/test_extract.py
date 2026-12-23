@@ -5,8 +5,9 @@ from datetime import UTC, date, datetime
 import numpy as np
 import pytest
 
-from orbyt.modules.pollution_hunter import extract
+from orbyt.modules.pollution_hunter import eu_run, extract
 from orbyt.modules.pollution_hunter.config import load_config
+from orbyt.sources import era5
 
 CFG = load_config()["extract"]
 LAT0, LON0 = 51.2666664123535, 19.3166675567627  # Belchatow, as the EEA register has it
@@ -246,3 +247,47 @@ def test_cached_listing_keeps_its_cost_for_later_runs(tmp_path):
         log=lambda s: None,
     )
     assert res.listing_cost == cost and res.patch_cost is None
+
+
+def test_a_day_with_two_cached_patches_is_used_once_with_the_image_of_its_wind(tmp_path):
+    lats, lons = extract.patch_grid(LAT0, LON0, 20, 0.03)
+    old, new = op("20240501A_old", 1, vza=40.0), op("20240501B_new", 1, vza=10.0)
+    for o, value in ((old, 1.0), (new, 2.0)):
+        field = np.full((len(lats), len(lons)), value, dtype="float32")
+        extract.save_patch(extract.patch_path(tmp_path, "s", o), field, lats, lons, o)
+
+    metas = era5.day_metas(sorted((tmp_path / "s").glob("*.npz")))
+    assert [m["image_id"] for m in metas] == ["20240501B_new"]
+    path = extract.cached_patch(tmp_path / "s", "2024-05-01", metas[0]["image_id"])
+    assert extract.load_patch(path)[0].max() == 2.0
+
+    (tmp_path / "s" / "wind.json").write_text(json.dumps({"days": [{}]}), encoding="utf-8")
+    assert eu_run._winds_current(tmp_path, "s")  # one row for the one day is complete
+
+
+def test_a_listing_made_with_other_filters_is_listed_again(tmp_path):
+    calls = []
+
+    def lister(*args, **kwargs):
+        calls.append(1)
+        return [op("a", 1)]
+
+    def run(cfg):
+        extract.extract_subject(
+            extract.Subject("ph-eu-test", "Test plant", LAT0, LON0),
+            date(2024, 5, 1),
+            date(2024, 6, 1),
+            out_dir=tmp_path,
+            measure_eecu=False,
+            lister=lister,
+            fetcher=lambda i, la, lo, s: np.zeros((len(la), len(lo)), dtype="float32"),
+            cfg=cfg,
+            log=lambda s: None,
+        )
+
+    cfg = load_config()["extract"]
+    run(cfg)
+    run(cfg)
+    assert len(calls) == 1
+    run({**cfg, "max_solar_zenith_deg": 60})
+    assert len(calls) == 2

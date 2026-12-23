@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import duckdb
+import pytest
 
-from orbyt.modules.pollution_hunter import candidates, eu_set
+from orbyt.modules.pollution_hunter import batch, candidates, eu_run, eu_set
 from orbyt.sources import eea
 
 
@@ -165,3 +166,31 @@ def test_select_keeps_a_cluster_only_when_the_flag_is_allowed(monkeypatch):
     assert by_id["A"]["selection"] == "cluster"
     assert by_id["A"]["failed_checks"] == ["sources"]
     assert by_id["C"]["selection"] == "isolated"
+
+
+@pytest.mark.parametrize("module", [eu_run, batch])
+def test_one_subject_that_stops_does_not_end_the_run(module, monkeypatch, tmp_path, capsys):
+    seen = []
+
+    def run_subject(sid, *args, **kwargs):
+        seen.append(sid)
+        if sid == "a":
+            raise SystemExit("no cached days of 2024 for a")
+
+    logged = []
+    monkeypatch.setattr(module, "run_subject", run_subject)
+    monkeypatch.setattr(module, "_log", logged.append)
+    monkeypatch.setattr(module.gee, "init", lambda: None)
+    argv = ["x", "--only", "a", "b", "--out-dir", str(tmp_path)]
+    if module is batch:
+        argv += ["--set", "us", "--years", "2024"]
+    monkeypatch.setattr("sys.argv", argv)
+    if module is batch:  # every subject has run by then, the exit code reports the failure
+        with pytest.raises(SystemExit) as stop:
+            module.main()
+        assert stop.value.code == 1
+    else:
+        module.main()
+    assert seen == ["a", "b"]
+    assert [e["subject_id"] for e in logged] == ["a"]
+    assert "failed: ['a']" in capsys.readouterr().out
