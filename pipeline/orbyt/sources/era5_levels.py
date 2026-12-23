@@ -93,6 +93,33 @@ def region_box(points: list[tuple[float, float]], margin_deg: float = 0.5) -> li
     ]
 
 
+def build_request(
+    lat: float,
+    lon: float,
+    year: int,
+    months: list[int],
+    days: list[int],
+    hours: list[int],
+    cfg: dict,
+    area: list[float] | None = None,
+    levels_hpa: list[int] | None = None,
+) -> dict:
+    """The CDS request that ``fetch_period`` sends. No network."""
+    clat, clon = _cell(lat, lon)
+    return {
+        "product_type": ["reanalysis"],
+        "variable": ["u_component_of_wind", "v_component_of_wind"],
+        "pressure_level": [str(p) for p in (levels_hpa or cfg["levels_hpa"])],
+        "year": [str(year)],
+        "month": [f"{m:02d}" for m in sorted(set(months))],
+        "day": [f"{d:02d}" for d in sorted(set(days))],
+        "time": [f"{h:02d}:00" for h in sorted(set(hours))],
+        "data_format": "netcdf",
+        "download_format": "unarchived",
+        "area": area or [clat + 0.25, clon - 0.25, clat - 0.25, clon + 0.25],
+    }
+
+
 def fetch_period(
     lat: float,
     lon: float,
@@ -118,19 +145,7 @@ def fetch_period(
         return target
     import cdsapi
 
-    clat, clon = _cell(lat, lon)
-    request = {
-        "product_type": ["reanalysis"],
-        "variable": ["u_component_of_wind", "v_component_of_wind"],
-        "pressure_level": [str(p) for p in (levels_hpa or cfg["levels_hpa"])],
-        "year": [str(year)],
-        "month": [f"{m:02d}" for m in sorted(set(months))],
-        "day": [f"{d:02d}" for d in sorted(set(days))],
-        "time": [f"{h:02d}:00" for h in sorted(set(hours))],
-        "data_format": "netcdf",
-        "download_format": "unarchived",
-        "area": area or [clat + 0.25, clon - 0.25, clat - 0.25, clon + 0.25],
-    }
+    request = build_request(lat, lon, year, months, days, hours, cfg, area, levels_hpa)
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_suffix(".part")
     for attempt in range(cfg["reject_retries"]):
@@ -237,6 +252,12 @@ def winds_500m(
     ``region_only`` reads the regional files only: a quarter with no file holding the cell, or an
     hour a file does not hold, gives that day no wind (dropped as ``no_wind``), and nothing is
     asked of the CDS for the one subject.
+
+    A null site (M4.5) is strict. It reads only its own file (``NULL_GROUPS``) or the plant and
+    European files, never asks the CDS, and stops when a day would get no wind or a wind from a
+    level above its target. Without this a missing ``nullalps`` file would send Aosta to the
+    European file, which holds its cell but stops at 850 hPa, and the wind would be wrong with
+    only a line in the log. Other subjects never read the null files.
     """
     from orbyt.modules.pollution_hunter import extract
     from orbyt.sources import gee
@@ -244,6 +265,8 @@ def winds_500m(
     out_dir = out_dir or extract.INTERIM_DIR
     wcfg = load_config()["wind"]
     cfg = wcfg["pressure_levels"]
+    is_null = subject_id.startswith("ph-null-")
+    own_group = next((g for g, v in NULL_GROUPS.items() if subject_id in v["ids"]), None)
     subject = extract.load_subject(subject_id)
     base = era5.read_winds(era5.wind_path(out_dir, subject_id))
     if not base:
@@ -271,11 +294,20 @@ def winds_500m(
 
     def get_quarter(job: tuple[tuple[int, int], list[datetime]]) -> Path | None:
         (year, quarter), stamps = job
-        regions = region_files(year, quarter)
+        regions = [
+            p
+            for p in region_files(year, quarter, REGION_DIR)
+            if (p.name.split("_")[0] == own_group if own_group else not p.name.startswith("null"))
+        ]
         for region in regions:
             if region_covers(region, subject.lat, subject.lon, stamps):
                 log(f"{year} Q{quarter}: from {region.name}")
                 return region
+        if is_null:
+            raise RuntimeError(
+                f"{subject_id} {year} Q{quarter}: no {own_group or 'eu or us'} file in "
+                f"{REGION_DIR} holds its cell and all {len(stamps)} hours"
+            )
         if region_only:
             for region in regions:
                 if region_holds_cell(region, subject.lat, subject.lon):
@@ -307,21 +339,33 @@ def winds_500m(
         prof, levels = read_profiles(path, subject.lat, subject.lon)
         profiles.update(prof)
     rows, extrapolated = [], 0
+    too_high, lost = [], []  # days whose target is below the lowest level, days without wind
     for w in base:
         key = hour_ms(w)
         prof, s = profiles.get(key), sp.get(key)
         if prof is None or s is None:
+            lost.append(w.day)
             rows.append(replace(w, u_ms=None, v_ms=None, speed_ms=None, from_deg=None))
             continue
         p = target_pressure_hpa(s[0], cfg["offset_hpa"])
         extrapolated += p > levels.max() or p < levels.min()
+        if p < levels.min():
+            too_high.append(w.day)
         u = interp_to_pressure(levels, prof[0], p)
         v = interp_to_pressure(levels, prof[1], p)
         if u is None or v is None:
+            lost.append(w.day)
             rows.append(replace(w, u_ms=None, v_ms=None, speed_ms=None, from_deg=None))
             continue
         speed, from_deg = era5.wind_speed_and_from(u, v)
         rows.append(replace(w, u_ms=u, v_ms=v, speed_ms=speed, from_deg=from_deg))
+
+    if is_null and (lost or too_high):
+        raise RuntimeError(
+            f"{subject_id}: nothing written. Days without 500 m wind: {lost or 'none'}. Days whose "
+            f"target pressure is under {levels.min():.0f} hPa, the lowest level: "
+            f"{too_high or 'none'}"
+        )
 
     source = {
         "level": LEVEL,
@@ -454,8 +498,8 @@ NULL_GROUPS = {
 }
 
 
-def fetch_null_region(groups: list[str] | None = None, year: int = 2024, log=print) -> list[Path]:
-    """Every quarter of ``year`` for the null-site groups above, one box per group."""
+def null_points_hours(name: str) -> tuple[list[tuple[float, float]], list[int]]:
+    """The sites of a null group as (lat, lon), and every ERA5 hour their 100 m winds use."""
     import json
 
     from orbyt.modules.pollution_hunter import extract, null_sites
@@ -463,24 +507,28 @@ def fetch_null_region(groups: list[str] | None = None, year: int = 2024, log=pri
     sites = {
         s["subject_id"]: s for s in json.loads(null_sites.OUT_JSON.read_text(encoding="utf-8"))
     }
+    ids = NULL_GROUPS[name]["ids"]
+    hours = {
+        int(w.era5_hour_utc[11:13])
+        for i in ids
+        for w in era5.read_winds(era5.wind_path(extract.INTERIM_DIR, i))
+    }
+    return [(sites[i]["lat"], sites[i]["lon"]) for i in ids], sorted(hours)
+
+
+def fetch_null_region(groups: list[str] | None = None, year: int = 2024, log=print) -> list[Path]:
+    """Every quarter of ``year`` for the null-site groups above, one box per group."""
     cfg = load_config()["wind"]["pressure_levels"]
     out = []
     for name in groups or sorted(NULL_GROUPS):
         group = NULL_GROUPS[name]
-        points = [(sites[i]["lat"], sites[i]["lon"]) for i in group["ids"]]
-        hours = {
-            int(w.era5_hour_utc[11:13])
-            for i in group["ids"]
-            for w in era5.read_winds(era5.wind_path(extract.INTERIM_DIR, i))
-        }
-        log(
-            f"{name}: box {region_box(points)}, hours {sorted(hours)}, levels {group['levels_hpa']}"
-        )
+        points, hours = null_points_hours(name)
+        log(f"{name}: box {region_box(points)}, hours {hours}, levels {group['levels_hpa']}")
         for quarter in (1, 2, 3, 4):
             t0 = time.time()
             out.append(
                 fetch_region(
-                    name, points, sorted(hours), year, quarter, cfg, levels_hpa=group["levels_hpa"]
+                    name, points, hours, year, quarter, cfg, levels_hpa=group["levels_hpa"]
                 )
             )
             log(f"{name} {year} Q{quarter}: {out[-1].name} ({(time.time() - t0) / 60:.0f} min)")
