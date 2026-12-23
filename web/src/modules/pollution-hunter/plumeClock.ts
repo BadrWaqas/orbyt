@@ -7,7 +7,9 @@ import type { DayRow } from "../../data/types";
 // plume drawn on the globe both read it, so they always show the same day, and the flipbook's
 // play, pause and scrub controls move both.
 
-export const PLUME_FRAMES_PER_SECOND = 6;
+// Slow enough to see each day's plume lean with that day's wind. The globe cross-fades from one
+// day to the next, and every new day is a texture to make, so slower is also cheaper.
+export const PLUME_FRAMES_PER_SECOND = 2.5;
 
 interface PlumeClockState {
   /** Position in the list of frames, see `plumeFrames`. */

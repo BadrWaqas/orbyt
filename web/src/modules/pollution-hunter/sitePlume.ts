@@ -18,6 +18,8 @@ export interface SitePlumeSpec {
   sheet: FlipbookSheet;
   /** Sheet position of each frame, in playing order. */
   positions: number[];
+  /** The wind the estimate used on each of those days, for the drift (ERA5, METHODS.md). */
+  winds: { ms: number; fromDeg: number }[];
 }
 
 export interface SitePlumeImages {

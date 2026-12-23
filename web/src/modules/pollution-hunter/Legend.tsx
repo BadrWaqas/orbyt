@@ -76,6 +76,9 @@ function SiteDay({ site }: { site: SiteDays }) {
       <p className="mt-1 hidden text-[12px] leading-4 text-text-3 lg:block">
         NO<sub>2</sub> above background. Brightest at {site.fullScale} µmol/m² or more.
       </p>
+      <p className="mt-1 text-[12px] leading-4 text-text-3 motion-reduce:hidden">
+        One picture a day. The drift between them is illustrative and follows that day's wind.
+      </p>
     </div>
   );
 }

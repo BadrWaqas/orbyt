@@ -8,6 +8,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import { NO2_BLOOM_OPACITY, NO2_GLOW_GAMMA, NO2_HALO_OPACITY } from "./no2";
 import { loadTile } from "./no2Tiles";
 import type { TileSet } from "./no2Tiles";
+import { isHidden } from "../../app/visibility";
 import { plumeClock } from "./plumeClock";
 import { loadSitePlume, sitePlumeBounds } from "./sitePlume";
 import type { SitePlumeSpec } from "./sitePlume";
@@ -107,7 +108,19 @@ const FIRST_TILES_WAIT_MS = 4000;
 // The open facility's own plume, one clear day at a time (sitePlume.ts). Two layers take turns:
 // each new day fades in on one while the day before fades out on the other.
 const SITE_FADE_IN_MS = 700;
-const SITE_CROSS_FADE_MS = 150;
+const SITE_CROSS_FADE_MS = 280;
+
+// The drift inside a day's plume. The satellite passes once a day, so how the gas moved between
+// two passes is not measured: this motion is an illustration and the legend says so. It is held
+// to what the data allows. It only ever changes light that is in the frame, so a place with no
+// NO2 stays dark. It runs along that day's wind. The picture never shifts further than
+// DRIFT_MAX_KM either way, half of one satellite pixel, and the brightness it adds and takes away
+// is the same, at most DRIFT_DEPTH of the value.
+const DRIFT_MAX_KM = 2.75;
+const DRIFT_KM_PER_WIND_MS = 0.4; // a windier day drifts further, up to the limit above
+const DRIFT_CYCLE_S = 3.2;
+const DRIFT_DEPTH = 0.2;
+const DRIFT_FRAME_MS = 32; // about 30 redraws a second are enough for a slow drift
 
 // A wide, dark gradient drawn in 8 bits shows as stripes. A little screen-space noise, half a
 // colour step either way, breaks the stripes up without being visible itself.
@@ -197,7 +210,7 @@ class GlowBitmapLayer extends BitmapLayer {
 }
 
 /** The halo, bloom and site plume images: already light, so only the dither is added. */
-class SoftBitmapLayer extends BitmapLayer {
+class SoftBitmapLayer<Extra extends object = object> extends BitmapLayer<Extra> {
   static layerName = "SoftBitmapLayer";
 
   getShaders() {
@@ -213,6 +226,90 @@ class SoftBitmapLayer extends BitmapLayer {
         `,
       },
     };
+  }
+}
+
+const DRIFT_UNIFORMS = `\
+layout(std140) uniform driftUniforms {
+  vec2 shift;
+  vec2 along;
+  float seconds;
+  float halfKm;
+} drift;
+`;
+
+const driftModule = {
+  name: "drift",
+  vs: DRIFT_UNIFORMS,
+  fs: DRIFT_UNIFORMS,
+  uniformTypes: { shift: "vec2<f32>", along: "vec2<f32>", seconds: "f32", halfKm: "f32" },
+} as const;
+
+const DRIFT_READ = `
+float driftHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+
+float driftNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(driftHash(i), driftHash(i + vec2(1.0, 0.0)), f.x),
+             mix(driftHash(i + vec2(0.0, 1.0)), driftHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Two copies of the frame slide along the wind half a cycle apart, and each is brightest in the
+// middle of its slide, so the jump back is never seen (flow mapping, Vlachos 2010).
+vec4 orbytDriftSample(sampler2D tex, vec2 uv) {
+  float phase = drift.seconds / ${DRIFT_CYCLE_S.toFixed(1)};
+  float a = fract(phase);
+  float b = fract(phase + 0.5);
+  vec4 light = mix(orbytSmoothSample(tex, uv - drift.shift * (2.0 * a - 1.0)),
+                   orbytSmoothSample(tex, uv - drift.shift * (2.0 * b - 1.0)), abs(2.0 * a - 1.0));
+  // Wisps, longer along the wind than across it.
+  vec2 km = (uv - 0.5) * 2.0 * drift.halfKm;
+  vec2 lane = vec2(dot(km, drift.along), dot(km, vec2(-drift.along.y, drift.along.x)));
+  float wisp = driftNoise(vec2(lane.x / 11.0 - drift.seconds * 0.55, lane.y / 4.5)) * 0.65 +
+               driftNoise(vec2(lane.x / 5.0 - drift.seconds * 0.8, lane.y / 2.2 + 7.0)) * 0.35;
+  light.rgb *= 1.0 + ${DRIFT_DEPTH.toFixed(2)} * (2.0 * wisp - 1.0) * step(1e-6, dot(drift.shift, drift.shift));
+  return light;
+}
+`;
+
+interface DriftProps {
+  /** How far the picture slides either way, in shares of the frame. Zero stands still. */
+  driftShift: [number, number];
+  driftSeconds: number;
+  driftHalfKm: number;
+}
+
+/** A day's plume, with the light in it drifting along that day's wind. */
+class SmokeBitmapLayer extends SoftBitmapLayer<DriftProps> {
+  static layerName = "SmokeBitmapLayer";
+
+  getShaders() {
+    const shaders = super.getShaders();
+    return {
+      ...shaders,
+      modules: [...shaders.modules, driftModule],
+      fs: shaders.fs.replace(MAIN, `${DRIFT_READ}\n${MAIN}`).replace("orbytSmoothSample(bitmapTexture, uv)", "orbytDriftSample(bitmapTexture, uv)"),
+    };
+  }
+
+  draw(opts: Parameters<BitmapLayer["draw"]>[0]) {
+    const { driftShift, driftSeconds, driftHalfKm } = this.props;
+    const length = Math.hypot(...driftShift) || 1;
+    this.state.model?.shaderInputs.setProps({
+      drift: {
+        shift: driftShift,
+        along: [driftShift[0] / length, driftShift[1] / length],
+        seconds: driftSeconds,
+        halfKm: driftHalfKm,
+      },
+    });
+    super.draw(opts);
   }
 }
 
@@ -334,6 +431,15 @@ async function buildSoftLight(set: TileSet): Promise<SoftLight> {
   };
 }
 
+/** How far a day's picture slides either way along its wind, in shares of the frame, v down. */
+function driftShift(spec: SitePlumeSpec, index: number): [number, number] {
+  const wind = spec.winds[index];
+  if (!wind) return [0, 0];
+  const share = Math.min(DRIFT_MAX_KM, wind.ms * DRIFT_KM_PER_WIND_MS) / (2 * spec.sheet.half_km);
+  const to = ((wind.fromDeg + 180) * Math.PI) / 180;
+  return [Math.sin(to) * share, -Math.cos(to) * share];
+}
+
 /** Run `step` with 0 to 1 over `ms`. Returns a function that stops it. */
 function animate(ms: number, step: (t: number) => void): () => void {
   if (ms <= 0) {
@@ -385,6 +491,8 @@ export interface No2Glow {
 interface SitePlume {
   spec: SitePlumeSpec;
   bounds: [number, number, number, number];
+  /** The way and the distance each slot's day drifts, in shares of the frame. */
+  shifts: [[number, number], [number, number]];
   /** The two images that take turns, and which of them is fading in. */
   slots: [ImageData | null, ImageData | null];
   front: 0 | 1;
@@ -419,6 +527,7 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
   let showToken = 0;
   let site: SitePlume | null = null;
   let siteDim = 0; // 1 while a facility's own plume is drawn, see meanShare
+  let driftSeconds = 0;
   let removed = false;
   let stopFade = () => {};
   let stopHaloFade = () => {};
@@ -542,10 +651,13 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
         const share = slot === site.front ? site.mix : 1 - site.mix;
         if (!image || share <= 0) continue;
         list.push(
-          new SoftBitmapLayer({
+          new SmokeBitmapLayer({
             ...place,
             id: `no2-site-plume-${slot}`,
             image,
+            driftShift: site.shifts[slot],
+            driftSeconds,
+            driftHalfKm: site.spec.sheet.half_km,
             bounds: site.bounds,
             opacity: level * site.level * share,
             textureParameters: SMOOTH,
@@ -604,6 +716,24 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
       siteDim = from + (target - from) * t;
       draw();
     });
+  };
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** Moves the drift on while the days play. Paused or hidden, the smoke stands still too. */
+  const drift = (): (() => void) => {
+    let frame = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      if (now - last < DRIFT_FRAME_MS) return;
+      const passed = Math.min(100, now - last) / 1000;
+      last = now;
+      if (!plumeClock.get().playing || isHidden() || level <= 0) return;
+      driftSeconds = (driftSeconds + passed) % 960; // whole cycles, and small enough for a phone's floats
+      draw();
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   };
 
   return {
@@ -672,6 +802,10 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
         spec,
         bounds: sitePlumeBounds(spec),
         slots: [null, null],
+        shifts: [
+          [0, 0],
+          [0, 0],
+        ],
         front: 0,
         mix: 1,
         level: 0,
@@ -684,12 +818,14 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
       let stopLevel = () => {};
       let detach = () => {};
       let unsubscribe = () => {};
+      let stopDrift = () => {};
       mine.stop = () => {
         stopped = true;
         stopCross();
         stopLevel();
         detach();
         unsubscribe();
+        stopDrift();
         dimFor(0);
         onShown?.(false);
       };
@@ -705,6 +841,7 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
             // Whatever was fading in becomes the day before, and the new day takes the other slot.
             mine.front = mine.front === 0 ? 1 : 0;
             mine.slots[mine.front] = images.frame(spec.positions[index]);
+            mine.shifts[mine.front] = still ? [0, 0] : driftShift(spec, index);
             stopCross = animate(crossFadeMs, (t) => {
               mine.mix = t;
               draw();
@@ -717,6 +854,7 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
             mine.level = t;
             draw();
           });
+          if (!still) stopDrift = drift();
           dimFor(1);
           onShown?.(true);
         })
