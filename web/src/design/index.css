@@ -101,6 +101,18 @@ body {
   text-shadow: 0 0 0.55em rgba(255, 176, 46, 0.38);
 }
 
+/* Stars stay out of the words, where they read as stray full stops. */
+@media (min-width: 900px) {
+  main[data-view="home"] .stars {
+    -webkit-mask-image: radial-gradient(ellipse 46% 50% at 22% 52%, transparent 70%, #000 100%);
+    mask-image: radial-gradient(ellipse 46% 50% at 22% 52%, transparent 70%, #000 100%);
+  }
+}
+
+main[data-view="page"] .stars {
+  opacity: 0;
+}
+
 /* The live map cross-fades in over the stars once it has drawn a complete frame. */
 .globe-layer {
   opacity: 0;
@@ -960,9 +972,16 @@ sub {
 }
 
 /* Inside a module the top right corner belongs to the legend and the panel. */
-main[data-view="module"] .site-nav {
+main[data-view="module"][data-panel="open"] .site-nav {
   opacity: 0;
   visibility: hidden;
+}
+
+@media (max-width: 1023px) {
+  main[data-view="module"] .site-nav {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 .nav-link {
@@ -1349,6 +1368,16 @@ main[data-view="home"] .home[data-kind="stack"] .home-flow {
   column-gap: 24px;
 }
 
+/* Clear of the map's credits button in the corner. */
+.home[data-kind="stack"] .home-check .home-check-verdict {
+  flex-wrap: wrap;
+}
+
+.home[data-kind="stack"] .home-check-open {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+}
+
 .home[data-kind="stack"] .home-planned {
   margin-top: 32px;
 }
@@ -1367,6 +1396,36 @@ main[data-view="home"] .home[data-kind="stack"] .home-flow {
   line-height: 20px;
   white-space: nowrap;
   color: var(--text-2);
+}
+
+/* With room beside it, the prompt sits at the top, clear of the legend and the time rail. */
+@media (min-width: 1024px) {
+  .module-prompt {
+    top: 14px;
+    bottom: auto;
+  }
+}
+
+.legend-markers {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--hairline);
+  list-style: none;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-2);
+}
+
+.legend-markers li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-markers svg {
+  flex: none;
 }
 
 .module-prompt .text-button {

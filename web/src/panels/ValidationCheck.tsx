@@ -11,7 +11,7 @@ const GATE_LABEL: Record<string, string> = {
 };
 
 /** "Below reliable detection", for footprints smaller than the method measures reliably. */
-export function DetectionNote({ detection }: { detection: Detection }) {
+export function DetectionNote({ detection, measured }: { detection: Detection; measured: boolean }) {
   if (detection.reliable) return null;
   return (
     <div className="mt-4 rounded-[2px] border border-dashed border-hairline px-3 py-2">
@@ -19,8 +19,10 @@ export function DetectionNote({ detection }: { detection: Detection }) {
       <p className="mt-1 text-[12px] leading-4 text-text-3">
         About {formatTonnes(detection.footprint_t)} t of NO<sub>x</sub> a year within{" "}
         {detection.footprint_km} km. In our check against US stack monitors, almost no estimate under{" "}
-        {formatTonnes(detection.min_reliable_t)} t passed the quality checks, so a satellite number here is
-        unlikely and would be uncertain.
+        {formatTonnes(detection.min_reliable_t)} t passed the quality checks.{" "}
+        {measured
+          ? "This one did pass, so it is shown, but read it with extra caution."
+          : "A satellite number here is unlikely and would be uncertain."}
       </p>
     </div>
   );

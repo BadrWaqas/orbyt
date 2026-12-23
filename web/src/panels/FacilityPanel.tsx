@@ -4,7 +4,7 @@ import { EstimateSeriesChart, EstimateSeriesTable, hasEstimates } from "../chart
 import { PlumeHero } from "../charts/PlumeHero";
 import { ReportedSeriesChart, ReportedSeriesTable } from "../charts/ReportedSeries";
 import { useFindingDetail } from "../data/findings";
-import { BASIS_LABEL, countryName, formatTonnes } from "../data/format";
+import { BASIS_LABEL, cityName, countryName, formatTonnes } from "../data/format";
 import { sharePath } from "../data/slug.mjs";
 import type { Finding } from "../data/types";
 import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
@@ -144,7 +144,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
   const detail = useFindingDetail(finding.id);
   const [view, setView] = useState<"chart" | "table">("chart");
 
-  const place = [subject.city, countryName(subject.country)].filter(Boolean).join(", ");
+  const place = [cityName(subject.city), countryName(subject.country)].filter(Boolean).join(", ");
   const meta = [subject.operator, subject.sector, place].filter(Boolean).join(" · ");
   const title = subject.display_name ?? subject.name;
   const basis = claimed ? BASIS_LABEL[claimed.basis].toLowerCase() : "";
@@ -230,14 +230,15 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
       {period.note && <p className="record-source mt-2">{period.note}</p>}
       {observed && (
         <p className="mt-3 text-[12px] leading-4 text-text-3">
-          Satellite-based estimate. The interval covers sampling noise only. Checked against US stack
-          monitors, estimates that pass every quality check scatter by about 40% more than that.
+          Satellite-based estimate. The range under it covers sampling noise only. {finding.ratio
+            ? "The verdict below uses a wider one that adds the 40% error we measured against US stack monitors."
+            : "Checked against US stack monitors, estimates that pass every quality check scatter by about 40% more than that."}
         </p>
       )}
       <VerdictBlock finding={finding} />
       {finding.cluster && <ClusterNote cluster={finding.cluster} />}
       <MethodDrawer finding={finding} />
-      {finding.detection && <DetectionNote detection={finding.detection} />}
+      {finding.detection && <DetectionNote detection={finding.detection} measured={observed !== null} />}
 
       {us && detail.status === "ready" && detail.data.id === finding.id && detail.data.validation && (
         <ValidationCheck validation={detail.data.validation} />

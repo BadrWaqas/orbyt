@@ -4,7 +4,7 @@ import { GapBar } from "../charts/GapBar";
 import { Link } from "../app/Link";
 import { hrefFor, selectFacility } from "../app/route";
 import { useFindings } from "../data/findings";
-import { countryName, formatRatio, formatTonnes } from "../data/format";
+import { cityName, countryName, formatRatio, formatTonnes } from "../data/format";
 import { leaderboardRows, type Row } from "../data/leaderboard";
 import { VERDICT_LABEL, VerdictIcon, verdictColour } from "./VerdictBlock";
 
@@ -38,7 +38,7 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
         </a>
         {f.subject.kind === "cluster" && <span className="row-tag">cluster</span>}
         <span className="row-sub">
-          {[f.subject.city, countryName(f.subject.country)].filter(Boolean).join(", ")}
+          {[cityName(f.subject.city), countryName(f.subject.country)].filter(Boolean).join(", ")}
         </span>
       </th>
       <td className="num">{f.claimed ? `${formatTonnes(f.claimed.value)} t` : "None"}</td>

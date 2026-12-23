@@ -345,7 +345,7 @@ export function App() {
           </svg>
           <span className="wordmark logo-word text-[18px] leading-6">Orbyt Earth</span>
         </Link>
-        <nav className="site-nav" aria-label="Site" inert={inModule && !inStory}>
+        <nav className="site-nav" aria-label="Site" inert={inModule && !inStory && (shown !== null || size.width < 1024)}>
           {NAV.map((to) => (
             <Link
               key={to}

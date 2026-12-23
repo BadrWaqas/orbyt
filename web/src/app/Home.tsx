@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { formatTonnes } from "../data/format";
+import { formatTonnes, ratioText } from "../data/format";
 import type { Finding } from "../data/types";
 import { limb } from "../globe/limb";
 import { modules, type HueName } from "../modules/registry";
@@ -130,10 +130,13 @@ function goTo(e: React.MouseEvent<HTMLAnchorElement>) {
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
-/** One real check, in the two voices: what was reported and what the satellite measured. */
+/**
+ * One real check, in the two voices. The interval is the full one the verdict rests on, as a
+ * ratio. The narrower sampling interval, in tonnes, is explained in the facility panel.
+ */
 function ExampleCheck({ finding, onOpen }: { finding: Finding | null; onOpen: (id: string) => void }) {
-  const { claimed, observed, verdict } = finding ?? {};
-  if (!finding || !claimed || !observed || !verdict) return <div className="home-check" aria-hidden="true" />;
+  const { claimed, observed, verdict, ratio } = finding ?? {};
+  if (!finding || !claimed || !observed || !verdict || !ratio) return <div className="home-check" aria-hidden="true" />;
   const { subject, period } = finding;
   return (
     <button type="button" className="home-check" data-ready="true" onClick={() => onOpen(subject.id)}>
@@ -158,7 +161,7 @@ function ExampleCheck({ finding, onOpen }: { finding: Finding | null; onOpen: (i
             <span className="unit">t</span>
           </span>
           <span className="home-check-note instrument-note">
-            {formatTonnes(observed.lo)} to {formatTonnes(observed.hi)}, sampling noise only
+            {ratioText(ratio)}
           </span>
         </span>
       </span>
