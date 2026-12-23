@@ -26,7 +26,7 @@ export const NO_CHECK_LABEL: Record<NoCheckReason, string> = {
   no_location: "No location to look at",
   too_small: "Too small for this satellite method",
   near_others: "Too close to other sources",
-  not_tested: "Not checked yet",
+  not_tested: "Not possible or not tested",
 };
 
 const joined = (parts: string[]) =>
@@ -228,18 +228,21 @@ function NoCheck({ site, detail }: { site: RegisterSite; detail: RegisterDetail 
           {doubt}
         </>
       );
-    default:
+    default: {
+      // The same two cases as noEstimateReason in web/src/report/model.ts.
+      const inRun = site.year_nox === 2024;
       return (
         <>
-          <p className="check-lead">Not checked yet</p>
+          <p className="check-lead">{inRun ? "Too close to other pollution to check" : "Not in our test list"}</p>
           <p>
-            By its reported <Nox /> this site is large enough, and the register shows no other large source close
-            by. We have not published an estimate for it. A city, shipping or other pollution nearby can still
-            rule a site out.
+            {inRun
+              ? "By its reported amount this site is large enough. But a large city or another pollution hotspot is close enough to blur its plume, so an estimate could not be tied to this site."
+              : "The 2024 register values decided which sites were tested, and this site has none."}
           </p>
           {doubt}
         </>
       );
+    }
   }
 }
 

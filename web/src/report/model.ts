@@ -183,11 +183,14 @@ export function noEstimateReason(
       }
       return `Other large NO{x} sources are too close to tell their plumes apart${parts.length > 0 ? `: ${list(parts)}` : ""}.`;
     }
-    // Every footprint big enough was put through the isolation checks and the ones that passed
+    // Every 2024 footprint big enough went through the isolation checks and the ones that passed
     // were all run (docs/decisions.md, M5.1). One with no other register source nearby and no
-    // estimate can only have failed the city or the hotspot check.
+    // estimate can only have failed the city or the hotspot check. Sites without a 2024 value
+    // were not in that run.
     case "not_tested":
-      return "No estimate was made, because this site did not pass Orbyt's check on nearby pollution: a large city or another NO{2} hotspot is close enough to blur its plume.";
+      return detail.nox.at(-1)?.[0] === 2024
+        ? "No estimate was made, because this site did not pass Orbyt's check on nearby pollution: a large city or another NO{2} hotspot is close enough to blur its plume."
+        : "No estimate was made: the site has no 2024 value in the register, and the 2024 values decided which sites were tested.";
   }
 }
 
