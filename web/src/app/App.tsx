@@ -437,7 +437,7 @@ export function App() {
             style={at(introTimes.button)}
             onClick={explore}
           >
-            Explore the globe
+            {globeFailure ? "See an example" : "Explore the globe"}
           </button>
         )}
       </section>
