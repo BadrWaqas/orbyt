@@ -92,7 +92,7 @@ test("the two CO2 figures are never mixed and CO2 always carries its note", asyn
 
 test("every site gets a report that keeps the wording rules", async () => {
   const banned =
-    /\b(lying|lied|hid|hiding|cheat\w*|fraud\w*|illegal\w*|caught|exposed|thie(f|ves)|cover-up|violat\w*|breach\w*|guilty|actual emissions)\b|—|undefined|null|NaN/i;
+    /\b(lying|lied|hid|hiding|cheat\w*|fraud\w*|illegal\w*|caught|exposed|thie(f|ves)|cover-up|violat\w*|breach\w*|guilty|actual emissions)\b|\u2014|undefined|null|NaN/i;
   const names = new Set();
   for (const site of sites) {
     const m = await report(site);
