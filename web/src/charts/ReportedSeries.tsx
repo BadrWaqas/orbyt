@@ -11,6 +11,7 @@ import { GUTTER_LEFT_PX, useWidth } from "./useWidth";
 const HEIGHT_PX = 176;
 const MARGIN = { top: 26, right: 8, bottom: 24 };
 const DOT_RADIUS_PX = 4; // dots at least 8 px across
+const LABEL_PX = 64; // the value label clears every step this close to it
 const DOT_OUTLINE = { stroke: "var(--panel-solid)", strokeWidth: 2 }; // lifts the dot off the line
 
 /** The largest step from 1, 2, 2.5, 5 (times a power of ten) that still gives three intervals. */
@@ -142,7 +143,7 @@ export function ReportedSeriesChart({ series, firstYear, lastYear, highlightYear
                 />
                 <text
                   x={Math.min(x(highlight.year) + yearWidth / 2, plotRight)}
-                  y={y(highlight.value) - 10}
+                  y={Math.min(...series.filter((p) => Math.abs(x(p.year) - x(highlight.year)) < LABEL_PX).map((p) => y(p.value))) - 10}
                   textAnchor="end"
                   className="chart-value"
                 >
