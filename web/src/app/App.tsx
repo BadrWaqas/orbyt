@@ -144,14 +144,18 @@ export function App() {
     return { index: chapterIndex, center, zoom: camera.zoom, pitch: camera.pitch, bearing: camera.bearing };
   }, [chapter, chapterIndex, list, showcaseId]);
   useEffect(() => {
-    if (!inStory) setChapterIndex(0);
+    if (!inStory) return;
+    return () => {
+      setChapterIndex(0);
+      plumeClock.setPlaying(!reducedMotion()); // the story may have started it for its own chapters
+    };
   }, [inStory]);
   // The last chapter plays the months; the others show the annual mean. The chapters with a
   // facility play its daily frames, whatever the motion setting: a single frame is often a
   // cloudy day, and the chapter is about the plume.
   useEffect(() => {
     if (!chapter) return;
-    if (chapter.show.time === "play") timeClock.setPlaying(true);
+    if (chapter.show.time === "play" && !reducedMotion()) timeClock.setPlaying(true);
     else timeClock.reset();
     if (chapter.show.facility) plumeClock.setPlaying(true);
   }, [chapter]);
