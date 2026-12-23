@@ -181,12 +181,12 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
         </div>
       </header>
 
-      <div className="mt-6 grid grid-cols-2 gap-x-6">
+      <div className="number-pair mt-6 grid grid-cols-2 gap-x-6">
         <div className="min-w-0">
           <p className="label">{us ? "Stack monitors" : "Reported"}</p>
           {claimed ? (
             <>
-              <p className="voice-record mt-1 whitespace-nowrap text-[48px] leading-[48px]">
+              <p className="voice-record pair-number mt-1 whitespace-nowrap">
                 {formatTonnes(claimed.value)} t
               </p>
               <p className="record-source mt-2">
@@ -203,7 +203,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
           <p className="label">Satellite estimate</p>
           {observed ? (
             <>
-              <p className="observed-number mt-1 whitespace-nowrap">{formatTonnes(observed.value)} t</p>
+              <p className="observed-number pair-number mt-1 whitespace-nowrap">{formatTonnes(observed.value)} t</p>
               <p className="instrument-note mt-2">
                 {formatTonnes(observed.lo)} to {formatTonnes(observed.hi)}
               </p>

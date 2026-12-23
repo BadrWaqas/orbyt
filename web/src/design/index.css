@@ -74,6 +74,17 @@ body {
   text-shadow: 0 0 0.5em rgba(255, 176, 46, 0.3);
 }
 
+/* The pair stands in two equal columns. The figures shrink with the panel, so five digits and
+   the unit still fit in half of it. */
+.number-pair {
+  container-type: inline-size;
+}
+
+.pair-number {
+  font-size: min(48px, 11.4cqi);
+  line-height: 48px;
+}
+
 /* Small text under the observed number: the interval and what it rests on. */
 .instrument-note {
   font-size: 14px;
