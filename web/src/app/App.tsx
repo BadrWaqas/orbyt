@@ -154,12 +154,13 @@ export function App() {
     else timeClock.reset();
     if (chapter.show.facility) plumeClock.setPlaying(true);
   }, [chapter]);
-  const facts = useMemo<ChapterFacts>(
-    () => ({
-      reporters: list?.filter((f) => f.subject.register === "EEA" && f.claimed).length ?? 0,
-      year: findings.status === "ready" ? findings.data.period : "",
-    }),
-    [list, findings],
+  const year = findings.status === "ready" ? findings.data.period : null;
+  const facts = useMemo<ChapterFacts | null>(
+    () =>
+      list && year
+        ? { reporters: list.filter((f) => f.subject.register === "EEA" && f.claimed).length, year }
+        : null,
+    [list, year],
   );
 
   const selected = useMemo(() => {

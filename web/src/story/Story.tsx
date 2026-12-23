@@ -13,7 +13,8 @@ import { chapterBody, chapters, type ChapterFacts } from "./chapters";
 // Styles are in design/index.css under "The scroll story".
 
 interface Props {
-  facts: ChapterFacts;
+  /** Null until the data is there. */
+  facts: ChapterFacts | null;
   /** The first story facility, whose two numbers the fourth chapter shows. Null until loaded. */
   showcase: Finding | null;
   /** Called with the index of the chapter in the middle of the screen when it changes. */
