@@ -2,7 +2,7 @@ import { formatOneDecimal, formatTonnes } from "../data/format";
 import type { ClusterInfo, Detection, ValidationDetail } from "../data/types";
 
 /** Plain words for the quality gates (METHODS.md 4). */
-const GATE_LABEL: Record<string, string> = {
+export const GATE_LABEL: Record<string, string> = {
   too_few_days: "too few clear days",
   poor_fit: "the curve does not fit well",
   source_offset: "the plume does not start at the plant",

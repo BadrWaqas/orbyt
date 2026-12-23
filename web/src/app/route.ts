@@ -6,12 +6,12 @@ import { useSyncExternalStore } from "react";
 //   /explore?m=pollution-hunter          a module
 //   /explore?m=pollution-hunter&f=<id>   a module with one facility open
 //   /story                               the scroll story, over the same globe
-//   /leaderboard, /method, /data, /about, /corrections  pages
+//   /leaderboard, /method, /validation, /data, /about, /corrections  pages
 //
 // A link that names a facility always opens Pollution Hunter, whatever its path. Links shared
 // before the home screen existed look like /?f=<id>, and they keep working.
 
-export type PageView = "leaderboard" | "method" | "data" | "about" | "corrections";
+export type PageView = "leaderboard" | "method" | "validation" | "data" | "about" | "corrections";
 export type View = "home" | "module" | "story" | PageView;
 
 export interface Route {
@@ -28,6 +28,7 @@ const FACILITY_PARAM = "f";
 const PAGE_PATHS: Record<PageView, string> = {
   leaderboard: "/leaderboard",
   method: "/method",
+  validation: "/validation",
   data: "/data",
   about: "/about",
   corrections: "/corrections",
