@@ -123,7 +123,7 @@ def main() -> None:
         print(f"--- {n}/{len(ids)} {sid}", flush=True)
         try:
             run_subject(sid, args.until, args.workers, args.out_dir)
-        except Exception as exc:  # one bad subject must not stop the run
+        except (Exception, SystemExit) as exc:  # one bad subject must not stop the run
             traceback.print_exc()
             _log({"subject_id": sid, "step": "failed", "error": f"{type(exc).__name__}: {exc}"})
             failed.append(sid)

@@ -139,7 +139,7 @@ def main() -> None:
         print(f"--- {n}/{len(ids)} {sid}", flush=True)
         try:
             run_subject(sid, args.years, args.workers, args.out_dir, args.levels, redo=args.redo)
-        except Exception as exc:  # one bad subject must not stop the batch
+        except (Exception, SystemExit) as exc:  # one bad subject must not stop the batch
             traceback.print_exc()
             _log({"subject_id": sid, "step": "failed", "error": f"{type(exc).__name__}: {exc}"})
             failed.append(sid)
