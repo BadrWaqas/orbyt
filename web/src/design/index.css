@@ -2007,7 +2007,9 @@ main:not([data-view="home"]) .home-item {
   }
 
   .story-card {
-    max-height: 38dvh;
+    /* Most cards take about the bottom third. The fourth holds the two numbers under its text,
+       and at 38dvh they were below the fold of a box that did not look like it scrolls. */
+    max-height: 62dvh;
     overflow-y: auto;
     scrollbar-width: none;
   }
