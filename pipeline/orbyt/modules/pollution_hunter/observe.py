@@ -17,6 +17,7 @@ from typing import Any
 
 import numpy as np
 
+from orbyt.core.verdict import sigma_boot
 from orbyt.modules.pollution_hunter import extract
 from orbyt.modules.pollution_hunter.config import load_config, wind_level
 from orbyt.modules.pollution_hunter.core_math import (
@@ -147,7 +148,13 @@ def run_estimate(
             nox_to_no2=cfg["nox_to_no2"],
             amf_correction=cfg["amf_correction"],
         )
-    return est, failed_gates(est, min_days=cfg["min_days"])
+    gates = failed_gates(est, min_days=cfg["min_days"])
+    # Without a positive, finite interval the signal to noise gate cannot be met and the verdict
+    # rules have no s_boot (core/verdict.py), so the number must not be published.
+    no_interval = est is not None and sigma_boot(*est["ci95"]) is None
+    if no_interval and "low_signal_to_noise" not in gates:
+        gates.append("low_signal_to_noise")
+    return est, gates
 
 
 def profile_of(flux: np.ndarray, t_hours: np.ndarray, yr_km: np.ndarray, speeds: list[float]):

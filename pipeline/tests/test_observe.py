@@ -107,3 +107,12 @@ def test_no_fit_is_reported_as_a_failed_gate_and_still_draws(tmp_path):
     json.dumps(doc)
     png = draw_diagnostic(tmp_path / "d.png", doc, flux, t, yr, hw)
     assert png.stat().st_size > 1000
+
+
+@pytest.mark.parametrize("ci", [(float("nan"), float("nan")), (0.0, 13_000.0)])
+def test_an_estimate_without_a_usable_interval_fails_a_gate(monkeypatch, ci):
+    est = {"n_days": 90, "r2": 0.95, "t0": 0.0, "tau": 3.0, "ci95": ci, "nox_t_yr": 10_000.0}
+    monkeypatch.setattr(observe, "estimate_emission", lambda *a, **k: dict(est))
+    t, yr = observe.grid(CFG["travel_hours"]), observe.grid(CFG["crosswind_km"])
+    _, gates = observe.run_estimate(np.zeros((1, len(yr), len(t))), t, yr, [5.0], CFG)
+    assert gates == ["low_signal_to_noise"]
