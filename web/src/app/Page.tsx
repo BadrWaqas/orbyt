@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
@@ -11,6 +11,8 @@ import { Link } from "./Link";
 import type { PageView } from "./route";
 import { SiteFooter } from "./SiteFooter";
 
+const NearBody = lazy(() => import("../near/NearBody").then((m) => ({ default: m.NearBody })));
+
 // The pages behind the quiet links of the home screen. They are placeholders for now: each says
 // what the page will hold and nothing more (AGENTS.md rule 6, no invented numbers). The full
 // pages are milestones of their own in PLAN.md section 6: M6.4, M6.7 and M8.3.
@@ -21,6 +23,7 @@ export const PAGE_TITLES: Record<PageView, string> = {
   data: "Data",
   about: "About",
   corrections: "Corrections",
+  near: "What's near me",
 };
 
 const BODIES: Record<PageView, ReactNode> = {
@@ -64,6 +67,11 @@ const BODIES: Record<PageView, ReactNode> = {
     </>
   ),
   corrections: <CorrectionsBody />,
+  near: (
+    <Suspense fallback={null}>
+      <NearBody />
+    </Suspense>
+  ),
 };
 
 export function Page({ view }: { view: PageView }) {
@@ -73,11 +81,11 @@ export function Page({ view }: { view: PageView }) {
 
   return (
     <article className="page" key={view}>
-      <div className={view === "leaderboard" ? "page-column page-column-wide" : "page-column"}>
+      <div className={view === "leaderboard" || view === "near" ? "page-column page-column-wide" : "page-column"}>
         <h1 ref={title} tabIndex={-1} className="page-title">
           {PAGE_TITLES[view]}
         </h1>
-        <div className="page-body">{BODIES[view]}</div>
+        <div className={view === "near" ? "page-body near-page" : "page-body"}>{BODIES[view]}</div>
         <p className="mt-8 flex flex-wrap items-center gap-2">
           <Link to="module" className="glass quiet-button">
             Open Pollution Hunter
