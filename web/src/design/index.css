@@ -658,6 +658,7 @@ sub {
   align-items: center;
   justify-content: space-between;
   pointer-events: none;
+  z-index: 1; /* it comes first in the document and still lies over the views */
 }
 
 .logo {

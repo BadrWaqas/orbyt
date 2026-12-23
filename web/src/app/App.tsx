@@ -327,6 +327,32 @@ export function App() {
       data-intro={intro}
       data-intro-runs={introRuns}
     >
+      {/* First in the document, so Tab reaches the site's links before a page's content. */}
+      <header className={`site-header ${fromLoad ? "intro-item" : ""}`} style={at(introTimes.wordmark)}>
+        {/* The logo returns home from anywhere. */}
+        <Link to="home" className="logo" aria-label="Orbyt Earth, home">
+          <svg className="logo-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            {/* The Earth with one orbit round it: the far half behind, the near half in front. */}
+            <ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-18 12 12)" />
+            <circle className="logo-earth" cx="12" cy="12" r="5.2" />
+            <path d="M1.5 12a10.5 3.6 0 0 0 21 0" transform="rotate(-18 12 12)" />
+            <circle className="logo-satellite" cx="22" cy="8.8" r="1.3" />
+          </svg>
+          <span className="wordmark logo-word text-[18px] leading-6">Orbyt Earth</span>
+        </Link>
+        <nav className="site-nav" aria-label="Site" inert={inModule && !inStory}>
+          {NAV.map((to) => (
+            <Link
+              key={to}
+              to={to}
+              className="text-button nav-link"
+              aria-current={view === to ? "page" : undefined}
+            >
+              {NAV_TITLES[to]}
+            </Link>
+          ))}
+        </nav>
+      </header>
       <Stars />
       <EarthHalo hue={hue} />
       <OrbitRing half="far" diameter={layout.diameter} />
@@ -363,32 +389,6 @@ export function App() {
           onChapter={setChapterIndex}
         />
       )}
-
-      <header className={`site-header ${fromLoad ? "intro-item" : ""}`} style={at(introTimes.wordmark)}>
-        {/* The logo returns home from anywhere. */}
-        <Link to="home" className="logo" aria-label="Orbyt Earth, home">
-          <svg className="logo-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-            {/* The Earth with one orbit round it: the far half behind, the near half in front. */}
-            <ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-18 12 12)" />
-            <circle className="logo-earth" cx="12" cy="12" r="5.2" />
-            <path d="M1.5 12a10.5 3.6 0 0 0 21 0" transform="rotate(-18 12 12)" />
-            <circle className="logo-satellite" cx="22" cy="8.8" r="1.3" />
-          </svg>
-          <span className="wordmark logo-word text-[18px] leading-6">Orbyt Earth</span>
-        </Link>
-        <nav className="site-nav" aria-label="Site" inert={inModule && !inStory}>
-          {NAV.map((to) => (
-            <Link
-              key={to}
-              to={to}
-              className="text-button nav-link"
-              aria-current={view === to ? "page" : undefined}
-            >
-              {NAV_TITLES[to]}
-            </Link>
-          ))}
-        </nav>
-      </header>
 
       {/* The way to a facility for a visitor on the keyboard. Out of sight until Tab reaches it. */}
       {inModule && !inStory && !globeFailure && list && (
