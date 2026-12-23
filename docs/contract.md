@@ -8,6 +8,8 @@ defined once, in `pipeline/orbyt/core/contracts.py` (Pydantic models, unknown ke
 | `manifest.json` | Build time, data version (year and month), git commit, the modules and their method version |
 | `pollution-hunter/findings.json` | One finding per subject, the register side and, where it passed every gate, the satellite side |
 | `pollution-hunter/finding/<id>.json` | The reported series, and where available the plume profile, days, evidence images, the two-period comparison and the rolling windows |
+| `register/index.json` | One row per site of the register lookup: place and latest reported NOx and CO2 (docs/company-check.md) |
+| `register/sites/<xx>.json` | The yearly series of those sites, by the first two characters of the id |
 
 ## From model to site
 

@@ -136,6 +136,9 @@ def validate_register(register_dir: Path, subject_ids: set[str]) -> dict[str, in
         for gas in ("nox", "co2"):
             series = getattr(details[sid], gas)
             latest = series[-1] if series else (None, None)
+            marked = getattr(details[sid].unusual, gas, None) or []
+            if (gas in index.unusual.get(sid, [])) != (latest[0] in marked):
+                raise ValueError(f"register: {sid} {gas} is marked unusual in one place only")
             if (row[f"year_{gas}"], row[f"{gas}_t"]) != tuple(latest):
                 raise ValueError(f"register: {sid} {gas} differs between index and detail")
         if row["ph_id"] and row["ph_id"] not in subject_ids:

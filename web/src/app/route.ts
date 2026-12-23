@@ -6,12 +6,13 @@ import { useSyncExternalStore } from "react";
 //   /explore?m=pollution-hunter          a module
 //   /explore?m=pollution-hunter&f=<id>   a module with one facility open
 //   /story                               the scroll story, over the same globe
+//   /check, /site/<name>-<id>            look up a site in the register (web/src/check/)
 //   /leaderboard, /method, /data, /about, /corrections  pages
 //
 // A link that names a facility always opens Pollution Hunter, whatever its path. Links shared
 // before the home screen existed look like /?f=<id>, and they keep working.
 
-export type PageView = "leaderboard" | "method" | "data" | "about" | "corrections";
+export type PageView = "check" | "site" | "leaderboard" | "method" | "data" | "about" | "corrections";
 export type View = "home" | "module" | "story" | PageView;
 
 export interface Route {
@@ -26,6 +27,8 @@ const MODULE_PARAM = "m";
 const MODULE_ID = "pollution-hunter"; // the one live module, see modules/registry.ts
 const FACILITY_PARAM = "f";
 const PAGE_PATHS: Record<PageView, string> = {
+  check: "/check",
+  site: "/site",
   leaderboard: "/leaderboard",
   method: "/method",
   data: "/data",
@@ -50,6 +53,7 @@ function readRoute(): Route {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === MODULE_PATH) return { view: "module", selectedId: null };
   if (path === STORY_PATH) return { view: "story", selectedId: null };
+  if (path.startsWith("/site/")) return { view: "site", selectedId: null };
   const page = PAGE_VIEWS.find((view) => PAGE_PATHS[view] === path);
   return { view: page ?? "home", selectedId: null };
 }
@@ -75,6 +79,12 @@ export function navigate(view: View) {
   const href = hrefFor(view);
   if (href !== here()) window.history.pushState(null, "", href);
   set({ view, selectedId: null });
+}
+
+/** Go to any address inside the app, such as a site's result page. Adds a history entry. */
+export function go(href: string) {
+  if (href !== here()) window.history.pushState(null, "", href);
+  set(readRoute());
 }
 
 /** Open a facility in the module, or close the open one with null. */

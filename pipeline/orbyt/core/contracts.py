@@ -360,6 +360,9 @@ class RegisterIndex(Model):
     # Other register names of the sites that have them, by id. Search needs these: a site shown
     # under a short name is still found by the operator named in the register.
     other_names: dict[str, list[str]]
+    # Sites whose latest value in the row stands out (RegisterUnusual), with the gases, "nox" or
+    # "co2". A page that prints such a value says so next to it.
+    unusual: dict[str, list[str]]
 
 
 class NoCheckReason(StrEnum):
@@ -379,6 +382,7 @@ class RegisterSurroundings(Model):
     year: int
     footprint_km: float
     footprint_t: float  # the site and every other register facility inside the radius
+    min_reliable_t: float  # below this almost no estimate passes the quality checks
     n_others: int
     others_t: float
     # The largest source 20 to 60 km away, only when it is big enough to disturb an estimate.

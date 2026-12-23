@@ -239,6 +239,9 @@
         "footprint_t": {
           "type": "number"
         },
+        "min_reliable_t": {
+          "type": "number"
+        },
         "n_others": {
           "type": "integer"
         },
@@ -264,6 +267,7 @@
         "year",
         "footprint_km",
         "footprint_t",
+        "min_reliable_t",
         "n_others",
         "others_t"
       ],
