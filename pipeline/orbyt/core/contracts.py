@@ -357,6 +357,9 @@ class RegisterIndex(Model):
     latest_year: int
     columns: list[str]
     rows: list[RegisterRow]
+    # Other register names of the sites that have them, by id. Search needs these: a site shown
+    # under a short name is still found by the operator named in the register.
+    other_names: dict[str, list[str]]
 
 
 class NoCheckReason(StrEnum):
@@ -399,8 +402,18 @@ class RegisterUnusual(Model):
 
 
 class RegisterDetail(Model):
-    """One site's yearly series as [year, tonnes], oldest first. Unreported years are absent."""
+    """One site's yearly series as [year, tonnes], oldest first. Unreported years are absent.
 
+    The first seven fields repeat the index row, so a result page opens without the index.
+    """
+
+    name: str
+    city: str | None = None
+    country: str
+    sector: str | None = None
+    lat: float | None = None
+    lon: float | None = None
+    ph_id: str | None = None
     register_id: str
     register_name: str  # exactly as the register has it in the latest year
     names: list[str]  # its other names in the register, latest first

@@ -130,6 +130,9 @@ def validate_register(register_dir: Path, subject_ids: set[str]) -> dict[str, in
     if len(rows) != len(index.rows) or rows.keys() != details.keys():
         raise ValueError("register: the index and the detail files hold different sites")
     for sid, row in rows.items():
+        for key in ("name", "city", "country", "sector", "lat", "lon", "ph_id"):
+            if row[key] != getattr(details[sid], key):
+                raise ValueError(f"register: {sid} {key} differs between index and detail")
         for gas in ("nox", "co2"):
             series = getattr(details[sid], gas)
             latest = series[-1] if series else (None, None)

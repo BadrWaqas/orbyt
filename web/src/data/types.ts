@@ -410,6 +410,9 @@ export interface RegisterIndex {
   columns: string[];
   latest_year: number;
   licence: string;
+  other_names: {
+    [k: string]: string[];
+  };
   rows: [
     string,
     string,
@@ -439,18 +442,27 @@ export interface RegisterShard {
 /**
  * One site's yearly series as [year, tonnes], oldest first. Unreported years are absent.
  *
+ * The first seven fields repeat the index row, so a result page opens without the index.
+ *
  * This interface was referenced by `Contract`'s JSON-Schema
  * via the `definition` "RegisterDetail".
  */
 export interface RegisterDetail {
+  city?: string | null;
   co2: [number, number][];
   co2_excl_biomass: [number, number][];
+  country: string;
+  lat?: number | null;
+  lon?: number | null;
+  name: string;
   names: string[];
   no_check: NoCheckReason;
   nox: [number, number][];
   part_of?: RegisterPartOf | null;
+  ph_id?: string | null;
   register_id: string;
   register_name: string;
+  sector?: string | null;
   surroundings?: RegisterSurroundings | null;
   unusual?: RegisterUnusual | null;
 }

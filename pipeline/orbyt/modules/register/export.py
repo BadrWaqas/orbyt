@@ -233,6 +233,7 @@ def build(
     short_limits = {k: float(np.quantile(v, quantile)) for k, v in values.items() if v}
 
     rows, shards = [], defaultdict(dict)
+    other_names: dict[str, list[str]] = {}
     for rid, s in listed.items():
         sid = site_id(rid)
         shard = shards[sid[:2]]
@@ -241,22 +242,6 @@ def build(
         name = display.get(rid, s["name"])
         nox, co2 = (s[key][-1] if s[key] else None for key in ("nox", "co2"))
         subject = eea.subject_id(rid)
-        rows.append(
-            (
-                sid,
-                name,
-                s["city"],
-                eea.COUNTRY_ISO2.get(s["country"], s["country"]),
-                s["sector"],
-                s["lat"],
-                s["lon"],
-                nox and nox[0],
-                nox and nox[1],
-                co2 and co2[0],
-                co2 and co2[1],
-                subject if subject in subjects else None,
-            )
-        )
         part_of = members.get(rid)
         has_nox = bool(s["nox"]) and s["nox"][-1][0] >= min_year
         around = surroundings.around(rid, s) if has_nox and s["lat"] is not None else None
@@ -266,10 +251,22 @@ def build(
             if (limit := short_limits.get((key, s["sector"]))) is not None
             and (years := unusual_years(s[key], limit, cfg["unusual"], min_year))
         }
+        others = [n for n in s["names"] if n != name]
+        if others:
+            other_names[sid] = others
+        country = eea.COUNTRY_ISO2.get(s["country"], s["country"])
+        ph_id = subject if subject in subjects else None
         shard[sid] = c.RegisterDetail(
+            name=name,
+            city=s["city"],
+            country=country,
+            sector=s["sector"],
+            lat=s["lat"],
+            lon=s["lon"],
+            ph_id=ph_id,
             register_id=rid,
             register_name=s["name"],
-            names=[n for n in s["names"] if n != name],
+            names=others,
             nox=s["nox"],
             co2=s["co2"],
             co2_excl_biomass=s["co2_excl_biomass"],
@@ -278,6 +275,8 @@ def build(
             surroundings=around,
             part_of=c.RegisterPartOf(ph_id=part_of[0], name=part_of[1]) if part_of else None,
         )
+        place = (s["city"], country, s["sector"], s["lat"], s["lon"])
+        rows.append((sid, name, *place, *(nox or (None, None)), *(co2 or (None, None)), ph_id))
     rows.sort(key=lambda r: (r[1].casefold(), r[0]))  # by name: this list ranks nobody
     index = c.RegisterIndex(
         source=eea.SOURCE,
@@ -286,6 +285,7 @@ def build(
         latest_year=max(y for s in listed.values() for key in GASES.values() for y, _ in s[key]),
         columns=list(c.REGISTER_COLUMNS),
         rows=rows,
+        other_names=dict(sorted(other_names.items())),
     )
     return index, {k: dict(sorted(v.items())) for k, v in sorted(shards.items())}
 
