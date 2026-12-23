@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
 import { countryName } from "../data/format";
@@ -19,6 +19,8 @@ export function TownSearch({ town, onPick }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(town?.name ?? "");
+  // The search may lag a letter behind on a slow phone. The typing never does.
+  const query = useDeferredValue(text);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [wanted, setWanted] = useState(false);
@@ -55,7 +57,7 @@ export function TownSearch({ town, onPick }: Props) {
   }, [wantVillages]);
 
   const places = useMemo(() => [...(towns ?? []), ...(villages ?? [])], [towns, villages]);
-  const matches = useMemo(() => (open && towns ? searchPlaces(places, text, countryName) : []), [open, towns, places, text]);
+  const matches = useMemo(() => (open && towns ? searchPlaces(places, query, countryName) : []), [open, towns, places, query]);
   const longEnough = text.trim().length >= 2;
   const showList = open && matches.length > 0;
   const current = Math.min(active, matches.length - 1);
@@ -73,7 +75,7 @@ export function TownSearch({ town, onPick }: Props) {
     }
     if (e.key === "Enter") {
       e.preventDefault();
-      if (showList) pick(matches[current]);
+      if (showList && query === text) pick(matches[current]);
       else setOpen(true);
       return;
     }
@@ -85,7 +87,8 @@ export function TownSearch({ town, onPick }: Props) {
 
   let note: string | null = null;
   if (open && longEnough && !showList) {
-    if (failed) note = "The list of towns did not load.";
+    if (query !== text) note = null;
+    else if (failed) note = "The list of towns did not load.";
     else if (!towns || (text.trim().length >= VILLAGES_FROM_LETTERS && !villages)) note = "Looking through the towns.";
     else note = "No town by that name. Check the spelling, or try a larger town nearby.";
   }

@@ -99,29 +99,26 @@ function Row({ near, most, homeCountry, checked, active, onActive }: RowProps) {
       onFocus={() => onActive(site.id)}
       onBlur={() => onActive(null)}
     >
-      <a className="near-site" href={sitePath(site)}>
-        {site.name}
-      </a>
-      <p className="near-amount">
-        {amount(near.tonnes)} <span>reported for {near.year}</span>
-      </p>
-      <p className="near-where">
-        {where}
-        {site.sector && <span>{site.sector}</span>}
-      </p>
-      <p className="near-away">{away(near.km, near.bearing)}</p>
+      <div>
+        <a className="near-site" href={sitePath(site)}>
+          {site.name}
+        </a>
+        <p>{where}</p>
+        {site.sector && <p>{site.sector}</p>}
+        {checked && (
+          <p className="near-check">
+            Has a NO<sub>x</sub> satellite check
+          </p>
+        )}
+      </div>
+      <div className="near-figures">
+        <p className="near-amount">{amount(near.tonnes)}</p>
+        <p>reported for {near.year}</p>
+        <p className="near-away">{away(near.km, near.bearing)}</p>
+      </div>
       <div className="near-bar" aria-hidden="true">
         <span style={{ width: `${Math.max((near.tonnes / most) * 100, 0.4)}%` }} />
       </div>
-      <p className="near-check" data-checked={checked}>
-        {checked ? (
-          <>
-            NO<sub>x</sub> satellite check on its page
-          </>
-        ) : (
-          "No satellite check"
-        )}
-      </p>
     </li>
   );
 }
@@ -140,11 +137,12 @@ interface ResultsProps {
   address: NearAddress;
   places: readonly Place[];
   hasCheck: (site: RegisterSite) => boolean;
-  /** False while it is not known which sites have a satellite check. */
+  /** False until the findings have loaded, so "none has a check" is never said by mistake. */
+  checksKnown: boolean;
   onRadius: (radius: NearAddress["radius"]) => void;
 }
 
-function Results({ register, origin, address, places, hasCheck, onRadius }: ResultsProps) {
+function Results({ register, origin, address, places, hasCheck, checksKnown, onRadius }: ResultsProps) {
   const { radius, gas } = address;
   const [activeId, setActiveId] = useState<string | null>(null);
   const [all, setAll] = useState(false);
@@ -165,6 +163,11 @@ function Results({ register, origin, address, places, hasCheck, onRadius }: Resu
   const listed = useMemo(() => new Set(register.sites.map((s) => s.country)), [register]);
   const missing = [...countries].filter((c) => !listed.has(c));
   const withheld = useMemo(() => withheldSites(register.sites, countries, gas), [register, countries, gas]);
+
+  const named = withheld.filter((s) => !/^confidential/i.test(s.name));
+  const checks = current.filter((s) => hasCheck(s.site)).length;
+  // A country with no list at all is a different thing from an empty circle.
+  const unlisted = current.length === 0 && origin.country !== null && missing.includes(origin.country);
 
   const wider = RADII_KM.find((r) => r > radius);
   const shown = all ? current : current.slice(0, FIRST_ROWS);
@@ -196,25 +199,39 @@ function Results({ register, origin, address, places, hasCheck, onRadius }: Resu
           onActive={setActiveId}
         />
         <ul className="near-key">
-          <li data-mark="site">Site, larger for more {gasName}</li>
-          <li data-mark="check">
-            Has a NO<sub>x</sub> satellite check
+          <li data-mark="site">
+            <span>Site, larger for more {gasName}</span>
           </li>
-          <li data-mark="town">Town</li>
+          {checks > 0 && (
+            <li data-mark="check">
+              <span>
+                Has a NO<sub>x</sub> satellite check
+              </span>
+            </li>
+          )}
+          <li data-mark="town">
+            <span>Town</span>
+          </li>
         </ul>
       </div>
 
       <section className="near-list" aria-labelledby="near-count">
         <h2 id="near-count" aria-live="polite">
-          {current.length === 0 ? "No site" : current.length === 1 ? "1 site" : `${current.length} sites`} within {radius} km of{" "}
-          {origin.name} reported {gasName}
+          {unlisted ? (
+            `No list of sites for ${origin.name}`
+          ) : (
+            <>
+              {current.length === 0 ? "No site" : current.length === 1 ? "1 site" : `${current.length} sites`} within {radius} km of{" "}
+              {origin.name} reported {gasName}
+            </>
+          )}
         </h2>
 
         {missing.map((c) => (
           <p key={c} className="near-missing">
             Sites in {inText(c)} are not listed.{" "}
             {LAST_REPORTED[c]
-              ? `Its last reports in the European register are for ${LAST_REPORTED[c]}, too old to show here.`
+              ? `The country's last reports in the European register are for ${LAST_REPORTED[c]}, too old to show here.`
               : "The European register has no recent reports from there."}
           </p>
         ))}
@@ -225,7 +242,15 @@ function Results({ register, origin, address, places, hasCheck, onRadius }: Resu
               Yearly totals that large industrial sites reported, largest first. This is not a measure of the air
               where you live.
             </p>
-            {gas === "co2" && <p className="near-lead">{CO2_NOTE}</p>}
+            {gas === "co2" ? (
+              <p className="near-lead">{CO2_NOTE}</p>
+            ) : (
+              <p className="near-lead" hidden={!checksKnown}>
+                {checks === 0
+                  ? "None of these has a satellite check."
+                  : `${checks} of these ${checks === 1 ? "has" : "have"} a satellite check, marked in amber.`}
+              </p>
+            )}
             <ol className="near-rows">{shown.map((s) => row(s, most))}</ol>
             {current.length > shown.length && (
               <button type="button" className="button-secondary" onClick={() => setAll(true)}>
@@ -233,20 +258,29 @@ function Results({ register, origin, address, places, hasCheck, onRadius }: Resu
               </button>
             )}
           </>
-        ) : nearest && nearest.km <= FAR_OFF_KM ? (
+        ) : unlisted ? (
+          <div className="notice">
+            <p>
+              This says nothing about what is released around {origin.name}. The sites in {inText(origin.country ?? "")}{" "}
+              are missing from our list, and no site from a neighbouring country is within {radius} km.
+            </p>
+          </div>
+        ) : origin.country !== null || (nearest && nearest.km <= FAR_OFF_KM) ? (
           <div className="notice">
             <p>
               That does not mean nothing is released here. Smaller sites do not have to report, and neither do
               traffic or homes.
             </p>
-            <p>
-              The nearest site on the list is{" "}
-              <a className="page-link" href={sitePath(nearest.site)}>
-                {nearest.site.name}
-              </a>
-              , {away(nearest.km, nearest.bearing)}
-              {nearest.site.country !== origin.country && ` in ${inText(nearest.site.country)}`}.
-            </p>
+            {nearest && nearest.km <= FAR_OFF_KM && (
+              <p>
+                The nearest site on the list is{" "}
+                <a className="page-link" href={sitePath(nearest.site)}>
+                  {nearest.site.name}
+                </a>
+                , {away(nearest.km, nearest.bearing)}
+                {nearest.site.country !== origin.country && ` in ${inText(nearest.site.country)}`}.
+              </p>
+            )}
             {wider && (
               <button type="button" className="button-secondary" onClick={() => onRadius(wider)}>
                 Look within {wider} km
@@ -279,8 +313,9 @@ function Results({ register, origin, address, places, hasCheck, onRadius }: Resu
           <p className="near-lead">
             {withheld.length === 1 ? "1 site" : `${withheld.length} sites`} in{" "}
             {listText([...new Set(withheld.map((s) => s.country))].map(inText))} reported {gasName} but the register
-            withholds the location, so we cannot say how far away {withheld.length === 1 ? "it is" : "they are"}:{" "}
-            {withheld.map((s, i) => (
+            withholds the location, so we cannot say how far away {withheld.length === 1 ? "it is" : "they are"}.
+            {named.length > 0 && " Named in the register: "}
+            {named.map((s, i) => (
               <span key={s.id}>
                 {i > 0 && ", "}
                 <a className="page-link" href={sitePath(s)}>
@@ -288,7 +323,7 @@ function Results({ register, origin, address, places, hasCheck, onRadius }: Resu
                 </a>
               </span>
             ))}
-            .
+            {named.length > 0 && "."}
           </p>
         )}
       </section>
@@ -364,16 +399,21 @@ export function NearBody() {
   // The specks and the town names on the scope. Without them the page still works.
   const placed = town !== null || device !== null;
   useEffect(() => {
-    if (!placed || places.length > 0) return;
+    if (!placed) return;
     let live = true;
-    loadTowns().then(
-      (list) => live && setPlaces(list),
-      () => {},
-    );
+    (async () => {
+      const towns = await loadTowns();
+      if (live) setPlaces(towns);
+      // The villages fill in the coasts and valleys. Not worth it to a visitor who saves data.
+      const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+      if (connection?.saveData) return;
+      const villages = await loadVillages();
+      if (live) setPlaces([...towns, ...villages]);
+    })().catch(() => {});
     return () => {
       live = false;
     };
-  }, [placed, places]);
+  }, [placed]);
 
   useEffect(() => {
     if (town) document.title = `Industrial sites near ${town.name} | Orbyt Earth`;
@@ -502,6 +542,7 @@ export function NearBody() {
           address={address}
           places={places}
           hasCheck={hasCheck}
+          checksKnown={findings.status === "ready"}
           onRadius={(radius) => go({ ...address, radius }, "replace")}
         />
       )}
@@ -540,7 +581,7 @@ export function NearBody() {
             depends on wind, chimney height and weather, and we do not calculate it.
           </li>
           <li>
-            <strong>Everything that is released.</strong> Traffic, homes, farms and small businesses are not in this
+            <strong>Everything that is released.</strong> Traffic, homes and small businesses are not in this
             list. Industrial sites only have to report above 100 t of NO<sub>x</sub> or 100,000 t of CO<sub>2</sub> a
             year.
           </li>

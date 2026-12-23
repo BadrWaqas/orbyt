@@ -210,7 +210,7 @@
 
 .scope-specks {
   fill: none;
-  stroke: #56687c;
+  stroke: #7488a0;
   stroke-linecap: round;
 }
 
@@ -365,7 +365,7 @@
 .near-key li[data-mark="town"]::before {
   width: 4px;
   height: 4px;
-  background: #56687c;
+  background: #7488a0;
 }
 
 .near-page .near-list h2 {
@@ -394,25 +394,24 @@
   padding: 0;
   list-style: none;
   counter-reset: site;
-  border-top: 1px solid var(--hairline);
 }
 
-/* Each row: name and amount, where and how far, the bar, the check. The link covers the row. */
+/* Each row: the site on the left, its figures on the right, the bar under both. The link covers
+   the row. */
 .near-page .near-rows > li {
   position: relative;
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) auto;
   column-gap: 8px;
   margin: 0;
-  padding: 14px 0 12px;
-  border-bottom: 1px solid var(--hairline);
+  padding: 14px 0 0;
   counter-increment: site;
 }
 
 .near-rows > li::before {
   content: counter(site);
-  grid-row: 1;
   font-family: var(--family-record);
+  line-height: 24px;
   color: var(--text-2);
 }
 
@@ -427,7 +426,6 @@
 }
 
 .near-site {
-  grid-column: 2;
   color: var(--text);
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -444,41 +442,31 @@
   text-underline-offset: 4px;
 }
 
-.near-rows .near-amount {
-  grid-column: 3;
+.near-figures {
   text-align: right;
+}
+
+.near-rows .near-amount {
   font-family: var(--family-record);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 24px;
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--ledger);
 }
 
-.near-amount span {
-  display: block;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--text-2);
-}
-
-.near-where {
-  grid-column: 2;
-}
-
-.near-where span {
-  display: block;
-}
-
-.near-away {
-  grid-column: 3;
-  text-align: right;
+.near-rows .near-away {
   color: var(--text);
 }
 
+.near-rows .near-check {
+  color: var(--hue-no2-glow);
+}
+
+/* The amount as a length, laid on the line between two rows. */
 .near-bar {
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
   height: 2px;
-  margin: 8px 0 6px;
+  margin-top: 12px;
   background: var(--raised);
 }
 
@@ -486,14 +474,6 @@
   display: block;
   height: 100%;
   background: var(--ledger);
-}
-
-.near-check {
-  grid-column: 2 / -1;
-}
-
-.near-rows .near-check[data-checked="true"] {
-  color: var(--hue-no2-glow);
 }
 
 .near-earlier {

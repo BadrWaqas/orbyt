@@ -30,18 +30,21 @@ function report(site: RegisterSite, gas: Gas): { tonnes: number; year: number } 
   return tonnes === null || year === null ? null : { tonnes, year };
 }
 
-/** The latest year each country has reported this gas for. Countries report at different times. */
-export function latestYears(sites: readonly RegisterSite[], gas: Gas): Map<string, number> {
+/**
+ * The latest year each country has reported for, whichever the gas: a country sends all its gases
+ * together. Countries report at different times.
+ */
+export function latestYears(sites: readonly RegisterSite[]): Map<string, number> {
   const years = new Map<string, number>();
-  for (const site of sites) {
-    const r = report(site, gas);
-    if (r && r.year > (years.get(site.country) ?? 0)) years.set(site.country, r.year);
+  for (const { country, year_nox, year_co2 } of sites) {
+    const year = Math.max(year_nox ?? 0, year_co2 ?? 0);
+    if (year > (years.get(country) ?? 0)) years.set(country, year);
   }
   return years;
 }
 
 export function sitesNear(sites: readonly RegisterSite[], origin: Point, radiusKm: number, gas: Gas): Nearby {
-  const years = latestYears(sites, gas);
+  const years = latestYears(sites);
   const current: NearbySite[] = [];
   const earlier: NearbySite[] = [];
   let nearest: NearbySite | null = null;

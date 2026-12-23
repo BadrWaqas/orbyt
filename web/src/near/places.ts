@@ -26,6 +26,8 @@ export interface Place extends Point {
   aliases: string[];
   /** The name and the aliases as the search compares them. */
   keys: string[];
+  /** Which letters each key holds, see letters(). */
+  masks: number[];
 }
 
 export interface Match {
@@ -54,6 +56,19 @@ export function fold(text: string): string {
     .replace(/aa/g, "a");
 }
 
+/** The letters of a text as bits. An edit adds at most one letter that the other text lacks. */
+function letters(text: string): number {
+  let mask = 0;
+  for (let i = 0; i < text.length; i++) mask |= 1 << (text.charCodeAt(i) % 32);
+  return mask;
+}
+
+function bitCount(mask: number): number {
+  let n = 0;
+  for (let m = mask; m !== 0; m &= m - 1) n++;
+  return n;
+}
+
 export function unpackPlaces(file: PlacesFile): Place[] {
   const aliases = new Map(file.aliases.map(([i, names]) => [i, names.split("|")]));
   const ids = new Map(file.ids);
@@ -63,16 +78,18 @@ export function unpackPlaces(file: PlacesFile): Place[] {
     for (let n = 0; n < count; n++) {
       const i = places.length;
       const others = aliases.get(i) ?? [];
+      const keys = [names[i], ...others].map(fold);
       places.push({
         name: names[i],
         region,
         country,
-        lat: file.lat[i] / 100,
-        lon: file.lon[i] / 100,
+        lat: file.lat[i] / 1000,
+        lon: file.lon[i] / 1000,
         rank: file.rank[i],
         geonamesId: ids.get(i) ?? null,
         aliases: others,
-        keys: [names[i], ...others].map(fold),
+        keys,
+        masks: keys.map(letters),
       });
     }
   }
@@ -175,12 +192,15 @@ function searchName(places: readonly Place[], name: string, within: string, coun
   // Typos only when the letters as typed lead almost nowhere, so they never crowd out a real match.
   const max = typosAllowed(name.length);
   if (max > 0 && found.length < 3) {
+    const mask = letters(name);
     const known = new Set(found.map((f) => f.place));
     for (const place of places) {
       if (known.has(place) || !allowed(place)) continue;
       let edits = max + 1;
       let key = 0;
       for (let k = 0; k < place.keys.length; k++) {
+        // Too many letters the key does not have at all: no need to count the edits.
+        if (bitCount(mask & ~place.masks[k]) > max) continue;
         const e = prefixEdits(name, place.keys[k], max);
         // A whole name one letter off beats the start of a longer one.
         const v = e + (Math.abs(place.keys[k].length - name.length) > max ? 0.5 : 0);
@@ -198,7 +218,7 @@ function searchName(places: readonly Place[], name: string, within: string, coun
   found.sort((a, b) => {
     const sa = name.length < 3 ? Math.max(a.score, START) : a.score;
     const sb = name.length < 3 ? Math.max(b.score, START) : b.score;
-    return sa - sb || b.place.rank - a.place.rank || a.place.name.localeCompare(b.place.name);
+    return sa - sb || b.place.rank - a.place.rank || (a.place.keys[0] < b.place.keys[0] ? -1 : 1);
   });
   return found.slice(0, limit).map(({ place, key }): Match => ({ place, alias: key > 0 ? place.aliases[key - 1] : null }));
 }
@@ -252,7 +272,7 @@ function load(name: "towns" | "villages"): Promise<Place[]> {
   return request;
 }
 
-/** Places of 5,000 people and more. About 260 KB compressed. */
+/** Places of 5,000 people and more. About 280 KB compressed. */
 export const loadTowns = () => load("towns");
-/** The smaller ones. About 430 KB compressed, so only asked for once a search is under way. */
+/** The smaller ones. About 480 KB compressed, so only asked for once a search is under way. */
 export const loadVillages = () => load("villages");

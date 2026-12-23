@@ -125,7 +125,7 @@ export function Scope({ origin, originName, radius, sites, places, hasCheck, act
     <svg className="near-scope" viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true" onPointerLeave={() => onActive(null)}>
       <circle className="scope-ground" cx={C} cy={C} r={R} />
       {ground.specks.map((d, size) => (
-        <path key={size} className="scope-specks" d={d} strokeWidth={[1.5, 2.6, 4][size]} />
+        <path key={size} className="scope-specks" d={d} strokeWidth={[2, 3, 4.5][size]} />
       ))}
       <path className="scope-cross" d={`M${C} ${C - R}V${C + R}M${C - R} ${C}H${C + R}`} />
       {RINGS[radius].map((km) => (
