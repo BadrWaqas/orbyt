@@ -299,6 +299,66 @@ class FindingDetail(Model):
     rolling: list[RollingWindow] | None = None
 
 
+class ValidationReference(StrEnum):
+    """What a US estimate is compared with, over the hours before each pass (METHODS.md 7)."""
+
+    monitors = "monitors"  # the stack monitors of the power plants
+    all_sources = "all_sources"  # the monitors plus the inventory's other sources within 20 km
+
+
+class ValidationGroup(StrEnum):
+    isolated = "isolated"  # plants that pass every isolation check
+    all = "all"
+
+
+class ValidationEstimate(Model):
+    """One US plant and year. The estimate is null when it failed a quality gate."""
+
+    subject_id: str
+    name: str
+    place: str
+    isolated: bool
+    year: int
+    passed: bool
+    gates_failed: list[str]
+    days: int | None
+    estimate_t: float | None
+    lo: float | None
+    hi: float | None
+    monitors_t: float | None
+    all_sources_t: float | None
+    unmonitored_t: float | None  # other sources within 20 km, from the inventory
+    unmonitored_flag: bool  # those are at least a quarter of the monitor total
+
+
+class ValidationStatistic(Model):
+    reference: ValidationReference
+    group: ValidationGroup
+    passed_only: bool
+    n: int
+    bias_pct: float  # ratio of sums, minus one
+    correlation: float | None  # Pearson r
+    ratio_min: float
+    ratio_max: float
+
+
+class ValidationPayload(Model):
+    """The check of the method against US stack monitors (PLAN.md 4.9, M4.6)."""
+
+    module: str
+    method_version: str
+    wind_level: str
+    unit: str
+    interval_basis: IntervalBasis
+    hours_before_pass: int
+    years: list[int]
+    n_sites: int
+    u_sys: float
+    sources: list[str]
+    statistics: list[ValidationStatistic]
+    estimates: list[ValidationEstimate]
+
+
 class ModuleEntry(Model):
     id: str
     title: str
@@ -321,3 +381,4 @@ class Contract(Model):
     manifest: Manifest
     findings: FindingsPayload
     finding_detail: FindingDetail
+    validation: ValidationPayload

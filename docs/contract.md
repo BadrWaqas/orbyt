@@ -8,6 +8,7 @@ defined once, in `pipeline/orbyt/core/contracts.py` (Pydantic models, unknown ke
 | `manifest.json` | Build time, data version (year and month), git commit, the modules and their method version |
 | `pollution-hunter/findings.json` | One finding per subject, the register side and, where it passed every gate, the satellite side |
 | `pollution-hunter/finding/<id>.json` | The reported series, and where available the plume profile, days, evidence images, the two-period comparison and the rolling windows |
+| `pollution-hunter/validation.json` | The check against US stack monitors: every plant and year, its monitor value, whether it passed, and the statistics. An estimate that failed a gate is listed without its number |
 
 ## From model to site
 
@@ -20,7 +21,8 @@ cd pipeline
 uv run python -m orbyt.core.publish --types
 ```
 
-This validates every published file against the models (a finding without its detail file, a
+This writes `validation.json` from `docs/validation/validation_table.csv` (`validation_export.py`),
+validates every published file against the models (a finding without its detail file, a
 detail file without a finding, a wrong count, a key the models do not know all fail), writes
 `manifest.json`, exports the schemas, and generates the TypeScript types with `npx
 json-schema-to-typescript`. Do not edit `types.ts` by hand. `test_contracts.py` fails when the

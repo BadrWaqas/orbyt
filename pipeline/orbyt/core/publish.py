@@ -4,7 +4,8 @@
     uv run python -m orbyt.core.publish --schemas  # also write schemas/*.json
     uv run python -m orbyt.core.publish --types    # schemas, then web/src/data/types.ts (npx)
 
-Validation covers ``findings.json`` and every ``finding/<id>.json`` of each module, and checks
+Validation covers ``findings.json``, every ``finding/<id>.json`` and, where a module has one,
+``validation.json`` (written here from docs/validation, see validation_export.py), and checks
 that each finding has its detail file and that no detail file is orphaned. TypeScript types
 for the web app are generated from ``schemas/contract.schema.json``, see docs/contract.md.
 """
@@ -32,6 +33,7 @@ MODELS: dict[str, type[c.Model]] = {
     "manifest": c.Manifest,
     "findings": c.FindingsPayload,
     "finding_detail": c.FindingDetail,
+    "validation": c.ValidationPayload,
 }
 
 
@@ -108,6 +110,9 @@ def validate_module(module_dir: Path) -> dict[str, int]:
         detail = c.FindingDetail.model_validate(_read(detail_dir / f"{fid}.json"))
         if detail.id != fid:
             raise ValueError(f"{fid}: detail file says id {detail.id}")
+    validation = module_dir / "validation.json"
+    if validation.exists():
+        c.ValidationPayload.model_validate(_read(validation))
     return {"findings": len(ids), "details": len(ids)}
 
 
@@ -179,10 +184,13 @@ def build_manifest(method_version: str, data_version: str, commit: str) -> c.Man
 
 def publish(data_root: Path = DATA_ROOT, schemas: bool = False, log=print) -> c.Manifest:
     """Validate every module under ``data_root`` and write ``manifest.json``."""
+    from orbyt.modules.pollution_hunter import validation_export
     from orbyt.modules.pollution_hunter.config import load_config
 
     cfg = load_config()
     counts = {}
+    if (data_root / "pollution-hunter").is_dir():
+        log(f"{validation_export.write(data_root / 'pollution-hunter').name} written")
     for module_dir in sorted(p for p in data_root.iterdir() if (p / "findings.json").exists()):
         counts[module_dir.name] = validate_module(module_dir)
         log(f"{module_dir.name}: {counts[module_dir.name]} valid")
