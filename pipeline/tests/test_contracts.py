@@ -137,3 +137,65 @@ def test_cluster_info_validates_and_is_optional():
     assert c.Finding.model_validate(FINDING).cluster is None
     with pytest.raises(ValidationError):
         c.Finding.model_validate({**FINDING, "cluster": {"n_facilities": 1, "extra": 1}})
+
+
+def test_nan_and_infinity_are_refused():
+    for bad in ("NaN", "Infinity"):
+        ratio = json.loads(f'{{"value": 1.0, "lo": {bad}, "hi": 2.0}}')
+        with pytest.raises(ValidationError):
+            c.Ratio.model_validate(ratio)
+
+
+def _module(tmp_path, finding, detail):
+    module = tmp_path / "m"
+    (module / "finding").mkdir(parents=True)
+    payload = {
+        "module": "pollution-hunter",
+        "period": "2024",
+        "source": "s",
+        "count": 1,
+        "latest_year_countries": {},
+        "findings": [{**FINDING, **finding}],
+    }
+    (module / "findings.json").write_text(json.dumps(payload), encoding="utf-8")
+    doc = {"id": FINDING["id"], "reported_series": [], "sources": [], **detail}
+    path = module / "finding" / f"{FINDING['id']}.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    return module
+
+
+OBSERVED = {"value": 200.0, "lo": 150.0, "hi": 260.0, "unit": "t NOx/yr", "method": "m"}
+COMPARED = {
+    "claimed": {"value": 100.0, "unit": "t NOx/yr", "basis": "unknown", "source": "s"},
+    "observed": OBSERVED,
+    "ratio": {"value": 2.0, "lo": 0.9, "hi": 4.4},
+    "verdict": "consistent",
+    "grade": "C",
+}
+
+
+def test_validation_accepts_a_complete_comparison(tmp_path):
+    publish.validate_module(_module(tmp_path, COMPARED, {"observed": OBSERVED}))
+
+
+@pytest.mark.parametrize(
+    ("change", "detail", "match"),
+    [
+        ({"observed": None}, {}, "no estimate or ratio"),
+        ({"ratio": None}, {"observed": OBSERVED}, "no estimate or ratio"),
+        ({}, {"observed": {**OBSERVED, "value": 180.0}}, "detail file holds another estimate"),
+        (
+            {"observed": {**OBSERVED, "value": 120.0, "lo": 100.0}},
+            {"observed": {**OBSERVED, "value": 120.0, "lo": 100.0}},
+            "ratio 2.0",
+        ),
+        (
+            {"observed": {**OBSERVED, "lo": 210.0}},
+            {"observed": {**OBSERVED, "lo": 210.0}},
+            "outside its interval",
+        ),
+    ],
+)
+def test_validation_catches_numbers_that_do_not_belong_together(tmp_path, change, detail, match):
+    with pytest.raises(ValueError, match=match):
+        publish.validate_module(_module(tmp_path, {**COMPARED, **change}, detail))

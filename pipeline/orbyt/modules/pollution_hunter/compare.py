@@ -43,19 +43,19 @@ def is_cluster(subject: dict) -> bool:
     return subject.get("selection") == "cluster"
 
 
-def cluster_info(subject: dict) -> dict[str, Any] | None:
-    """What the site says about a cluster: how many facilities, and the neighbour left out."""
-    if not is_cluster(subject) and subject["n_facilities"] <= 1:
+def cluster_info(subject: dict, n_facilities: int | None = None) -> dict[str, Any] | None:
+    """What the site says about a cluster: how many facilities, and the neighbour left out.
+
+    ``n_facilities`` is the count in the footprint of the year shown. Without it the count is
+    that of the year the subject was selected from.
+    """
+    n = subject["n_facilities"] if n_facilities is None else n_facilities
+    if not is_cluster(subject) and n <= 1:
         return None
-    info: dict[str, Any] = {"n_facilities": subject["n_facilities"]}
+    info: dict[str, Any] = {"n_facilities": n}
     near = subject.get("neighbours") or []
     if near:
-        n = near[0]
-        info["neighbour"] = {
-            "name": n["name"],
-            "reported_t": n["reported_t"],
-            "distance_km": n["distance_km"],
-        }
+        info["neighbour"] = {k: near[0][k] for k in ("name", "reported_t", "distance_km")}
     return info
 
 
@@ -125,7 +125,7 @@ def evaluate(
         vd.grade(
             verdict,
             head["n_days"],
-            subject["n_facilities"],
+            len(head["footprint"]["members"]),
             flags["flags"],
             rules,
             cluster=is_cluster(subject),
@@ -227,7 +227,7 @@ def build_finding(
         "register": "EEA",
         "register_id": s["register_id"],
     }
-    info = cluster_info(s)
+    info = cluster_info(s, len(fp["members"]))
     subject = {**subject, "kind": "cluster" if info else "facility"}
     period = {"label": str(year), "start": f"{year}-01-01", "end": f"{year}-12-31"}
     if year != target_year:

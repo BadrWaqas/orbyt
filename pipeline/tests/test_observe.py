@@ -1,6 +1,7 @@
 """Observation glue: grids, day selection, the reported value and the output document."""
 
 import json
+from dataclasses import asdict
 
 import numpy as np
 import pytest
@@ -107,3 +108,24 @@ def test_no_fit_is_reported_as_a_failed_gate_and_still_draws(tmp_path):
     json.dumps(doc)
     png = draw_diagnostic(tmp_path / "d.png", doc, flux, t, yr, hw)
     assert png.stat().st_size > 1000
+
+
+@pytest.mark.parametrize("ci", [(float("nan"), float("nan")), (0.0, 13_000.0)])
+def test_an_estimate_without_a_usable_interval_fails_a_gate(monkeypatch, ci):
+    est = {"n_days": 90, "r2": 0.95, "t0": 0.0, "tau": 3.0, "ci95": ci, "nox_t_yr": 10_000.0}
+    monkeypatch.setattr(observe, "estimate_emission", lambda *a, **k: dict(est))
+    t, yr = observe.grid(CFG["travel_hours"]), observe.grid(CFG["crosswind_km"])
+    _, gates = observe.run_estimate(np.zeros((1, len(yr), len(t))), t, yr, [5.0], CFG)
+    assert gates == ["low_signal_to_noise"]
+
+
+def test_a_year_with_no_usable_day_is_no_fit(tmp_path):
+    sid = "ph-us-2167"  # any subject that is in a JSON list, so no warehouse is needed
+    (tmp_path / sid).mkdir()
+    doc = {"days": [asdict(day("2024-05-01", 1.0))]}
+    wind = tmp_path / sid / "wind-500m.json"
+    wind.write_text(json.dumps(doc), encoding="utf-8")
+    path = observe.observe_subject(sid, tmp_path, log=lambda s: None, year=2024, level="500m")
+    out = json.loads(path.read_text(encoding="utf-8"))
+    assert out["gates_failed"] == ["no_fit"] and out["observed"] is None
+    assert out["days"] == {"cached": 1, "used": 0, "dropped": {"no_wind": 0, "calm": 1}}

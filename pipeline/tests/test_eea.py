@@ -272,3 +272,31 @@ def test_re_export_keeps_findings_from_other_registers(con, tmp_path):
         "id": "ph-us-1-2024",
         "validation": {},
     }
+
+
+def test_re_export_keeps_the_findings_compare_wrote(con, tmp_path):
+    out = tmp_path / "v1" / "findings.json"
+    eea.export_findings(con, 2024, 10, out)
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    # compare.py writes the footprint total, the facility count, the cluster note and a verdict.
+    done = payload["findings"][0]
+    done["claimed"].update(value=99_999.0, n_facilities=3)
+    done.update(verdict="inconclusive", cluster={"n_facilities": 3})
+    small = json.loads(json.dumps(done))  # a subject too small for the top list
+    small["id"], small["subject"]["id"] = "ph-eu-small-2023", "ph-eu-small"
+    payload["findings"].append(small)
+    out.write_text(json.dumps(payload), encoding="utf-8")
+    detail = {"reported_series": [{"year": 2024, "value": 99_999.0}], "comparison": {}}
+    for f in (done, small):
+        path = out.parent / "finding" / f"{f['id']}.json"
+        path.write_text(json.dumps({"id": f["id"], **detail}), encoding="utf-8")
+
+    eea.export_findings(con, 2024, 10, out)
+
+    data = json.loads(out.read_text(encoding="utf-8"))
+    kept = {f["id"]: f for f in data["findings"]}
+    assert kept[done["id"]] == done and kept[small["id"]] == small
+    assert data["count"] == len(data["findings"]) == len(kept)
+    for f in (done, small):
+        path = out.parent / "finding" / f"{f['id']}.json"
+        assert json.loads(path.read_text(encoding="utf-8")) == {"id": f["id"], **detail}

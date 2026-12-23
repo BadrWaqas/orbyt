@@ -17,6 +17,7 @@ from typing import Any
 
 import numpy as np
 
+from orbyt.core.verdict import sigma_boot
 from orbyt.modules.pollution_hunter import extract
 from orbyt.modules.pollution_hunter.config import load_config, wind_level
 from orbyt.modules.pollution_hunter.core_math import (
@@ -73,8 +74,8 @@ def daily_fluxes(
     """[n_days, len(yr), len(t)] flux density in mol per m per s, one slice per day."""
     out = []
     for d in days:
-        files = sorted(patch_dir.glob(f"{d.day.replace('-', '')}_*.npz"))
-        field, lats, lons, _ = extract.load_patch(files[0])
+        path = extract.cached_patch(patch_dir, d.day, d.image_id)
+        field, lats, lons, _ = extract.load_patch(path)
         out.append(
             daily_flux_density(
                 field,
@@ -90,7 +91,7 @@ def daily_fluxes(
                 flank_km=cfg["flank_km"],
             )
         )
-    return np.array(out)
+    return np.array(out) if out else np.empty((0, len(yr_km), len(t_hours)))
 
 
 SECTORS = (("N", 315.0, 45.0), ("E", 45.0, 135.0), ("S", 135.0, 225.0), ("W", 225.0, 315.0))
@@ -134,6 +135,8 @@ def run_estimate(
     flux: np.ndarray, t_hours: np.ndarray, yr_km: np.ndarray, speeds: list[float], cfg: dict
 ) -> tuple[dict | None, list[str]]:
     """The emission estimate and the names of the gates it fails."""
+    if len(speeds) == 0:
+        return None, failed_gates(None)
     # An all-NaN scene is a day the satellite could not see the plume, not an error.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
@@ -147,11 +150,19 @@ def run_estimate(
             nox_to_no2=cfg["nox_to_no2"],
             amf_correction=cfg["amf_correction"],
         )
-    return est, failed_gates(est, min_days=cfg["min_days"])
+    gates = failed_gates(est, min_days=cfg["min_days"])
+    # Without a positive, finite interval the signal to noise gate cannot be met and the verdict
+    # rules have no s_boot (core/verdict.py), so the number must not be published.
+    no_interval = est is not None and sigma_boot(*est["ci95"]) is None
+    if no_interval and "low_signal_to_noise" not in gates:
+        gates.append("low_signal_to_noise")
+    return est, gates
 
 
 def profile_of(flux: np.ndarray, t_hours: np.ndarray, yr_km: np.ndarray, speeds: list[float]):
     """The stacked profile and the fan used, as the estimate saw them."""
+    if len(speeds) == 0:
+        return np.full(len(t_hours), np.nan), fan_half_width(t_hours, 0.0)
     hw = fan_half_width(t_hours, float(np.mean(speeds)))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)

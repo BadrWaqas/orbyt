@@ -1,4 +1,7 @@
+from pathlib import Path
+
 import numpy as np
+import pytest
 import rasterio
 
 from orbyt.sources import gee
@@ -49,3 +52,26 @@ def test_save_geotiff_round_trip(tmp_path):
         assert src.bounds.left == -180 and src.bounds.top == 90
         assert src.bounds.right == 180 and src.bounds.bottom == -90
         np.testing.assert_array_equal(src.read(1), arr)
+
+
+def test_a_run_stopped_while_saving_a_window_can_resume(tmp_path, monkeypatch):
+    def fake_fetch(col, row, w, h):
+        return np.ones((h, w), dtype="float32")
+
+    real_save = np.save
+
+    def cut_off(file, arr):
+        real_save(file, arr)
+        if not isinstance(file, Path):
+            file.flush()
+        path = file if isinstance(file, Path) else file.name
+        with open(path, "r+b") as fh:
+            fh.truncate(100)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(gee.np, "save", cut_off)
+    with pytest.raises(KeyboardInterrupt):
+        gee.fetch_grid(fake_fetch, 10, 10, chunk=10, workers=1, cache_dir=tmp_path, cache_key="t")
+    monkeypatch.undo()
+    out = gee.fetch_grid(fake_fetch, 10, 10, chunk=10, workers=1, cache_dir=tmp_path, cache_key="t")
+    assert (out == 1).all()

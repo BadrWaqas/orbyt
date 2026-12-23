@@ -168,7 +168,10 @@ def fetch_grid(
         if arr.shape != (h, w):
             raise ValueError(f"window {col},{row}: expected {(h, w)}, got {arr.shape}")
         if cached is not None:
-            np.save(cached, arr)
+            tmp = cached.with_suffix(".part")
+            with open(tmp, "wb") as fh:
+                np.save(fh, arr)
+            tmp.replace(cached)
         return arr
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
