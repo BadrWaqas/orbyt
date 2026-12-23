@@ -83,10 +83,10 @@ export function MethodBody() {
         average 0.91 times that total, too close to 1 for seven estimates to show a bias, and they
         scatter by about 40%. The systematic term is that scatter with the sampling noise taken out,
         rounded up. The 13 sites that pass all the isolation checks are on the map as test sites.{" "}
-          <Link to="validation" className="page-link">
-            See every estimate against its monitors
-          </Link>
-          .
+        <Link to="validation" className="page-link">
+          See every estimate against its monitors
+        </Link>
+        .
       </p>
       <p>
         We ran that test twice, once with the wind 100 metres up and once with the wind about 500

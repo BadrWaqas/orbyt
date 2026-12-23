@@ -185,7 +185,12 @@ def test_one_subject_that_stops_does_not_end_the_run(module, monkeypatch, tmp_pa
     if module is batch:
         argv += ["--set", "us", "--years", "2024"]
     monkeypatch.setattr("sys.argv", argv)
-    module.main()
+    if module is batch:  # every subject has run by then, the exit code reports the failure
+        with pytest.raises(SystemExit) as stop:
+            module.main()
+        assert stop.value.code == 1
+    else:
+        module.main()
     assert seen == ["a", "b"]
     assert [e["subject_id"] for e in logged] == ["a"]
     assert "failed: ['a']" in capsys.readouterr().out
