@@ -263,3 +263,31 @@ def test_a_day_with_two_cached_patches_is_used_once_with_the_image_of_its_wind(t
 
     (tmp_path / "s" / "wind.json").write_text(json.dumps({"days": [{}]}), encoding="utf-8")
     assert eu_run._winds_current(tmp_path, "s")  # one row for the one day is complete
+
+
+def test_a_listing_made_with_other_filters_is_listed_again(tmp_path):
+    calls = []
+
+    def lister(*args, **kwargs):
+        calls.append(1)
+        return [op("a", 1)]
+
+    def run(cfg):
+        extract.extract_subject(
+            extract.Subject("ph-eu-test", "Test plant", LAT0, LON0),
+            date(2024, 5, 1),
+            date(2024, 6, 1),
+            out_dir=tmp_path,
+            measure_eecu=False,
+            lister=lister,
+            fetcher=lambda i, la, lo, s: np.zeros((len(la), len(lo)), dtype="float32"),
+            cfg=cfg,
+            log=lambda s: None,
+        )
+
+    cfg = load_config()["extract"]
+    run(cfg)
+    run(cfg)
+    assert len(calls) == 1
+    run({**cfg, "max_solar_zenith_deg": 60})
+    assert len(calls) == 2

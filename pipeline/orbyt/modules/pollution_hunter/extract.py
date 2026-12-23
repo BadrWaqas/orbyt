@@ -431,8 +431,11 @@ def extract_subject(
     # The listing is cached with its own cost, so a later run still knows what it took.
     listing = out_dir / subject.subject_id / f"overpasses_{start}_{end}.json"
     listing_cost: EecuCost | None = None
-    if listing.exists():
-        raw = json.loads(listing.read_text(encoding="utf-8"))
+    raw = json.loads(listing.read_text(encoding="utf-8")) if listing.exists() else None
+    if raw is not None and raw.get("filters", cfg) != cfg:
+        log(f"{listing.name} was made with other filters, listing again")
+        raw = None
+    if raw is not None:
         ops = [Overpass(**r) for r in raw["overpasses"]]
         if raw.get("listing_cost"):
             listing_cost = EecuCost(**raw["listing_cost"])
