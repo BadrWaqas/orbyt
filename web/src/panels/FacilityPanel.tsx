@@ -1,3 +1,5 @@
+import { ReportButton } from "../report/ReportButton";
+import { TREND_NOTES } from "../data/siteNotes";
 import { useEffect, useRef, useState } from "react";
 
 import { EstimateSeriesChart, EstimateSeriesTable, hasEstimates } from "../charts/EstimateSeries";
@@ -339,6 +341,9 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
           {rolling &&
             " Each satellite point covers 12 months and sits at their middle, so neighbours share 11 months. A gap means a quality check failed. The band is sampling noise only. Verdicts use calendar years, marked with a dot, the only windows the register can be compared with. The table has every year."}
         </p>
+        {rolling && TREND_NOTES[subject.id] && (
+          <p className="mt-3 text-[14px] leading-5 text-text-2">{TREND_NOTES[subject.id]}</p>
+        )}
       </section>
 
       <section className="mt-5 border-t border-hairline pt-4">
@@ -365,6 +370,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
           {us ? subject.register_id : `Register ID ${subject.register_id}`}
         </p>
         <FigureVersion finding={finding} />
+        {!us && <ReportButton siteId={subject.id} className="text-button" />}
       </section>
     </>
   );

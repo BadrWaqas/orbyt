@@ -13,8 +13,21 @@ export interface Correction {
   versions: string;
 }
 
-// Nothing has been published yet, so there is nothing to correct (AGENTS.md rule 6).
-const CORRECTIONS: readonly Correction[] = [];
+const CORRECTIONS: readonly Correction[] = [
+  {
+    date: "2026-12-23",
+    what: "The panel for Auvere in Estonia gave the wrong number of facilities behind its reported total.",
+    change: "Before: 5 facilities add up to 1,616 t. Now: 4 facilities. The 1,616 t is unchanged.",
+    versions: "Data 2026-11, method ph-emg-1.2.",
+  },
+  {
+    date: "2026-11-20",
+    what: "The method changed from the wind at 100 m to the wind at 500 m. This entry was added on 23 December 2026.",
+    change:
+      "Atherinolakkos: 9,124 t before, 10,519 t now. Los Guinchos: 6,055 t before, 5,838 t now. Both are still consistent with reported. Melilla: consistent with reported at 8,115 t before, inconclusive now.",
+    versions: "Data 2026-11, method ph-emg-1.2.",
+  },
+];
 
 /** The /corrections page: the public log, and how to report a mistake. */
 export function CorrectionsBody() {
