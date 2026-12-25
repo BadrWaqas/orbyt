@@ -408,7 +408,11 @@ export function App() {
           </Suspense>
         </Boundary>
       )}
-      {page && page !== "check" && page !== "site" && <Page view={page} findings={findings} />}
+      {page && page !== "check" && page !== "site" && (
+        <Boundary key={page} fallback={<PageNotLoaded />}>
+          <Page view={page} findings={findings} />
+        </Boundary>
+      )}
       {inStory && globeFailure && <GlobeNotice failure={globeFailure} className="story-notice" />}
       {inStory && (
         <Story
