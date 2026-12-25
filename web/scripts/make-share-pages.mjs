@@ -31,8 +31,9 @@ const MARK_START = "<!-- share-meta:start -->";
 const MARK_END = "<!-- share-meta:end -->";
 // LinkedIn and others keep a card by its address. Raise this when the cards change in a way a
 // stale copy would hide (v2: the shared cards rendered at 2400 x 1260), so the next scrape
-// fetches them again.
-const CARD_VERSION = "2";
+// fetches them again. v3: a card for several sites says how many reported its figure, and a failed
+// check says "Inconclusive".
+const CARD_VERSION = "3";
 
 /** Width and height of a JPEG, from its first frame header. */
 function jpegSize(bytes) {
@@ -82,23 +83,28 @@ function words(f) {
   const { subject, period, claimed, observed, verdict } = f;
   const name = subject.display_name ?? subject.name;
   const us = f.validation_site === true;
-  const record = us ? "Stack monitors" : "Reported";
+  // A cluster's figure is the sum of every register site within 20 km. It must never read as the
+  // figure of the one site whose name is on the page.
+  const n = us ? 1 : (claimed?.n_facilities ?? 1);
+  const record = us ? "Stack monitors" : n > 1 ? `Reported by ${n} sites within 20 km` : "Reported";
   const parts = [];
   if (claimed) parts.push(`${record} for ${period.label}: ${tonnes(claimed.value)} t of NOx (${claimed.source}).`);
   if (observed) {
     const days = observed.n_days ? `, from ${observed.n_days} clear days` : "";
     parts.push(
-      `Satellite-based estimate: ${tonnes(observed.value)} t, 95% interval ${tonnes(observed.lo)} to ${tonnes(observed.hi)}${days}.`,
+      `Satellite-based estimate: ${tonnes(observed.value)} t, 95% sampling interval ${tonnes(observed.lo)} to ${tonnes(observed.hi)}${days}.`,
     );
     if (us) parts.push("A test site for the method.");
     else if (verdict) parts.push(`${VERDICT[verdict]}.`);
     parts.push("An estimate, not a finding of non-compliance.");
   } else {
-    parts.push("No satellite estimate yet.");
+    parts.push(
+      verdict === "inconclusive" ? `Satellite check: ${VERDICT.inconclusive}. A quality check failed.` : "No satellite estimate.",
+    );
   }
   const title = `${name}, ${country(subject.country)}`;
   const alt = claimed
-    ? `Share card for ${name}: ${record.toLowerCase()} ${tonnes(claimed.value)} t${observed ? `, satellite estimate ${tonnes(observed.value)} t` : ", no satellite estimate yet"}.`
+    ? `Share card for ${name}: ${record.toLowerCase()} ${tonnes(claimed.value)} t${observed ? `, satellite estimate ${tonnes(observed.value)} t (${tonnes(observed.lo)} to ${tonnes(observed.hi)})` : ", no satellite estimate"}.`
     : `Share card for ${name}.`;
   return { title, description: parts.join(" "), alt };
 }
