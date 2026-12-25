@@ -105,8 +105,8 @@ export function Story({ facts, showcase, onChapter }: Props) {
                   <Link to="module" className="button-primary">
                     Explore the globe
                   </Link>
-                  <Link to="leaderboard" className="text-button nav-link">
-                    See the results
+                  <Link to="method" className="text-button nav-link">
+                    Read the method
                   </Link>
                 </p>
               )}
