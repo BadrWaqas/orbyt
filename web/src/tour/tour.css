@@ -107,6 +107,26 @@
   outline-offset: 8px;
 }
 
+/* The picture runs to the panel's edges, where a frame outside it would be cut off. */
+.plume-hero[data-tour-target] {
+  outline-offset: -1px;
+}
+
+/* A low window makes room for the tour's line on the home screen. */
+@media (max-height: 800px) {
+  .home[data-kind="wide"] .tour-start {
+    margin-top: 4px;
+  }
+
+  .home[data-kind="wide"] .home-check {
+    margin-top: 16px;
+  }
+
+  .home[data-kind="wide"] .home-planned {
+    margin-top: 16px;
+  }
+}
+
 /* The key to the map would sit under the card here, so it moves up under the logo. */
 @media (min-width: 1024px) and (max-width: 1199px) {
   main:has(> .tour) .legend {
@@ -143,8 +163,24 @@
   }
 
   /* The sheet stands on the card, tall enough to show the part in question above it. */
+  main:has(> .tour) {
+    --tour-sheet: min(calc(100dvh - 64px), max(56dvh, calc(var(--tour-h, 0px) + 224px)));
+  }
+
   main:has(> .tour) .facility-panel {
-    height: min(calc(100dvh - 64px), max(56dvh, calc(var(--tour-h, 0px) + 224px)));
+    height: var(--tour-sheet);
+  }
+
+  main[data-panel="open"]:has(> .tour) .maplibregl-ctrl-bottom-right {
+    transform: translateY(calc(-1 * var(--tour-sheet)));
+  }
+
+  /* The first step is about the plume, so the key stands on the card and not over it. */
+  main[data-panel="closed"]:has(> .tour) .legend {
+    top: auto;
+    right: auto;
+    bottom: calc(var(--tour-h, 0px) + 12px);
+    left: var(--margin-outer);
   }
 
   main:has(> .tour) .facility-panel-scroll,

@@ -48,7 +48,7 @@ export function tourSteps(site: TourSite, live: boolean): TourStep[] {
       title: "Start with one real site",
       body: live
         ? `${place}. The glow is NO2, a gas made by burning fuel, as a satellite saw it here in ${period.label}. The pictures step through the clear days.`
-        : `${place}. The live globe is not running here, so this picture stands in. It shows NO2, a gas made by burning fuel, averaged over ${days} in ${period.label}.`,
+        : `${place}. The live globe is not running here, so the framed picture stands in. It shows NO2, a gas made by burning fuel, averaged over ${days} in ${period.label}.`,
       href: facility,
       target: live ? null : ".plume-hero",
     },
