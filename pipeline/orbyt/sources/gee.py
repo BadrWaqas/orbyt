@@ -35,9 +35,17 @@ WORLD = (-180.0, -90.0, 180.0, 90.0)
 Fetch = Callable[[int, int, int, int], np.ndarray]
 
 
+_deadline_s: float | None = None
+
+
 def init(project: str = PROJECT) -> None:
-    """Start an Earth Engine session. Run ``earthengine authenticate`` once beforehand."""
+    """Start an Earth Engine session. Run ``earthengine authenticate`` once beforehand.
+
+    A deadline set earlier in the process holds for the new session too.
+    """
     ee.Initialize(project=project)
+    if _deadline_s is not None:
+        ee.data.setDeadline(int(_deadline_s * 1000))
 
 
 def set_deadline(seconds: float) -> None:
@@ -45,6 +53,8 @@ def set_deadline(seconds: float) -> None:
 
     Without it a call whose connection dropped waits for ever.
     """
+    global _deadline_s
+    _deadline_s = seconds
     ee.data.setDeadline(int(seconds * 1000))
 
 

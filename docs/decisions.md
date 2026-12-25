@@ -445,3 +445,10 @@ A cluster is chained, so "within 20 km" was not true for Maritsa East 2, Dan F, 
 **Norway: not added.** No single official file with site, year, value and position was found, and its CO2 page covers fossil CO2 only. Details and what to ask for are in `docs/uk-norway.md`.
 
 **Open.** The UK loader has not read a real file yet, and no page reads the new folder.
+
+## 2026-12-25, Method 1.3 and the next science run, prepared and not run
+
+- `ph-emg-1.3` is in the code beside 1.2 (`methods` in config.yaml): a day without a usable reading is not counted, and the rolling windows end with the newest image and not with the site's last clear day. 1.2 stays the published method and its files are not written over. On the real 2024 patches of Atherinolakkos 1.3 gives 10,525 t from 255 days, 1.2 the published 10,519 t from 260.
+- No European footprint that passes the current rules is left to run. Nine that fail only a city or hotspot check, at 6,000 t or more, will be run as a test of those checks and not for publication.
+- More US plants of 6,000 t or more: 2025 as a third year, and seven isolated footprints whose NOx mass EPA codes as calculated. In 16 states every plant has that code, so it follows the state and not the plant. M4.2 above calls it "calculated from fuel use", which needs checking with EPA.
+- The sites, and what would widen or narrow the 40%, were fixed before any result: `docs/next-run.md`.

@@ -250,13 +250,15 @@ def winds_500m(
     log=print,
     region_only: bool = False,
     strict: bool = False,
+    years: list[int] | None = None,
 ) -> Path:
     """Write ``wind-500m.json`` for a subject that already has ``wind.json``.
 
     ``region_only`` reads the regional files only: a quarter with no file holding the cell, or an
     hour a file does not hold, gives that day no wind (dropped as ``no_wind``), and nothing is
     asked of the CDS for the one subject. ``strict`` stops, as for a null site, when a day would
-    get no wind or a wind from a level above its target, and writes nothing.
+    get no wind or a wind from a level above its target, and writes nothing. ``years`` leaves the
+    days of other years out of the file, for a site whose later years still wait for the CDS.
 
     A null site (M4.5) is strict. It reads only its own file (``NULL_GROUPS``) or the plant and
     European files, never asks the CDS, and stops when a day would get no wind or a wind from a
@@ -274,6 +276,8 @@ def winds_500m(
     own_group = next((g for g, v in NULL_GROUPS.items() if subject_id in v["ids"]), None)
     subject = extract.load_subject(subject_id)
     base = era5.read_winds(era5.wind_path(out_dir, subject_id))
+    if years is not None:
+        base = [w for w in base if int(w.day[:4]) in years]
     if not base:
         raise SystemExit(f"no 100 m wind for {subject_id}, run era5 first")
 

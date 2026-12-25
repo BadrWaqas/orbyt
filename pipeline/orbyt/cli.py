@@ -31,6 +31,8 @@ COMMANDS: tuple[tuple[str, str, str], ...] = (
     ("ph observe", f"{PH}.observe", "estimate the emission of one subject"),
     ("ph run-eu", f"{PH}.eu_run", "extract and observe every European subject"),
     ("ph run-us", f"{PH}.batch", "extract and observe the US plants or the empty sites"),
+    ("ph next-sites", f"{PH}.next_sites", "choose the sites of the next science run, by rule"),
+    ("ph next-run", f"{PH}.next_run", "the next science run, --check first (docs/next-run.md)"),
     ("ph validate", f"{PH}.validate", "compare the US estimates with the monitors"),
     ("ph null-test", f"{PH}.null_report", "report the empty sites"),
     ("ph compare", f"{PH}.compare", "pair estimates with the register, verdicts"),

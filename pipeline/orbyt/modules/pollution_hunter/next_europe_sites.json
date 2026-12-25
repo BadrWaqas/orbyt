@@ -1,0 +1,2154 @@
+[
+ {
+  "subject_id": "ph-eu-647de70d",
+  "register_id": "RS.SEPA.NRIZ/FACILITY.000000026",
+  "name": "Ogranak Termoelektrane Nikola Tesla - TENT B",
+  "city": "Beograd-Obrenovac",
+  "country": "Serbia",
+  "lat": 44.65487,
+  "lon": 20.0043,
+  "footprint_t": 22200,
+  "register_year": 2024,
+  "n_facilities": 2,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Belgrade (41 km)",
+  "hotspot_ratio": 0.9,
+  "class": "city_far or hotspot, 6,000 t or more",
+  "class_passed": 1,
+  "class_run": 11,
+  "selected": true,
+  "left_out_because": []
+ },
+ {
+  "subject_id": "ph-eu-a43eff1e",
+  "register_id": "PL.MŚ/000000349.FACILITY",
+  "name": "PGE Górnictwo i Energetyka Konwencjonalna S.A. - Oddział Elektrownia Bełchatów",
+  "city": "Rogowiec",
+  "country": "Poland",
+  "lat": 51.26667,
+  "lon": 19.31667,
+  "footprint_t": 18800,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Lodz (57 km)",
+  "hotspot_ratio": 0.7,
+  "class": "city_far or hotspot, 6,000 t or more",
+  "class_passed": 1,
+  "class_run": 11,
+  "selected": true,
+  "left_out_because": []
+ },
+ {
+  "subject_id": "ph-eu-c485cf28",
+  "register_id": "CZ.MZP.U424/CZ44746297.FACILITY",
+  "name": "Elektrárna Počerady",
+  "city": "Výškov",
+  "country": "Czechia",
+  "lat": 50.42667,
+  "lon": 13.67737,
+  "footprint_t": 18073,
+  "register_year": 2022,
+  "n_facilities": 19,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Prague (68 km)",
+  "hotspot_ratio": 1.6,
+  "class": "city_far or hotspot, 6,000 t or more",
+  "class_passed": 1,
+  "class_run": 11,
+  "selected": false,
+  "left_out_because": [
+   "last register year 2022"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-5cf9c206",
+  "register_id": "PL.MŚ/000000260.FACILITY",
+  "name": "PGE Górnictwo i Energetyka Konwencjonalna S.A. - Oddział Elektrownia Opole",
+  "city": "Opole",
+  "country": "Poland",
+  "lat": 50.75167,
+  "lon": 17.88222,
+  "footprint_t": 11452,
+  "register_year": 2024,
+  "n_facilities": 9,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Katowice (97 km)",
+  "hotspot_ratio": 2.0,
+  "class": "city_far or hotspot, 6,000 t or more",
+  "class_passed": 1,
+  "class_run": 11,
+  "selected": true,
+  "left_out_because": []
+ },
+ {
+  "subject_id": "ph-eu-dd8199b7",
+  "register_id": "ES.CAED/001988000.FACILITY",
+  "name": "CENTRAL DIESEL DE PUNTA GRANDE",
+  "city": "ARRECIFE",
+  "country": "Spain",
+  "lat": 28.97001,
+  "lon": -13.54123,
+  "footprint_t": 9370,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "hotspot"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 1.4,
+  "class": "city_far or hotspot, 6,000 t or more",
+  "class_passed": 1,
+  "class_run": 11,
+  "selected": true,
+  "left_out_because": []
+ },
+ {
+  "subject_id": "ph-eu-9c381c8a",
+  "register_id": "PL.MŚ/000000031.FACILITY",
+  "name": "ENEA Wytwarzanie Spółka z ograniczoną odpowiedzialnością",
+  "city": "Świerże Górne",
+  "country": "Poland",
+  "lat": 51.65,
+  "lon": 21.46667,
+  "footprint_t": 7650,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "city_far"
+  ],
+  "nearest_big_city": "Warsaw (74 km)",
+  "hotspot_ratio": 2.7,
+  "class": "city_far or hotspot, 6,000 t or more",
+  "class_passed": 1,
+  "class_run": 11,
+  "selected": true,
+  "left_out_because": []
+ },
+ {
+  "subject_id": "ph-eu-c134ee7a",
+  "register_id": "RS.SEPA.NRIZ/FACILITY.000000029",
+  "name": "Ogranak Termoelektrane i kopovi Kostolac - TE Kostolac A",
+  "city": "Kostolac",
+  "country": "Serbia",
+  "lat": 44.72304,
+  "lon": 21.17082,
+  "footprint_t": 7600,
+  "register_year": 2024,
+  "n_facilities": 2,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Belgrade (57 km)",
+  "hotspot_ratio": 2.4,
+  "class": "city_far or hotspot, 6,000 t or more",
+  "class_passed": 1,
+  "class_run": 11,
+  "selected": true,
+  "left_out_because": []
+ },
+ {
+  "subject_id": "ph-eu-b95bf372",
+  "register_id": "ES.CAED/001987000.FACILITY",
+  "name": "CENTRAL DIESEL LAS SALINAS",
+  "city": "PUERTO DEL ROSARIO",
+  "country": "Spain",
+  "lat": 28.50082,
+  "lon": -13.86284,
+  "footprint_t": 7500,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "hotspot"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 0.7,
+  "class": "city_far or hotspot, 6,000 t or more",
+  "class_passed": 1,
+  "class_run": 11,
+  "selected": true,
+  "left_out_because": []
+ },
+ {
+  "subject_id": "ph-eu-88a25687",
+  "register_id": "BE.WA/028010000.FACILITY",
+  "name": "HOLCIM Belgique - Usine d'OBOURG",
+  "city": "Obourg",
+  "country": "Belgium",
+  "lat": 50.4723,
+  "lon": 3.99389,
+  "footprint_t": 7341,
+  "register_year": 2024,
+  "n_facilities": 13,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Brussels (47 km)",
+  "hotspot_ratio": 4.0,
+  "class": "city_far or hotspot, 6,000 t or more",
+  "class_passed": 1,
+  "class_run": 11,
+  "selected": true,
+  "left_out_because": []
+ },
+ {
+  "subject_id": "ph-eu-28c54e51",
+  "register_id": "CZ.MZP.E532/CZ90841608.FACILITY",
+  "name": "Elektrárna Chvaletice",
+  "city": "Chvaletice",
+  "country": "Czechia",
+  "lat": 50.02839,
+  "lon": 15.453,
+  "footprint_t": 6752,
+  "register_year": 2022,
+  "n_facilities": 5,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Prague (71 km)",
+  "hotspot_ratio": 7.2,
+  "class": "city_far or hotspot, 6,000 t or more",
+  "class_passed": 1,
+  "class_run": 11,
+  "selected": false,
+  "left_out_because": [
+   "last register year 2022"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-48c49c3b",
+  "register_id": "FR.CAED/7656.FACILITY",
+  "name": "ARCELORMITTAL MEDITERRANEE",
+  "city": "FOS SUR MER",
+  "country": "France",
+  "lat": 43.46551,
+  "lon": 4.93663,
+  "footprint_t": 6724,
+  "register_year": 2024,
+  "n_facilities": 13,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Marseille (40 km)",
+  "hotspot_ratio": 1.3,
+  "class": "city_far or hotspot, 6,000 t or more",
+  "class_passed": 1,
+  "class_run": 11,
+  "selected": true,
+  "left_out_because": []
+ },
+ {
+  "subject_id": "ph-eu-5eadec40",
+  "register_id": "ES.CAED/001983000.FACILITY",
+  "name": "CENTRAL TÉRMICA DE GRANADILLA",
+  "city": "GRANADILLA DE ABONA",
+  "country": "Spain",
+  "lat": 28.12218,
+  "lon": -16.57305,
+  "footprint_t": 5690,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "hotspot"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 0.8,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t",
+   "outside the wind files on disk"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-d24a3bac",
+  "register_id": "IT.CAED/960111001.FACILITY",
+  "name": "Sonatrach Raffineria Italiana-Raffineria di Augusta",
+  "city": "AUGUSTA",
+  "country": "Italy",
+  "lat": 37.2216,
+  "lon": 15.1905,
+  "footprint_t": 5332,
+  "register_year": 2024,
+  "n_facilities": 7,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Catania (32 km)",
+  "hotspot_ratio": 0.9,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-ab4526bb",
+  "register_id": "IT.CAED/270391001.FACILITY",
+  "name": "RAFFINERIA DI SANNAZZARO DE' BURGONDI",
+  "city": "SANNAZZARO DE' BURGONDI",
+  "country": "Italy",
+  "lat": 45.0997,
+  "lon": 8.8768,
+  "footprint_t": 5052,
+  "register_year": 2024,
+  "n_facilities": 11,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Milan (49 km)",
+  "hotspot_ratio": 2.5,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-0eb435c4",
+  "register_id": "FR.CAED/10845.FACILITY",
+  "name": "ARCELORMITTAL FRANCE",
+  "city": "DUNKERQUE",
+  "country": "France",
+  "lat": 51.01638,
+  "lon": 2.3358,
+  "footprint_t": 5011,
+  "register_year": 2024,
+  "n_facilities": 5,
+  "failed_checks": [
+   "city_far"
+  ],
+  "nearest_big_city": "Lille (66 km)",
+  "hotspot_ratio": 1.0,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-d9f97891",
+  "register_id": "EL.CAED/100015.FACILITY",
+  "name": "PPC S.A. AES KOS",
+  "city": "SOUTH AEGEAN, KOS",
+  "country": "Greece",
+  "lat": 36.82242,
+  "lon": 27.04849,
+  "footprint_t": 4786,
+  "register_year": 2024,
+  "n_facilities": 2,
+  "failed_checks": [
+   "hotspot"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 3.6,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-1ba28999",
+  "register_id": "FR.CAED/3834.FACILITY",
+  "name": "ESSO RAFFINAGE",
+  "city": "NOTRE DAME DE GRAVENCHON",
+  "country": "France",
+  "lat": 49.48838,
+  "lon": 0.56521,
+  "footprint_t": 4241,
+  "register_year": 2024,
+  "n_facilities": 7,
+  "failed_checks": [
+   "city_far"
+  ],
+  "nearest_big_city": "Rouen (38 km)",
+  "hotspot_ratio": 2.3,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-7a8d89b7",
+  "register_id": "PT.CAED/100009180.FACILITY",
+  "name": "Central Termoelétrica do Caldeirão",
+  "city": "Ribeira Grande",
+  "country": "Portugal",
+  "lat": 37.78062,
+  "lon": -25.61345,
+  "footprint_t": 3720,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "hotspot"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 0.5,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t",
+   "outside the wind files on disk"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-ea8f756b",
+  "register_id": "PL.MŚ/000003640.FACILITY",
+  "name": "Polski Koncern Naftowy ORLEN S.A.",
+  "city": "Płock",
+  "country": "Poland",
+  "lat": 52.58617,
+  "lon": 19.67325,
+  "footprint_t": 3700,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Warsaw (97 km)",
+  "hotspot_ratio": 4.2,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-1702e3b3",
+  "register_id": "https://registry.gdi-de.org/id/de.bb.inspire.pf.eureg/23020490",
+  "name": "PCK Raffinerie GmbH",
+  "city": "Schwedt/Oder",
+  "country": "Germany",
+  "lat": 53.08759,
+  "lon": 14.23812,
+  "footprint_t": 3618,
+  "register_year": 2024,
+  "n_facilities": 5,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Berlin (84 km)",
+  "hotspot_ratio": 5.1,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-50a08f6d",
+  "register_id": "EL.CAED/100093.FACILITY",
+  "name": "PPC S.A. AES LESVOS",
+  "city": "NORTH AEGEAN, LESVOS",
+  "country": "Greece",
+  "lat": 39.11857,
+  "lon": 26.54913,
+  "footprint_t": 3200,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Izmir (92 km)",
+  "hotspot_ratio": 7.4,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-aaeeca59",
+  "register_id": "ES.CAED/001482000.FACILITY",
+  "name": "REFINERÍA LA RÁBIDA",
+  "city": "Palos de la Frontera",
+  "country": "Spain",
+  "lat": 37.18433,
+  "lon": -6.89451,
+  "footprint_t": 2765,
+  "register_year": 2024,
+  "n_facilities": 6,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Seville (85 km)",
+  "hotspot_ratio": 3.2,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-3912019c",
+  "register_id": "IT.CAED/481232015.FACILITY",
+  "name": "Orion (ex Evonik)",
+  "city": "RAVENNA",
+  "country": "Italy",
+  "lat": 44.4333,
+  "lon": 12.2333,
+  "footprint_t": 2727,
+  "register_year": 2024,
+  "n_facilities": 6,
+  "failed_checks": [
+   "hotspot"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 1.4,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-753ab353",
+  "register_id": "EL.CAED/100039.FACILITY",
+  "name": "PPC S.A. SES CHANION (ex PPC S.A. SES HANION)",
+  "city": "CHANIA",
+  "country": "Greece",
+  "lat": 35.48812,
+  "lon": 24.03834,
+  "footprint_t": 2690,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "hotspot"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 0.9,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-11fa935d",
+  "register_id": "PT.CAED/PT.APA05769662.CI",
+  "name": "Refinaria de Sines (CI)",
+  "city": "SINES",
+  "country": "Portugal",
+  "lat": 37.9639,
+  "lon": -8.80014,
+  "footprint_t": 2660,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Lisbon (90 km)",
+  "hotspot_ratio": 5.5,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-43ac6245",
+  "register_id": "FR.CAED/13736.FACILITY",
+  "name": "ELECTRICITE DE FRANCE",
+  "city": "POINTE A PITRE",
+  "country": "France",
+  "lat": 17.89456,
+  "lon": -62.85001,
+  "footprint_t": 2530,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "hotspot"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 3.1,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t",
+   "outside the wind files on disk"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-89cf5cdd",
+  "register_id": "https://registry.gdi-de.org/id/de.by.inspire.pf.ied/S00135",
+  "name": "Gunvor Raffinerie Ingolstadt GmbH",
+  "city": "Kösching",
+  "country": "Germany",
+  "lat": 48.78936,
+  "lon": 11.47295,
+  "footprint_t": 2478,
+  "register_year": 2024,
+  "n_facilities": 9,
+  "failed_checks": [
+   "city_far"
+  ],
+  "nearest_big_city": "Munich (73 km)",
+  "hotspot_ratio": 1.5,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-7bb2a70e",
+  "register_id": "IT.CAED/250862002.FACILITY",
+  "name": "HM ITALIA CEMENTI SPA",
+  "city": "REZZATO",
+  "country": "Italy",
+  "lat": 45.5153,
+  "lon": 10.3444,
+  "footprint_t": 2292,
+  "register_year": 2024,
+  "n_facilities": 10,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Milan (89 km)",
+  "hotspot_ratio": 1.5,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-1fd7ff7b",
+  "register_id": "HU.OKIR/100327538.FACILITY",
+  "name": "MVM Mátra Energia Zrt.",
+  "city": "Visonta",
+  "country": "Hungary",
+  "lat": 47.78845,
+  "lon": 20.06704,
+  "footprint_t": 2270,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Budapest (80 km)",
+  "hotspot_ratio": 4.3,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-ce5baf63",
+  "register_id": "PL.MŚ/000000068.FACILITY",
+  "name": "Holcim Polska S.A.; ODDZIAŁ W BIELAWACH",
+  "city": "BIELAWY",
+  "country": "Poland",
+  "lat": 52.83681,
+  "lon": 17.98957,
+  "footprint_t": 2190,
+  "register_year": 2024,
+  "n_facilities": 4,
+  "failed_checks": [
+   "city_far"
+  ],
+  "nearest_big_city": "Poznan (88 km)",
+  "hotspot_ratio": 3.4,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-e7defa86",
+  "register_id": "IT.CAED/461001003.FACILITY",
+  "name": "EniPower Mantova S.p.A.",
+  "city": "MANTOVA",
+  "country": "Italy",
+  "lat": 45.149,
+  "lon": 10.8354,
+  "footprint_t": 2163,
+  "register_year": 2024,
+  "n_facilities": 9,
+  "failed_checks": [
+   "hotspot"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 1.6,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-ba5a07ee",
+  "register_id": "EL.CAED/100029.FACILITY",
+  "name": "PPC S.A. SES AGIOY DHMHTRIOY",
+  "city": "AGIOS DIMITRIOS, ELLISPONTOS",
+  "country": "Greece",
+  "lat": 40.3921,
+  "lon": 21.92941,
+  "footprint_t": 2132,
+  "register_year": 2024,
+  "n_facilities": 2,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Thessaloniki (87 km)",
+  "hotspot_ratio": 2.5,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-c9b1c449",
+  "register_id": "EL.CAED/100046.FACILITY",
+  "name": "PPC S.A. AES CHIOS",
+  "city": "NORTH AEGEAN, CHIOS",
+  "country": "Greece",
+  "lat": 38.33126,
+  "lon": 26.15408,
+  "footprint_t": 2090,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "city_far",
+   "hotspot"
+  ],
+  "nearest_big_city": "Izmir (88 km)",
+  "hotspot_ratio": 26.3,
+  "class": "city_far or hotspot, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 29,
+  "selected": false,
+  "left_out_because": [
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-57c0cb24",
+  "register_id": "https://registry.gdi-de.org/id/de.nw.inspire.pf.bube-eureg/arb-2017-162008-100-0248923",
+  "name": "RWE Power AG",
+  "city": "Grevenbroich",
+  "country": "Germany",
+  "lat": 51.03765,
+  "lon": 6.61229,
+  "footprint_t": 52269,
+  "register_year": 2024,
+  "n_facilities": 80,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Essen (54 km)",
+  "hotspot_ratio": 1.4,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-89f99674",
+  "register_id": "PL.MŚ/000000058.FACILITY",
+  "name": "ArcelorMittal Poland S.A. Oddział Dąbrowa Górnicza",
+  "city": "Dąbrowa Górnicza",
+  "country": "Poland",
+  "lat": 50.34611,
+  "lon": 19.28444,
+  "footprint_t": 25918,
+  "register_year": 2024,
+  "n_facilities": 42,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Katowice (21 km)",
+  "hotspot_ratio": 0.7,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-6336d872",
+  "register_id": "https://data.ied_registry.omgeving.vlaanderen.be/id/productionfacility/BE.VL.000000169.FACILITY",
+  "name": "TotalEnergies Refinery Antwerp",
+  "city": "Antwerpen",
+  "country": "Belgium",
+  "lat": 51.27011,
+  "lon": 4.32261,
+  "footprint_t": 18636,
+  "register_year": 2024,
+  "n_facilities": 41,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Brussels (48 km)",
+  "hotspot_ratio": 0.8,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-6ffe5878",
+  "register_id": "https://registry.gdi-de.org/id/de.sn.sax4inspire.pf/70015796",
+  "name": "Kraftwerk Boxberg",
+  "city": "Boxberg/O.L.",
+  "country": "Germany",
+  "lat": 51.41885,
+  "lon": 14.57432,
+  "footprint_t": 13991,
+  "register_year": 2024,
+  "n_facilities": 3,
+  "failed_checks": [
+   "city_far",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Dresden (71 km)",
+  "hotspot_ratio": 1.0,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-f55d8721",
+  "register_id": "https://data.ied_registry.omgeving.vlaanderen.be/id/productionfacility/BE.VL.000000605.FACILITY",
+  "name": "ARCELORMITTAL BELGIUM - GENT",
+  "city": "Gent",
+  "country": "Belgium",
+  "lat": 51.18184,
+  "lon": 3.81872,
+  "footprint_t": 9313,
+  "register_year": 2024,
+  "n_facilities": 9,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Brussels (53 km)",
+  "hotspot_ratio": 2.0,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-5fee838b",
+  "register_id": "https://registry.gdi-de.org/id/de.bb.inspire.pf.eureg/45025564",
+  "name": "LEAG, Kraftwerk Jänschwalde",
+  "city": "Teichland",
+  "country": "Germany",
+  "lat": 51.8336,
+  "lon": 14.45799,
+  "footprint_t": 9230,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 1.6,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-ce50e730",
+  "register_id": "https://registry.gdi-de.org/id/de.sn.sax4inspire.pf/80011277",
+  "name": "LEAG Lausitz Energie Kraftwerke AG  Kraftwerk Lippendorf",
+  "city": "Neukieritzsch",
+  "country": "Germany",
+  "lat": 51.18414,
+  "lon": 12.37164,
+  "footprint_t": 8945,
+  "register_year": 2024,
+  "n_facilities": 12,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Dresden (97 km)",
+  "hotspot_ratio": 1.2,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-6d0a01df",
+  "register_id": "ES.CAED/000141000.FACILITY",
+  "name": "HOLCIM ESPAÑA SAU",
+  "city": "PUERTO (EL)",
+  "country": "Spain",
+  "lat": 39.66632,
+  "lon": -0.24525,
+  "footprint_t": 7645,
+  "register_year": 2024,
+  "n_facilities": 23,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Valencia (24 km)",
+  "hotspot_ratio": 1.7,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-4e8652da",
+  "register_id": "https://registry.gdi-de.org/id/de.nw.inspire.pf.bube-eureg/arb-2017-354012-300-0877384",
+  "name": "RWE Power AG",
+  "city": "Eschweiler",
+  "country": "Germany",
+  "lat": 50.83316,
+  "lon": 6.31458,
+  "footprint_t": 7367,
+  "register_year": 2024,
+  "n_facilities": 4,
+  "failed_checks": [
+   "city_far",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Essen (84 km)",
+  "hotspot_ratio": 2.9,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-374ddda7",
+  "register_id": "NL.RIVM/000023301.FACILITY",
+  "name": "Tata Steel IJmuiden BV",
+  "city": "Velsen-Noord",
+  "country": "Netherlands",
+  "lat": 52.47656,
+  "lon": 4.59217,
+  "footprint_t": 6965,
+  "register_year": 2024,
+  "n_facilities": 7,
+  "failed_checks": [
+   "city_far",
+   "city_near"
+  ],
+  "nearest_big_city": "The Hague (49 km)",
+  "hotspot_ratio": 1.6,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-a41f0d1d",
+  "register_id": "ES.CAED/003486000.FACILITY",
+  "name": "ARCELORMITTAL ESPAÑA - PLANTA SIDERÚRGICA DE AVILÉS Y GIJÓN",
+  "city": "GRANDA (LA)",
+  "country": "Spain",
+  "lat": 43.55611,
+  "lon": -5.91113,
+  "footprint_t": 6551,
+  "register_year": 2024,
+  "n_facilities": 4,
+  "failed_checks": [
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 0.6,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-555049d3",
+  "register_id": "ES.CAED/003701000.FACILITY",
+  "name": "PETROLEOS DEL NORTE, PETRONOR, S.A. (PETRONOR)",
+  "city": "Muskiz",
+  "country": "Spain",
+  "lat": 43.32574,
+  "lon": -3.11094,
+  "footprint_t": 6033,
+  "register_year": 2024,
+  "n_facilities": 13,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Bilbao (17 km)",
+  "hotspot_ratio": 0.6,
+  "class": "other, 6,000 t or more",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-56a7aa47",
+  "register_id": "CZ.MZP.S206/CZ33698019.FACILITY",
+  "name": "Elektrárna Mělník",
+  "city": "Horní Počaply",
+  "country": "Czechia",
+  "lat": 50.41452,
+  "lon": 14.41333,
+  "footprint_t": 5877,
+  "register_year": 2022,
+  "n_facilities": 9,
+  "failed_checks": [
+   "city_far",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Prague (37 km)",
+  "hotspot_ratio": 1.6,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t",
+   "last register year 2022"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-cc86fcd3",
+  "register_id": "https://registry.gdi-de.org/id/de.rp.inspire.pf.bube-eureg/5000671",
+  "name": "BASF SE",
+  "city": "Ludwigshafen am Rhein",
+  "country": "Germany",
+  "lat": 49.51739,
+  "lon": 8.42345,
+  "footprint_t": 5668,
+  "register_year": 2024,
+  "n_facilities": 10,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Stuttgart (100 km)",
+  "hotspot_ratio": 1.1,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-ea3a5453",
+  "register_id": "https://data.gov.sk/set/data/so/b4d884b3-4442-43db-a19c-ceb6e127960f/SK57002803.NRZ.FACILITY",
+  "name": "U.S.Steel s.r.o.",
+  "city": "Košice - Šaca",
+  "country": "Slovakia",
+  "lat": 48.61778,
+  "lon": 21.19833,
+  "footprint_t": 5635,
+  "register_year": 2022,
+  "n_facilities": 4,
+  "failed_checks": [
+   "city_near"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 0.5,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t",
+   "last register year 2022"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-f1dd46d3",
+  "register_id": "https://registry.gdi-de.org/id/de.ni.mu/01211092310",
+  "name": "Salzgitter Flachstahl GmbH",
+  "city": "Salzgitter",
+  "country": "Germany",
+  "lat": 52.15476,
+  "lon": 10.40308,
+  "footprint_t": 5280,
+  "register_year": 2024,
+  "n_facilities": 8,
+  "failed_checks": [
+   "city_far",
+   "city_near"
+  ],
+  "nearest_big_city": "Hannover (52 km)",
+  "hotspot_ratio": 2.9,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-ae54cd6c",
+  "register_id": "PL.MŚ/000000350.FACILITY",
+  "name": "PGE Górnictwo i Energetyka Konwencjonalna S.A. - Oddział Elektrownia Turów",
+  "city": "Bogatynia",
+  "country": "Poland",
+  "lat": 50.94794,
+  "lon": 14.91353,
+  "footprint_t": 5250,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "city_far",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Dresden (82 km)",
+  "hotspot_ratio": 2.1,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-397e092e",
+  "register_id": "ES.CAED/006236000.FACILITY",
+  "name": "CENTRAL DIESEL CEUTA",
+  "city": "CEUTA",
+  "country": "Spain",
+  "lat": 35.89,
+  "lon": -5.32,
+  "footprint_t": 4900,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "city_far",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Tangier (49 km)",
+  "hotspot_ratio": 1.1,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-8969e4e1",
+  "register_id": "EL.CAED/100076.FACILITY",
+  "name": "TITAN CEMENT S.A. - KAMARI PLANT",
+  "city": "KAMARI, DERVENOCHORIA",
+  "country": "Greece",
+  "lat": 38.13018,
+  "lon": 23.52458,
+  "footprint_t": 4607,
+  "register_year": 2024,
+  "n_facilities": 5,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Athens (24 km)",
+  "hotspot_ratio": 1.6,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-106f4f28",
+  "register_id": "EL.CAED/100626.FACILITY",
+  "name": "PPC S.A. SOUTHERN RHODES TPP",
+  "city": "KATTAVIA",
+  "country": "Greece",
+  "lat": 35.91697,
+  "lon": 27.77893,
+  "footprint_t": 4600,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 1.5,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-2b120ce9",
+  "register_id": "NL.RIVM/000000062.FACILITY",
+  "name": "Chemelot Site Permit BV",
+  "city": "Geleen",
+  "country": "Netherlands",
+  "lat": 50.98059,
+  "lon": 5.79632,
+  "footprint_t": 4518,
+  "register_year": 2024,
+  "n_facilities": 10,
+  "failed_checks": [
+   "city_far",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Essen (100 km)",
+  "hotspot_ratio": 2.6,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-e2ad0971",
+  "register_id": "IT.CAED/741231004.FACILITY",
+  "name": "STABILIMENTO DI TARANTO",
+  "city": "TARANTO",
+  "country": "Italy",
+  "lat": 40.5167,
+  "lon": 17.1999,
+  "footprint_t": 4454,
+  "register_year": 2024,
+  "n_facilities": 3,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Bari (72 km)",
+  "hotspot_ratio": 0.6,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-e9c76b23",
+  "register_id": "PL.MŚ/000000346.FACILITY",
+  "name": "Grupa Azoty Spółka Akcyjna",
+  "city": "Tarnów",
+  "country": "Poland",
+  "lat": 50.02278,
+  "lon": 20.92167,
+  "footprint_t": 4390,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "city_far",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Krakow (69 km)",
+  "hotspot_ratio": 1.3,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-029e4a32",
+  "register_id": "PT.CAED/PT.APA05766442.CI",
+  "name": "SCC - Sociedade Central de Cervejas e Bebidas,S.A. (CI)",
+  "city": "Vialonga",
+  "country": "Portugal",
+  "lat": 38.88257,
+  "lon": -9.05772,
+  "footprint_t": 4217,
+  "register_year": 2024,
+  "n_facilities": 4,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Lisbon (19 km)",
+  "hotspot_ratio": 0.3,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-b5c5866f",
+  "register_id": "CY.CAED/0060500000.FACILITY",
+  "name": "VASSILIKO CEMENT WORKS PUBLIC COMPANY LTD, Vassilikos Plant",
+  "city": "LARNAKA",
+  "country": "Cyprus",
+  "lat": 34.7217,
+  "lon": 33.3164,
+  "footprint_t": 4004,
+  "register_year": 2023,
+  "n_facilities": 3,
+  "failed_checks": [
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 2.0,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t",
+   "outside the wind files on disk"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-62723e88",
+  "register_id": "https://registry.gdi-de.org/id/de.bw.lubw.inspire.pf/pf-450-2719371-00000000",
+  "name": "MIRO-Mineralölraffinerie Oberrhein GmbH & Co.KG Werk 1",
+  "city": "Karlsruhe",
+  "country": "Germany",
+  "lat": 49.05779,
+  "lon": 8.32905,
+  "footprint_t": 3656,
+  "register_year": 2024,
+  "n_facilities": 7,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Stuttgart (71 km)",
+  "hotspot_ratio": 2.3,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-b361d83e",
+  "register_id": "ES.CAED/000296000.FACILITY",
+  "name": "CEMENTOS MOLINS INDUSTRIAL (SANT VICENÇ DELS HORTS)",
+  "city": "Sant Vicenç dels Horts",
+  "country": "Spain",
+  "lat": 41.40872,
+  "lon": 1.99926,
+  "footprint_t": 3644,
+  "register_year": 2024,
+  "n_facilities": 10,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Barcelona (15 km)",
+  "hotspot_ratio": 1.2,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-a3a57f36",
+  "register_id": "https://registry.gdi-de.org/id/de.sl.inspire.pf/0078699-G",
+  "name": "ROGESA Roheisengesellschaft Saar mbH",
+  "city": "Dillingen/Saar",
+  "country": "Germany",
+  "lat": 49.35214,
+  "lon": 6.74365,
+  "footprint_t": 3542,
+  "register_year": 2024,
+  "n_facilities": 11,
+  "failed_checks": [
+   "city_far",
+   "city_near"
+  ],
+  "nearest_big_city": "Saarbrucken (20 km)",
+  "hotspot_ratio": 0.7,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-8acf8033",
+  "register_id": "IT.CAED/090181001.FACILITY",
+  "name": "Sarlux srl",
+  "city": "SARROCH",
+  "country": "Italy",
+  "lat": 39.0971,
+  "lon": 9.0113,
+  "footprint_t": 3466,
+  "register_year": 2024,
+  "n_facilities": 2,
+  "failed_checks": [
+   "city_near"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 0.3,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-f2c60b18",
+  "register_id": "https://registry.gdi-de.org/id/de.be.pf.lisa/166928",
+  "name": "BEW HKW Reuter-West",
+  "city": "Berlin",
+  "country": "Germany",
+  "lat": 52.53526,
+  "lon": 13.24373,
+  "footprint_t": 3452,
+  "register_year": 2024,
+  "n_facilities": 14,
+  "failed_checks": [
+   "city_far",
+   "city_near"
+  ],
+  "nearest_big_city": "Berlin (11 km)",
+  "hotspot_ratio": 0.0,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-23ca4cbe",
+  "register_id": "ES.CAED/001527000.FACILITY",
+  "name": "REPSOL REFINERIA TARRAGONA",
+  "city": "Pobla de Mafumet, La",
+  "country": "Spain",
+  "lat": 41.17368,
+  "lon": 1.22711,
+  "footprint_t": 3426,
+  "register_year": 2024,
+  "n_facilities": 6,
+  "failed_checks": [
+   "city_far",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Barcelona (83 km)",
+  "hotspot_ratio": 2.5,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-53b9f9d7",
+  "register_id": "AT.CAED/9008390731697.FACILITY",
+  "name": "voestalpine Stahl GmbH",
+  "city": "Linz",
+  "country": "Austria",
+  "lat": 48.284,
+  "lon": 14.34,
+  "footprint_t": 3213,
+  "register_year": 2024,
+  "n_facilities": 5,
+  "failed_checks": [
+   "city_near"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 0.2,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-c50ccc68",
+  "register_id": "https://registry.gdi-de.org/id/de.sh/50083712",
+  "name": "Hamburger Energiewerke GmbH",
+  "city": "Wedel",
+  "country": "Germany",
+  "lat": 53.56675,
+  "lon": 9.72575,
+  "footprint_t": 2974,
+  "register_year": 2024,
+  "n_facilities": 11,
+  "failed_checks": [
+   "city_far",
+   "city_near"
+  ],
+  "nearest_big_city": "Hamburg (18 km)",
+  "hotspot_ratio": 0.5,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-109b35b9",
+  "register_id": "PT.CAED/PT.APA05768902.CI",
+  "name": "Atlantic Islands Electricity  (Madeira) S.A. (CI)",
+  "city": "CANIÇAL",
+  "country": "Portugal",
+  "lat": 32.74472,
+  "lon": -16.72296,
+  "footprint_t": 2950,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "city_near",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 3.0,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-7fd85abd",
+  "register_id": "EL.CAED/100009.FACILITY",
+  "name": "PPC S.A. SES RODOY",
+  "city": "SORONI",
+  "country": "Greece",
+  "lat": 36.37757,
+  "lon": 28.01736,
+  "footprint_t": 2940,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 3.3,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-b059ab7f",
+  "register_id": "RO.CAED/102GJ0001.FACILITY",
+  "name": "SC COMPLEXUL ENERGETIC ROVINARI SA (SUCURSALA ELECTROCENTRALE ROVINARI)",
+  "city": "Rovinari",
+  "country": "Romania",
+  "lat": 44.90974,
+  "lon": 23.13575,
+  "footprint_t": 2850,
+  "register_year": 2024,
+  "n_facilities": 1,
+  "failed_checks": [
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 0.7,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-edbf23b1",
+  "register_id": "PL.MŚ/000000163.FACILITY",
+  "name": "Elektrociepłownia Siekierki",
+  "city": "Warszawa",
+  "country": "Poland",
+  "lat": 52.18745,
+  "lon": 21.09081,
+  "footprint_t": 2709,
+  "register_year": 2024,
+  "n_facilities": 4,
+  "failed_checks": [
+   "city_far",
+   "city_near"
+  ],
+  "nearest_big_city": "Warsaw (10 km)",
+  "hotspot_ratio": 0.4,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-ed8db5d6",
+  "register_id": "ES.CAED/000768000.FACILITY",
+  "name": "FORESTAL DEL ATLANTICO, SA",
+  "city": "MUGARDOS",
+  "country": "Spain",
+  "lat": 43.45918,
+  "lon": -8.23445,
+  "footprint_t": 2707,
+  "register_year": 2024,
+  "n_facilities": 3,
+  "failed_checks": [
+   "city_near",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 1.6,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-f2790405",
+  "register_id": "https://registry.gdi-de.org/id/de.hb/de.hb.pf.bube-eureg.06-04-11/2005382/5/0",
+  "name": "ArcelorMittal Bremen GmbH",
+  "city": "Bremen",
+  "country": "Germany",
+  "lat": 53.12494,
+  "lon": 8.68673,
+  "footprint_t": 2661,
+  "register_year": 2024,
+  "n_facilities": 5,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Hamburg (99 km)",
+  "hotspot_ratio": 2.2,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-a6958751",
+  "register_id": "FR.CAED/10600.FACILITY",
+  "name": "EDF PRODUCTION ELECTRIQUE INSULAIRE BELLEFONTAINE SAS",
+  "city": "BELLEFONTAINE",
+  "country": "France",
+  "lat": 14.66751,
+  "lon": -61.155,
+  "footprint_t": 2650,
+  "register_year": 2024,
+  "n_facilities": 3,
+  "failed_checks": [
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 2.0,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t",
+   "outside the wind files on disk"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-4e6680fa",
+  "register_id": "https://data.gov.sk/set/data/so/b4d884b3-4442-43db-a19c-ceb6e127960f/SK37012102.NRZ.FACILITY",
+  "name": "SLOVNAFT, a.s.",
+  "city": "Bratislava - Ružinov",
+  "country": "Slovakia",
+  "lat": 48.11902,
+  "lon": 17.18056,
+  "footprint_t": 2589,
+  "register_year": 2022,
+  "n_facilities": 2,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Vienna (61 km)",
+  "hotspot_ratio": 1.1,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t",
+   "last register year 2022"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-6ab51a4d",
+  "register_id": "ES.CAED/001479000.FACILITY",
+  "name": "REFINERÍA GIBRALTAR",
+  "city": "San Roque",
+  "country": "Spain",
+  "lat": 36.18563,
+  "lon": -5.39647,
+  "footprint_t": 2587,
+  "register_year": 2024,
+  "n_facilities": 5,
+  "failed_checks": [
+   "city_far",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Tangier (63 km)",
+  "hotspot_ratio": 1.1,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-4dd0c357",
+  "register_id": "RS.SEPA.NRIZ/FACILITY.000000084",
+  "name": "Lafarge BFC Srbija doo Beočin",
+  "city": "Beočin",
+  "country": "Serbia",
+  "lat": 45.20606,
+  "lon": 19.71269,
+  "footprint_t": 2574,
+  "register_year": 2024,
+  "n_facilities": 3,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Belgrade (73 km)",
+  "hotspot_ratio": 2.5,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-c1efd6ce",
+  "register_id": "RS.SEPA.NRIZ/FACILITY.000000005",
+  "name": "Beogradske elektrane, TO Novi Beograd",
+  "city": "Beograd-Novi Beograd",
+  "country": "Serbia",
+  "lat": 44.8012,
+  "lon": 20.42021,
+  "footprint_t": 2524,
+  "register_year": 2024,
+  "n_facilities": 10,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Belgrade (4 km)",
+  "hotspot_ratio": 1.2,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-0a5d3e3f",
+  "register_id": "PL.MŚ/000000063.FACILITY",
+  "name": "LAFARGE CEMENT S.A",
+  "city": "Małogoszcz",
+  "country": "Poland",
+  "lat": 50.82864,
+  "lon": 20.2727,
+  "footprint_t": 2425,
+  "register_year": 2024,
+  "n_facilities": 3,
+  "failed_checks": [
+   "city_far",
+   "city_near"
+  ],
+  "nearest_big_city": "Krakow (88 km)",
+  "hotspot_ratio": 4.3,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-a269f57b",
+  "register_id": "http://paikkatiedot.fi/so/1002031/pf/ProductionFacility/0000001170.ProductionFacility",
+  "name": "Helen Oy, Salmisaaren voimalaitokset",
+  "city": "Helsinki",
+  "country": "Finland",
+  "lat": 60.1604,
+  "lon": 24.90581,
+  "footprint_t": 2388,
+  "register_year": 2024,
+  "n_facilities": 7,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Helsinki (2 km)",
+  "hotspot_ratio": 0.5,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-3a12d533",
+  "register_id": "ES.CAED/001529000.FACILITY",
+  "name": "REPSOL PETRÓLEO, S.A. - C.I. CARTAGENA",
+  "city": "CARTAGENA",
+  "country": "Spain",
+  "lat": 37.62221,
+  "lon": -0.98218,
+  "footprint_t": 2287,
+  "register_year": 2024,
+  "n_facilities": 5,
+  "failed_checks": [
+   "city_near"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 1.7,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-b20a96aa",
+  "register_id": "CZ.MZP.K413/CZ39774818.FACILITY",
+  "name": "Sokolovská uhelná,právní nástupce,a.s.-zpracovatelská část",
+  "city": "Vřesová",
+  "country": "Czechia",
+  "lat": 50.25595,
+  "lon": 12.69636,
+  "footprint_t": 2196,
+  "register_year": 2022,
+  "n_facilities": 4,
+  "failed_checks": [
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "",
+  "hotspot_ratio": 9.5,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t",
+   "last register year 2022"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-a2ae8517",
+  "register_id": "RO.CAED/106PH0001.FACILITY",
+  "name": "OMV PETROM SA - Petrobrazi",
+  "city": "comuna BRAZI",
+  "country": "Romania",
+  "lat": 44.87652,
+  "lon": 26.01039,
+  "footprint_t": 2108,
+  "register_year": 2024,
+  "n_facilities": 4,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Bucharest (50 km)",
+  "hotspot_ratio": 2.1,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-e8dba6f2",
+  "register_id": "https://registry.gdi-de.org/id/de.he.0945.de7.pf.eu_industrie/30000163",
+  "name": "InfraServ GmbH & Co. Höchst KG",
+  "city": "Frankfurt am Main, St.",
+  "country": "Germany",
+  "lat": 50.08842,
+  "lon": 8.53683,
+  "footprint_t": 2091,
+  "register_year": 2024,
+  "n_facilities": 7,
+  "failed_checks": [
+   "city_far",
+   "city_near",
+   "hotspot"
+  ],
+  "nearest_big_city": "Frankfurt (10 km)",
+  "hotspot_ratio": 0.9,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ },
+ {
+  "subject_id": "ph-eu-2ab103bd",
+  "register_id": "EL.CAED/100066.FACILITY",
+  "name": "MOTOR OIL HELLLAS-CORINTH REFINERIES S.A.",
+  "city": "SOUSSAKI, AG. THEODORI",
+  "country": "Greece",
+  "lat": 37.91778,
+  "lon": 23.07361,
+  "footprint_t": 2081,
+  "register_year": 2024,
+  "n_facilities": 2,
+  "failed_checks": [
+   "city_far",
+   "hotspot",
+   "sources"
+  ],
+  "nearest_big_city": "Athens (58 km)",
+  "hotspot_ratio": 4.0,
+  "class": "other, under 6,000 t",
+  "class_passed": 0,
+  "class_run": 0,
+  "selected": false,
+  "left_out_because": [
+   "fails the sources or city_near check",
+   "under 6,000 t"
+  ]
+ }
+]

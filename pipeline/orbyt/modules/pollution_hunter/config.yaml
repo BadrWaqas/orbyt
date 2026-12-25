@@ -348,3 +348,26 @@ evidence:
   # the first story facility). Atherinolakkos: the largest reporter that passes the isolation
   # rule and every gate (docs/decisions.md).
   showcase_subject_id: ph-eu-12a5336d
+
+next_run:
+  # The science run prepared on 25 December 2026 (next_sites.py, next_run.py, docs/next-run.md).
+  # Every value here was written down before any estimate of the run existed.
+  method: ph-emg-1.3
+  # Size: candidates.reliable_min_t, the size the owner named. For Europe the footprint of the
+  # latest register year, for the US the monitors of the calendar year itself.
+  # Europe, exploratory: checks a site may fail, the same as validation.tier2_may_fail, so the
+  # US pass rate of tier 2 is the one to expect. Nothing from these sites is published.
+  europe_may_fail: [city_far, hotspot]
+  europe_years: [2023, 2024]
+  # US: every isolated footprint, any of these years in which its monitors add up to the size.
+  us_years: [2023, 2024, 2025]
+  # The wind box for the plants west of the 2023 and 2024 box. ERA5 has no 725 hPa.
+  west_levels_hpa: [925, 900, 875, 850, 825, 800, 775, 750, 700]
+  u_sys:
+    # The rule of M4.4 stays: the excess scatter of the pooled estimates that pass every gate
+    # against the whole footprint over the calendar year (V2f), rounded up to the next step.
+    step: 0.05
+    # It may go down only with this many passing estimates, and then by one step at most, and
+    # only when the excess itself rounds to at least two steps less. A dozen estimates look one
+    # step better by luck about half the time (docs/next-run.md).
+    min_estimates_to_lower: 12

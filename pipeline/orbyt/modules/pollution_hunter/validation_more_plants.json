@@ -1,0 +1,135 @@
+[
+ {
+  "subject_id": "ph-us-6076",
+  "tier": 1,
+  "name": "Colstrip",
+  "county_state": "Rosebud, MT",
+  "lat": 45.8831,
+  "lon": -106.614,
+  "plant_ids_eia": [
+   6076
+  ],
+  "n_plants": 1,
+  "nox_t_2023": 7849,
+  "nox_t_2024": 7076,
+  "measured_share": 0.0,
+  "flags_failed": [],
+  "nearest_big_city": "",
+  "own_detectable": true,
+  "nox_mass_code": "calculated in the whole state"
+ },
+ {
+  "subject_id": "ph-us-6481",
+  "tier": 1,
+  "name": "Intermountain Power Project",
+  "county_state": "Millard, UT",
+  "lat": 39.50973,
+  "lon": -112.58018,
+  "plant_ids_eia": [
+   6481
+  ],
+  "n_plants": 1,
+  "nox_t_2023": 4735,
+  "nox_t_2024": 6513,
+  "measured_share": 0.0,
+  "flags_failed": [],
+  "nearest_big_city": "",
+  "own_detectable": true,
+  "nox_mass_code": "calculated in the whole state"
+ },
+ {
+  "subject_id": "ph-us-6204",
+  "tier": 1,
+  "name": "Laramie River Station",
+  "county_state": "Platte, WY",
+  "lat": 42.10889,
+  "lon": -104.8825,
+  "plant_ids_eia": [
+   6204
+  ],
+  "n_plants": 1,
+  "nox_t_2023": 6257,
+  "nox_t_2024": 4344,
+  "measured_share": 0.0,
+  "flags_failed": [],
+  "nearest_big_city": "",
+  "own_detectable": false,
+  "nox_mass_code": "calculated in the whole state"
+ },
+ {
+  "subject_id": "ph-us-4158",
+  "tier": 1,
+  "name": "Dave Johnston",
+  "county_state": "Converse, WY",
+  "lat": 42.8378,
+  "lon": -105.7769,
+  "plant_ids_eia": [
+   4158
+  ],
+  "n_plants": 1,
+  "nox_t_2023": 3934,
+  "nox_t_2024": 4334,
+  "measured_share": 0.0,
+  "flags_failed": [],
+  "nearest_big_city": "",
+  "own_detectable": false,
+  "nox_mass_code": "calculated in the whole state"
+ },
+ {
+  "subject_id": "ph-us-6021",
+  "tier": 1,
+  "name": "Craig (CO)",
+  "county_state": "Moffat, CO",
+  "lat": 40.4627,
+  "lon": -107.5912,
+  "plant_ids_eia": [
+   6021
+  ],
+  "n_plants": 1,
+  "nox_t_2023": 4582,
+  "nox_t_2024": 3930,
+  "measured_share": 0.0,
+  "flags_failed": [],
+  "nearest_big_city": "",
+  "own_detectable": true,
+  "nox_mass_code": "calculated in the whole state"
+ },
+ {
+  "subject_id": "ph-us-628",
+  "tier": 1,
+  "name": "Crystal River",
+  "county_state": "Citrus, FL",
+  "lat": 28.9656,
+  "lon": -82.6977,
+  "plant_ids_eia": [
+   628
+  ],
+  "n_plants": 1,
+  "nox_t_2023": 3602,
+  "nox_t_2024": 3726,
+  "measured_share": 0.0,
+  "flags_failed": [],
+  "nearest_big_city": "",
+  "own_detectable": false,
+  "nox_mass_code": "calculated in the whole state"
+ },
+ {
+  "subject_id": "ph-us-4162",
+  "tier": 1,
+  "name": "Naughton",
+  "county_state": "Lincoln, WY",
+  "lat": 41.7581,
+  "lon": -110.5983,
+  "plant_ids_eia": [
+   4162
+  ],
+  "n_plants": 1,
+  "nox_t_2023": 2329,
+  "nox_t_2024": 2208,
+  "measured_share": 0.0,
+  "flags_failed": [],
+  "nearest_big_city": "",
+  "own_detectable": false,
+  "nox_mass_code": "calculated in the whole state"
+ }
+]

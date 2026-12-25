@@ -380,13 +380,18 @@ SUBJECT_FILES = {
     "ph-us-": MODULE_DIR / "validation_plants.json",
     "ph-null-": MODULE_DIR / "null_sites.json",
 }
+# More US plants for the next run (next_sites.py), in the same format as the validation plants.
+MORE_US_PLANTS = MODULE_DIR / "validation_more_plants.json"
 
 
 def load_subject(subject_id: str, db_path: Path = WAREHOUSE_DB) -> Subject:
     """Find a subject by its id: ``ph-eu-...`` in the EEA warehouse, the others in their file."""
     for prefix, path in SUBJECT_FILES.items():
         if subject_id.startswith(prefix):
-            for row in json.loads(path.read_text(encoding="utf-8")):
+            rows = json.loads(path.read_text(encoding="utf-8"))
+            if prefix == "ph-us-" and MORE_US_PLANTS.exists():
+                rows = rows + json.loads(MORE_US_PLANTS.read_text(encoding="utf-8"))
+            for row in rows:
                 if row["subject_id"] == subject_id:
                     return Subject(subject_id, row["name"], float(row["lat"]), float(row["lon"]))
             raise KeyError(f"{subject_id} is not in {path.name}")
