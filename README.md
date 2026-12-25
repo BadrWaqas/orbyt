@@ -6,7 +6,7 @@ Live: https://orbyt-earth.pages.dev
 
 I am Badr Waqas, a Data Science student at National College of Ireland. This is an independent student project. The estimates are uncertain and are not findings of non-compliance.
 
-![The home screen: the Earth at night with the six modules around it](docs/screenshots/2026-11-16/02-home.jpg)
+![The home screen: the Earth from orbit, three ways in, and one real check](docs/screenshots/2026-12-25/home.jpg)
 
 ![Share card for Atherinolakkos Power Station, 2024: reported 7,600 t, satellite estimate 10,519 t, consistent with reported, grade C](web/public/img/share/ph-eu-12a5336d-2024.jpg)
 
@@ -18,6 +18,8 @@ I am Badr Waqas, a Data Science student at National College of Ireland. This is 
 
 ## Where it stands
 
+As of 25 December 2026, data version 2026-12, method `ph-emg-1.2`.
+
 | | |
 |---|---|
 | European facilities on the globe | 303, with their reported NOx (2024 for 269 of them, an earlier year for the rest) |
@@ -25,11 +27,14 @@ I am Badr Waqas, a Data Science student at National College of Ireland. This is 
 | Verdicts | 2, both "consistent with reported", both grade C (the lowest) |
 | Inconclusive | 13, because at least one quality check failed |
 | US power plant sites on the globe for testing | 13, 4 of them with a satellite estimate |
+| Sites you can look up, with every year they reported | 2,660 that reported NOx or CO2 since 2022. CO2 is shown as reported and is not checked by satellite |
 | Modules live | 1 of 6. The other five are marked "soon" and have no data |
+
+The site has a search for a company or site, a page of what is near a town, a one-page PDF report for each site, the globe with monthly NO2, a leaderboard, and pages for the method, the test against US monitors, the data files and corrections.
 
 So this is mostly a method, a test of the method, and an honest list of places where it does not work yet. No site has been flagged as higher or lower than reported.
 
-Still to do:
+Still to do ([docs/plan-status.md](docs/plan-status.md) has every task):
 
 - Test more US plants above 6,000 t a year, to pin down the uncertainty.
 - Try the site on a real mid-range phone. So far it has only been measured on a simulated one, where flights ran below the 50 frames a second I was aiming for ([docs/perf/m7.5.md](docs/perf/m7.5.md)).
@@ -122,7 +127,7 @@ What to keep in mind:
 - Seven points is a small sample. The scatter over the calendar year is 0.41, but seven points only show that it is below about 0.8 (one-sided 95% bound). The 40% systematic uncertainty used for verdicts rests on this.
 - Against the monitors alone, all 7 together miss the targets I set (bias within 20%, correlation above 0.7): the bias is +26% and the correlation is 0.13. One site causes most of that. It has refineries and chemical plants nearby that the monitors do not cover, and its estimate is 4.7 times the monitors. The 6 estimates from the well isolated sites do meet both targets (+6%, 0.83).
 - The wind level (500 m) was chosen with these same US sites. They are not an independent test of that choice.
-- At 20 places with no large source, 0 passed every check, with the wind level the method uses now and with the older one. That still allows a false alarm rate of up to about 14% (95% bound). One place failed only one check, and the rejected numbers go up to 44,900 t, so the checks matter.
+- At 20 places with no large source on record, 0 passed every check, with the wind level the method uses now and with the older one. That still allows a false alarm rate of up to about 14% (95% bound). One place failed only one check, and the rejected numbers go up to 44,900 t, so the checks matter.
 - Europe has only 2 verdicts, so it says almost nothing about how the method does there. The US plants have tall stacks, and a low stack on a coast may behave differently.
 
 Every estimate, passed or failed, is in [docs/validation](docs/validation/validation_summary.md).
@@ -145,6 +150,8 @@ npm run build
 npm run preview
 ```
 
+`npm test` runs the web tests.
+
 The pipeline tests need [uv](https://docs.astral.sh/uv/), which fetches Python 3.12 if you do not have it. They run without keys and without the raw data:
 
 ```
@@ -164,6 +171,8 @@ Making the estimates again is a bigger job. The raw data is not in the repo. You
 | [docs/validation](docs/validation) | Validation tables and figures, and the empty-site test |
 | [docs/decisions.md](docs/decisions.md) | What was decided, when and why |
 | [DATA_LICENSES.md](DATA_LICENSES.md) | Terms and credits of every data source |
+| [docs/plan-status.md](docs/plan-status.md) | Every task of the plan, checked against the code |
+| [docs/owner-decisions.md](docs/owner-decisions.md) | What is waiting for a decision |
 | [PLAN.md](PLAN.md) | The build plan |
 
 The code is under the [MIT licence](LICENSE). The data sources keep their own terms.
