@@ -50,6 +50,11 @@ export function MethodBody() {
         has to be about 3 times before the site flags it.
       </p>
       <p>
+        A verdict is always about the newest year the site has reported. If that year fails a check,
+        the result is &quot;inconclusive&quot;, even if an earlier year passed. Picking the year after
+        seeing the results would be picking the answer.
+      </p>
+      <p>
         Grade A means no flags and at least 80 clear days. Grade B means one flag or 40 to 79 days.
         Grade C means a cluster or two or more flags.
       </p>

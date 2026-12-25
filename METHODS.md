@@ -62,6 +62,8 @@ What the US validation says about the gates (section 7): they separate good esti
 
 ## 6. Uncertainty and verdict
 
+A verdict is about one calendar year: the newest one the register has a value for. If that year fails a quality gate the site is "inconclusive", even when an earlier year passes, because choosing the year after seeing the results would be choosing the answer. In data version 2026-12 this affects Tornio (2023 passes, 2024 does not).
+
 PLAN.md 4.8, with the systematic term now from the US validation:
 
 ```

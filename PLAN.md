@@ -170,7 +170,7 @@ Count the facilities and clusters in the EEA data that reported at least 2,000 t
 The real numbers:
 
 - 15 European subjects (10 isolated, 5 clusters) of at least 2,000 t in 2023 or 2024. Only one is at 6,000 t or more.
-- 2 have a verdict, both "consistent with reported": Atherinolakkos and Los Guinchos. None is "higher" or "lower". The other 13 are inconclusive: no calendar year with a register value passes every quality gate. Melilla had a third verdict with the 100 m wind and lost it with the 500 m wind (method `ph-emg-1.2`, docs/decisions.md, 20 November 2026).
+- 2 have a verdict, both "consistent with reported": Atherinolakkos and Los Guinchos. None is "higher" or "lower". The other 13 are inconclusive: the newest year with a register value fails at least one quality gate. One of them, Tornio, passes every gate in 2023 but not in 2024, and a verdict is always about the newest reported year. Melilla had a third verdict with the 100 m wind and lost it with the 500 m wind (method `ph-emg-1.2`, docs/decisions.md, 20 November 2026).
 - The practical floor is 6,000 t, not 2,000 t. Both the US validation (M4.4) and the European run show it. Footprints below it stay on the site, labelled "below reliable detection".
 - The target of 25 European verdicts is dropped. Reaching it would take a larger register, a better method for small sources, or loosening the isolation checks, and the validation does not support the last. The leaderboard shows what exists: a few checks, the US test sites, and the inconclusive ones with their reasons.
 
