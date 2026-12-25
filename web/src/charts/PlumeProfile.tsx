@@ -109,7 +109,7 @@ export function PlumeProfileChart({ profile, observed, nDays }: Props) {
   const summary =
     `NO2 carried downwind against hours of travel, average of ${nDays} days. ` +
     `It jumps at the source and fades with a lifetime of ${formatOneDecimal(profile.fit.tau)} hours. ` +
-    `The fitted emission is ${formatTonnes(observed.value)} tonnes of NOx a year, 95% interval ${formatTonnes(observed.lo)} to ${formatTonnes(observed.hi)}.`;
+    `The fitted emission is ${formatTonnes(observed.value)} tonnes of NOx a year, 95% interval ${formatTonnes(observed.lo)} to ${formatTonnes(observed.hi)}${observed.interval_basis === "sampling" ? ", sampling noise only" : ""}.`;
 
   return (
     <div>

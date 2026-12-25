@@ -2,7 +2,7 @@
 export const METHOD_STEPS = [
   {
     title: "Collect the clear, windy days",
-    text: "The Sentinel-5P satellite passes over each source about once a day, around 13:30 local time. We keep the passes where the sky is clear and the wind is at least 2 metres a second, so the plume has a clear direction.",
+    text: "The Sentinel-5P satellite passes over each source about once a day, around 13:30 local solar time. We keep the passes where the sky is clear and the wind is at least 2 metres a second, so the plume has a clear direction.",
   },
   {
     title: "Turn every day to face the same way",
@@ -18,6 +18,6 @@ export const METHOD_STEPS = [
   },
   {
     title: "Convert and add the uncertainty",
-    text: "NO2 is converted to NOx and corrected for the satellite reading low near point sources, with constants from the published literature. The days are then resampled 200 times to get an interval. A systematic uncertainty of 40%, set from a test at US power plants, is added before any verdict.",
+    text: "NO2 is converted to NOx and corrected for the satellite reading low near point sources, with constants from the published literature. The days are then resampled 200 times to get an interval. A systematic uncertainty of 40% (one standard deviation, so about 2.2 times either way at 95%), set from a test at US power plants, is added before any verdict.",
   },
 ] as const;

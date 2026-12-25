@@ -7,7 +7,7 @@ export const GATE_LABEL: Record<string, string> = {
   too_few_days: "too few clear days",
   poor_fit: "the curve does not fit well",
   source_offset: "the plume does not start at the plant",
-  lifetime_out_of_range: "the plume lifetime is not physical",
+  lifetime_out_of_range: "the plume lifetime is outside the range we accept",
   low_signal_to_noise: "the signal is too noisy",
 };
 

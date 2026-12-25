@@ -116,7 +116,7 @@ const GATE: Record<string, string> = {
   too_few_days: "fewer than 40 usable days",
   poor_fit: "the curve does not fit the data well",
   source_offset: "the plume does not start at the site",
-  lifetime_out_of_range: "the plume fades at a rate that is not physical",
+  lifetime_out_of_range: "the plume fades at a rate outside the range we accept",
   low_signal_to_noise: "the signal is too close to the noise",
 };
 
@@ -216,7 +216,7 @@ function meaning(input: ReportInput): string {
         ? `The ${n} reporting sites of this group, ${CHAINED}, reported ${tonnes(finding.claimed.value)} of NO{x} for ${finding.period.label}.`
         : `The site reported ${tonnes(finding.claimed.value)} of NO{x} for ${finding.period.label}.`
       : `Nothing was reported for ${finding.period.label}.`;
-    const estimate = `The satellite-based estimate for the area is ${tonnes(observed.value)} (95% interval ${formatTonnes(observed.lo)} to ${formatTonnes(observed.hi)}).`;
+    const estimate = `The satellite-based estimate for the area is ${tonnes(observed.value)} (95% interval ${formatTonnes(observed.lo)} to ${formatTonnes(observed.hi)}${observed.interval_basis === "sampling" ? ", sampling noise only" : ""}).`;
     const reading: Record<Verdict, string> = {
       consistent:
         "With the method's own uncertainty added, the two are consistent.",
@@ -292,7 +292,7 @@ export function buildReport(input: ReportInput): ReportModel {
           year: Number(finding.period.label),
           value: observed.value,
           interval: `95% interval ${formatTonnes(observed.lo)} to ${formatTonnes(observed.hi)} t`,
-          basis: `${observed.interval_basis === "sampling" ? "Sampling noise only. " : ""}${observed.n_days ? `${observed.n_days} clear days. ` : ""}${(finding.claimed?.n_facilities ?? 1) > 1 ? `Covers ${finding.claimed?.n_facilities} sites, ${CHAINED}.` : "Covers everything within 20 km."}`,
+          basis: `${observed.interval_basis === "sampling" ? "Sampling noise only. " : ""}${observed.n_days ? `${observed.n_days} clear days. ` : ""}${(finding.claimed?.n_facilities ?? 1) > 1 ? `Covers ${finding.claimed?.n_facilities} sites, ${CHAINED}.` : "Compared with everything reported within 20 km."}`,
           verdict: finding.verdict,
           verdictLabel: finding.verdict ? VERDICT_LABEL[finding.verdict] : null,
           ratio: finding.ratio
@@ -338,11 +338,11 @@ export function buildReport(input: ReportInput): ReportModel {
     meaning: meaning(input),
     measured: [
       "Reported: the site's operator sends one total per calendar year to the EU register. The public files do not say whether a value was measured, calculated or estimated.",
-      `Satellite${tested ? "" : ", where a site can be tested"}: Sentinel-5P passes at about 13:30 local time. Clear, windy days are turned to one direction and averaged. A curve fitted to the NO{2} plume gives the NO{x} emission.`,
+      `Satellite${tested ? "" : ", where a site can be tested"}: Sentinel-5P passes at about 13:30 local solar time. Clear, windy days are turned to one direction and averaged. A curve fitted to the NO{2} plume gives the NO{x} emission.`,
     ],
     limits: [
       "A year with no value does not mean zero. Sites report a gas only above a set amount, and some reports are missing.",
-      "An estimate comes from clear, windy middays, not the whole year, and includes other sources close to the site. It carries about 40% uncertainty beyond the interval shown.",
+      "An estimate comes from clear, windy middays, not the whole year, and includes other sources close to the site. The method's own error adds more than the interval shows: the full 95% range is about 2.2 times either way.",
       "This page says nothing about permits or compliance.",
     ],
     sources: [

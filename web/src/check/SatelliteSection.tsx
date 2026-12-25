@@ -17,7 +17,7 @@ const GATE: Record<string, string> = {
   too_few_days: "there were too few clear days",
   poor_fit: "the measurements did not fit the shape of a plume well",
   source_offset: "the plume did not start at the site",
-  lifetime_out_of_range: "the plume faded at a rate that is not physical",
+  lifetime_out_of_range: "the plume faded at a rate outside the range we accept",
   low_signal_to_noise: "the signal was too noisy",
 };
 
