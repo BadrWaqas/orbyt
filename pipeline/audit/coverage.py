@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Recovery and interval coverage on synthetic years with known truth (docs/science-audit.md).
 
     PYTHONPATH=.:audit .venv/bin/python audit/coverage.py OUT.jsonl WORKER N_WORKERS N_REPS
@@ -13,10 +14,10 @@ import sys
 import warnings
 import zlib
 
+import independent as ind
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
-import independent as ind
 from orbyt.core import verdict as vd
 from orbyt.modules.pollution_hunter import extract, observe
 from orbyt.modules.pollution_hunter.config import load_config
@@ -26,8 +27,19 @@ CFG = load_config()["observe"]
 RULES = vd.rules_from_config(load_config())
 T, Y = observe.grid(CFG["travel_hours"]), observe.grid(CFG["crosswind_km"])
 
-BASE = dict(size=8000.0, tau=3.0, wind=6.0, days=170, lat=38.0, noise=1.0, dir_err=15.0,
-            spd_err=0.15, spd_bias=1.0, daily=0.3, seasons=False)
+BASE = dict(
+    size=8000.0,
+    tau=3.0,
+    wind=6.0,
+    days=170,
+    lat=38.0,
+    noise=1.0,
+    dir_err=15.0,
+    spd_err=0.15,
+    spd_bias=1.0,
+    daily=0.3,
+    seasons=False,
+)
 SCENARIOS = {
     "base": {},
     "2,000 t": dict(size=2000.0),
@@ -74,8 +86,11 @@ def year(rng, p):
         f = f + p["noise"] * (7e-6 * fine / fine.std() + 3e-6 * wide / wide.std())
         cloud = gaussian_filter(rng.normal(size=f.shape), (25 / dy, 25 / dx))
         f[cloud > np.quantile(cloud, 1 - rng.uniform(0, 0.6))] = np.nan
-        out.append(daily_flux_density(f, lats, lons, p["lat"], 20.0, we * math.cos(te),
-                                      we * math.sin(te), T, Y))
+        out.append(
+            daily_flux_density(
+                f, lats, lons, p["lat"], 20.0, we * math.cos(te), we * math.sin(te), T, Y
+            )
+        )
         speeds.append(we)
     return np.array(out), speeds
 
@@ -95,8 +110,15 @@ def main():
             est, gates = observe.run_estimate(flux, T, Y, speeds, cfg)
             row = dict(scenario=name, rep=rep, truth=p["size"], gates=gates)
             if est:
-                row |= dict(t=est["nox_t_yr"], lo=est["ci95"][0], hi=est["ci95"][1],
-                            tau=est["tau"], t0=est["t0"], r2=est["r2"], sigma=est["sigma"])
+                row |= dict(
+                    t=est["nox_t_yr"],
+                    lo=est["ci95"][0],
+                    hi=est["ci95"][1],
+                    tau=est["tau"],
+                    t0=est["t0"],
+                    r2=est["r2"],
+                    sigma=est["sigma"],
+                )
                 call = vd.call_period("x", est["nox_t_yr"], *est["ci95"], p["size"], gates, RULES)
                 row["call"] = call.status
             with open(path, "a") as fh:

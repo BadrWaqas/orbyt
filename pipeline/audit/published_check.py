@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Recompute every published figure that does not need a satellite patch, by other code.
 
     PYTHONPATH=.:audit .venv/bin/python audit/published_check.py RAW_EEA_CSV
@@ -7,15 +8,13 @@ The register is read with the csv module, footprints are grown by a breadth-firs
 
 import csv
 import json
-import math
 import statistics
 import sys
 from collections import defaultdict
 from pathlib import Path
 
-import numpy as np
-
 import independent as ind
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 V1 = ROOT / "web/public/data/v1"
@@ -102,7 +101,9 @@ for f in payload["findings"]:
                 check("reported series", abs(own / 1000 - p["value"]) <= 0.051, (fid, p))
             else:
                 check("series year is the site's own", own is not None, (fid, p))
-    check("reliable flag", f["detection"]["reliable"] == (f["detection"]["footprint_t"] >= 6000), fid)
+    check(
+        "reliable flag", f["detection"]["reliable"] == (f["detection"]["footprint_t"] >= 6000), fid
+    )
     prof = d.get("profile")
     check("profile when and only when there is a number", bool(prof) == bool(obs), fid)
     if obs:
@@ -110,14 +111,19 @@ for f in payload["findings"]:
         curve = np.array([np.nan if v is None else v for v in prof["flux_mol_s"]])
         mine = ind.fit(t, curve)
         mine["t"] = ind.tonnes_per_year(mine["q"])
-        print(f"{s['name'][:28]:28} {y} published {obs['value']:6} refit {mine['t']:8.0f} "
-              f"tau {mine['tau']:.2f} t0 {mine['t0']:+.2f} r2 {mine['r2']:.3f} "
-              f"gates {ind.gates(mine, obs['n_days'], obs['lo'], obs['hi'])}")
+        print(
+            f"{s['name'][:28]:28} {y} published {obs['value']:6} refit {mine['t']:8.0f} "
+            f"tau {mine['tau']:.2f} t0 {mine['t0']:+.2f} r2 {mine['r2']:.3f} "
+            f"gates {ind.gates(mine, obs['n_days'], obs['lo'], obs['hi'])}"
+        )
         check("refit within 1%", abs(mine["t"] / obs["value"] - 1) < 0.01, (fid, mine["t"]))
         check("days listed", len(d["days"]) == obs["n_days"], fid)
-        check("days in the year, once each",
-              len({x["date"] for x in d["days"]}) == len(d["days"])
-              and all(x["date"].startswith(str(y)) for x in d["days"]), fid)
+        check(
+            "days in the year, once each",
+            len({x["date"] for x in d["days"]}) == len(d["days"])
+            and all(x["date"].startswith(str(y)) for x in d["days"]),
+            fid,
+        )
     comp = d.get("comparison")
     if comp:
         head = None
@@ -129,12 +135,18 @@ for f in payload["findings"]:
                 continue
             want = sum(nox[i][p["year"]] for i in footprint(rid, p["year"])) / 1000
             check("period total", abs(want - reported) <= 0.051, (fid, p["year"], want))
-            check("members add up", abs(sum(m["reported_t"] for m in p["members"]) - reported) < 0.6,
-                  (fid, p["year"]))
+            check(
+                "members add up",
+                abs(sum(m["reported_t"] for m in p["members"]) - reported) < 0.6,
+                (fid, p["year"]),
+            )
             head = p
             if o:
                 r = ind.compare(o["value"], o["lo"], o["hi"], reported)
-                same = all(abs(a - p["ratio"][k]) < 0.0101 for a, k in zip(r, ("value", "lo", "hi")))
+                same = all(
+                    abs(a - p["ratio"][k]) < 0.0101
+                    for a, k in zip(r, ("value", "lo", "hi"), strict=False)
+                )
                 check("ratio and interval", same, (fid, p["year"], r))
                 check("period call", r[3] == p["status"], (fid, p["year"]))
             else:
@@ -143,18 +155,28 @@ for f in payload["findings"]:
         check("verdict", f["verdict"] == head["status"], fid)
         n = f["claimed"]["n_facilities"]
         flags = comp["flags"]
-        g = "C" if n > 1 or len(flags) > 1 or f.get("cluster") else "B" if flags or (
-            head["observed"] or {"n_days": 0})["n_days"] < 80 else "A"
+        g = (
+            "C"
+            if n > 1 or len(flags) > 1 or f.get("cluster")
+            else "B"
+            if flags or (head["observed"] or {"n_days": 0})["n_days"] < 80
+            else "A"
+        )
         check("grade", f["grade"] == (g if head["observed"] else None), (fid, g, f["grade"]))
         for w in d["rolling"]:
             a, b = w["start"], w["end"]
             months = (int(b[:4]) - int(a[:4])) * 12 + int(b[5:7]) - int(a[5:7])
             check("rolling window of 12 months", months == 12 and a[8:] == b[8:] == "01", (fid, a))
-            check("rolling number only when passed", (w["value"] is None) == bool(w["gates_failed"]),
-                  (fid, a))
+            check(
+                "rolling number only when passed",
+                (w["value"] is None) == bool(w["gates_failed"]),
+                (fid, a),
+            )
             for p in comp["periods"]:
                 if w["calendar_year"] == p["year"] and p["observed"]:
-                    check("calendar window equals the year", w["value"] == p["observed"]["value"], fid)
+                    check(
+                        "calendar window equals the year", w["value"] == p["observed"]["value"], fid
+                    )
 
 # The register lookup.
 index = json.loads((REG / "index.json").read_text())
@@ -172,8 +194,12 @@ for sid, d in details.items():
     rid = d["register_id"]
     for g in GAS.values():
         raw = kg.get((rid, g), {})
-        check("register series", [x[0] for x in d[g]] == sorted(raw) and all(
-            abs(raw[y] / 1000 - t) <= 0.00051 for y, t in d[g]), (sid, g))
+        check(
+            "register series",
+            [x[0] for x in d[g]] == sorted(raw)
+            and all(abs(raw[y] / 1000 - t) <= 0.00051 for y, t in d[g]),
+            (sid, g),
+        )
         marks = []
         for y in sorted(raw):
             v, others = raw[y] / 1000, [t / 1000 for k, t in raw.items() if k != y]
@@ -185,16 +211,24 @@ for sid, d in details.items():
                     marks.append(y)
             elif v > top[g, d.get("sector")]:
                 marks.append(y)
-        check("unusual flags", (d.get("unusual") or {}).get(g, []) == marks, (d["name"], g, marks,
-              (d.get("unusual") or {}).get(g)))
+        check(
+            "unusual flags",
+            (d.get("unusual") or {}).get(g, []) == marks,
+            (d["name"], g, marks, (d.get("unusual") or {}).get(g)),
+        )
     a = d.get("surroundings")
     if a:
         y, own = max(kg[rid, "nox"]), kg[rid, "nox"][max(kg[rid, "nox"])] / 1000
         inside = footprint(rid, y, chain=False)
         total = sum(nox[i][y] for i in inside) / 1000
-        check("surroundings", a["year"] == y and abs(total - a["footprint_t"]) < 0.06
-              and a["n_others"] == len(inside) - 1 and abs(total - own - a["others_t"]) < 0.06,
-              (sid, total, a))
+        check(
+            "surroundings",
+            a["year"] == y
+            and abs(total - a["footprint_t"]) < 0.06
+            and a["n_others"] == len(inside) - 1
+            and abs(total - own - a["others_t"]) < 0.06,
+            (sid, total, a),
+        )
 print("\nchecks run, problems:")
 for k, n in ran.items():
     print(f"  {n:6} {k}: {len(bad[k])}")

@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """A second implementation of the Pollution Hunter estimate, written from METHODS.md section 3.
 
 Used only by the science audit (docs/science-audit.md). It shares no code with core_math.py:
@@ -42,7 +43,9 @@ def offsets(lat0, lon0, lat, lon):
     p0, p1, dl = math.radians(lat0), np.radians(lat), np.radians(np.asarray(lon) - lon0)
     y = np.sin(dl) * np.cos(p1)
     x = np.cos(p0) * np.sin(p1) - np.sin(p0) * np.cos(p1) * np.cos(dl)
-    d = R_KM * np.arctan2(np.hypot(x, y), np.sin(p0) * np.sin(p1) + np.cos(p0) * np.cos(p1) * np.cos(dl))
+    d = R_KM * np.arctan2(
+        np.hypot(x, y), np.sin(p0) * np.sin(p1) + np.cos(p0) * np.cos(p1) * np.cos(dl)
+    )
     b = np.arctan2(y, x)
     return d * np.sin(b), d * np.cos(b)
 
@@ -158,7 +161,10 @@ def fit(hours, y, starts=None):
     best = None
     for s in starts:
         r = least_squares(
-            lambda p: plume_curve(t, *p) - y / top, s, bounds=(lo, hi), x_scale=[1, 3, 0.5, 0.5, 0.3]
+            lambda p: plume_curve(t, *p) - y / top,
+            s,
+            bounds=(lo, hi),
+            x_scale=[1, 3, 0.5, 0.5, 0.3],
         )
         if best is None or r.cost < best.cost:
             best = r

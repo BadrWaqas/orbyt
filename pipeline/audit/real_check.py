@@ -1,12 +1,13 @@
+# ruff: noqa: E501
 """Atherinolakkos 2024 from its raw patches, with independent.py and with the pipeline."""
 
 import json
 import sys
 from pathlib import Path
 
+import independent as ind
 import numpy as np
 
-import independent as ind
 from orbyt.modules.pollution_hunter import core_math as cm
 
 D = Path(sys.argv[1])
@@ -31,12 +32,18 @@ for name in ("wind-500m.json", "wind.json"):
     print(" max curve diff / peak", np.nanmax(np.abs(ca - cb)) / np.nanmax(cb))
     fa, fb = ind.fit(hours, ca), cm.fit_emg(hours, cb)
     print(" mine", {k: round(v, 4) for k, v in fa.items()}, round(ind.tonnes_per_year(fa["q"]), 1))
-    print(" code", {k: round(v, 4) for k, v in fb.items()},
-          round(cm.nox_tonnes_per_year(fb["q"], 1.38, 1.61), 1))
+    print(
+        " code",
+        {k: round(v, 4) for k, v in fb.items()},
+        round(cm.nox_tonnes_per_year(fb["q"], 1.38, 1.61), 1),
+    )
     rng, bs = np.random.default_rng(12345), []
     for _ in range(1000):
-        f = ind.fit(hours, ind.curve(a[rng.integers(0, len(a), len(a))], hours, left, sp),
-                    [(1, 2, 0.5, 0, 0)])
+        f = ind.fit(
+            hours,
+            ind.curve(a[rng.integers(0, len(a), len(a))], hours, left, sp),
+            [(1, 2, 0.5, 0, 0)],
+        )
         bs.append(ind.tonnes_per_year(f["q"]))
     lo, hi = np.percentile(bs, [2.5, 97.5])
     fa["t"] = ind.tonnes_per_year(fa["q"])

@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Known plumes added to the real 2024 scenes around Atherinolakkos.
 
     PYTHONPATH=.:audit .venv/bin/python audit/injection.py PATCH_DIR LAT LON OUT.jsonl
@@ -13,10 +14,10 @@ import sys
 import warnings
 from pathlib import Path
 
+import independent as ind
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
-import independent as ind
 from orbyt.modules.pollution_hunter import observe
 from orbyt.modules.pollution_hunter.config import load_config
 from orbyt.modules.pollution_hunter.core_math import daily_flux_density
@@ -25,8 +26,11 @@ warnings.simplefilter("ignore", RuntimeWarning)
 D, LAT, LON, OUT = Path(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3]), sys.argv[4]
 CFG = load_config()["observe"]
 T, Y = observe.grid(CFG["travel_hours"]), observe.grid(CFG["crosswind_km"])
-days = [w for w in json.loads((D / "wind-500m.json").read_text())["days"]
-        if w["day"].startswith("2024") and w["speed_ms"] >= 2]
+days = [
+    w
+    for w in json.loads((D / "wind-500m.json").read_text())["days"]
+    if w["day"].startswith("2024") and w["speed_ms"] >= 2
+]
 patch = []
 for w in days:
     z = np.load(D / f"{w['day'].replace('-', '')}_{w['image_id']}.npz")
@@ -38,7 +42,7 @@ def run(where, turn, tonnes, tau, err, seed=0, n_boot=200):
     lat, lon = (float(x) for x in ind.destination(LAT, LON, *where))
     a = math.radians(turn)
     flux = []
-    for w, (f, la, lo) in zip(days, patch):
+    for w, (f, la, lo) in zip(days, patch, strict=False):
         u = w["u_ms"] * math.cos(a) - w["v_ms"] * math.sin(a)
         v = w["u_ms"] * math.sin(a) + w["v_ms"] * math.cos(a)
         e = math.radians(rng.normal(0, err))
@@ -49,11 +53,23 @@ def run(where, turn, tonnes, tau, err, seed=0, n_boot=200):
             p = ind.scene(la, lo, lat, lon, ind.mol_per_second(tonnes), tau, tu, tv)
             g = f + gaussian_filter(p, (2.5 / 3.34, 2.5 / 2.73))
         flux.append(daily_flux_density(g, la, lo, lat, lon, u, v, T, Y))
-    est, gates = observe.run_estimate(np.array(flux), T, Y, [w["speed_ms"] for w in days],
-                                      {**CFG, "n_boot": n_boot})
-    row = dict(where=where, turn=turn, added=tonnes, tau_true=tau, err=err, t=est["nox_t_yr"],
-               lo=est["ci95"][0], hi=est["ci95"][1], tau=est["tau"], t0=est["t0"], r2=est["r2"],
-               gates=gates)
+    est, gates = observe.run_estimate(
+        np.array(flux), T, Y, [w["speed_ms"] for w in days], {**CFG, "n_boot": n_boot}
+    )
+    row = dict(
+        where=where,
+        turn=turn,
+        added=tonnes,
+        tau_true=tau,
+        err=err,
+        t=est["nox_t_yr"],
+        lo=est["ci95"][0],
+        hi=est["ci95"][1],
+        tau=est["tau"],
+        t0=est["t0"],
+        r2=est["r2"],
+        gates=gates,
+    )
     with open(OUT, "a") as fh:
         fh.write(json.dumps(row) + "\n")
 

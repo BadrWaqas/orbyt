@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Which error makes the synthetic lifetime short and the emission high. No noise, one error added
 at a time, three years of 120 days each. Ratios to the truth.
 
@@ -6,10 +7,10 @@ at a time, three years of 120 days each. Ratios to the truth.
 
 import warnings
 
-import numpy as np
-
 import coverage as cov
 import independent as ind
+import numpy as np
+
 from orbyt.modules.pollution_hunter import observe
 
 warnings.simplefilter("ignore", RuntimeWarning)
@@ -26,11 +27,15 @@ for name, change in CASES.items():
     p, q, tau, mine = {**CLEAN, **change}, [], [], []
     for seed in range(3):
         flux, speeds = cov.year(np.random.default_rng(seed), p)
-        est, _ = observe.run_estimate(flux, cov.T, cov.Y, speeds,
-                                      {**cov.CFG, "amf_correction": 1.0, "n_boot": 0})
+        est, _ = observe.run_estimate(
+            flux, cov.T, cov.Y, speeds, {**cov.CFG, "amf_correction": 1.0, "n_boot": 0}
+        )
         q.append(est["nox_t_yr"] / p["size"])
         tau.append(est["tau"] / p["tau"])
         f = ind.fit(cov.T, ind.curve(flux, cov.T, cov.Y, np.mean(speeds)))
         mine.append(ind.tonnes_per_year(f["q"], 1.38, 1.0) / p["size"])
-    print(f"{name:34} emission {np.mean(q):.3f} (second fit {np.mean(mine):.3f}) "
-          f"lifetime {np.mean(tau):.3f}", flush=True)
+    print(
+        f"{name:34} emission {np.mean(q):.3f} (second fit {np.mean(mine):.3f}) "
+        f"lifetime {np.mean(tau):.3f}",
+        flush=True,
+    )
