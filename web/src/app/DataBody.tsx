@@ -7,7 +7,7 @@ const BASE = "/data/v1/pollution-hunter";
 const DOWNLOADS = [
   { href: `${BASE}/findings.csv`, name: "findings.csv", text: "One row per facility, for spreadsheets." },
   { href: `${BASE}/findings.parquet`, name: "findings.parquet", text: "The same rows, for DuckDB, pandas and R." },
-  { href: `${BASE}/findings.json`, name: "findings.json", text: "The file the globe and the leaderboard read." },
+  { href: `${BASE}/findings.json`, name: "findings.json", text: "The file the globe and the results page read." },
   { href: `${BASE}/validation.json`, name: "validation.json", text: "The check against US stack monitors, plant by plant." },
   { href: "/data/v1/manifest.json", name: "manifest.json", text: "Data version, method version and build time." },
 ];

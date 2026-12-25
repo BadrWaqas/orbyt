@@ -113,7 +113,7 @@ export function App() {
   useMonthLink(view === "module", selectedId);
 
   useEffect(() => {
-    const here = inStory ? "Story" : inModule ? "Pollution Hunter" : page ? PAGE_TITLES[page] : null;
+    const here = inStory ? "How it works" : inModule ? "Pollution Hunter" : page ? PAGE_TITLES[page] : null;
     document.title = here ? `${here} | Orbyt Earth` : "Orbyt Earth";
   }, [inModule, inStory, page]);
 

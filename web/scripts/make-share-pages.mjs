@@ -176,8 +176,8 @@ await writeFile(
 // canonical address tells a search engine that they are all copies of it. As <name>.html the host
 // serves them at /<name>, the address the app uses, with no redirect.
 const PAGES = [
-  ["story", "Story", "How a satellite sees the plume of one power station, in five steps over the live globe."],
-  ["leaderboard", "Leaderboard", "Every source checked so far: the reported figure, the satellite-based estimate and the gap with its interval."],
+  ["story", "How it works", "How a satellite sees the plume of one power station, in five steps over the live globe."],
+  ["leaderboard", "Results", "Every site checked so far: the reported figure, the satellite-based estimate and the gap with its interval."],
   ["method", "Method", "How a satellite image becomes an emission estimate, how it is tested and where it falls short."],
   ["data", "Data", "Every number on Orbyt Earth is in a file you can download and check."],
   ["about", "About", homeDescription],

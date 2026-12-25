@@ -9,7 +9,7 @@ import { STANDING_LINE } from "./credits";
 import { DataBody } from "./DataBody";
 import { MethodBody } from "./MethodBody";
 import { Link } from "./Link";
-import type { PageView } from "./route";
+import type { PageView, View } from "./route";
 import { SiteFooter } from "./SiteFooter";
 import { ValidationBody } from "./ValidationBody";
 
@@ -22,13 +22,24 @@ const NearBody = lazy(() => import("../near/NearBody").then((m) => ({ default: m
 export const PAGE_TITLES: Record<PageView, string> = {
   check: "Check a company",
   site: "Site",
-  leaderboard: "Leaderboard",
+  leaderboard: "Results",
   method: "Method",
   validation: "Validation",
   data: "Data",
   about: "About",
   corrections: "Corrections",
   near: "What's near me",
+};
+
+/** Where each page leads next: from reading about the checks to looking one up. */
+const NEXT: Record<Exclude<PageView, "check" | "site">, { to: View; name: string }> = {
+  near: { to: "check", name: "Check a company" },
+  leaderboard: { to: "check", name: "Check a company" },
+  method: { to: "leaderboard", name: "See the results" },
+  validation: { to: "leaderboard", name: "See the results" },
+  data: { to: "module", name: "Explore the globe" },
+  about: { to: "leaderboard", name: "See the results" },
+  corrections: { to: "check", name: "Check a company" },
 };
 
 /** The check and site pages lay themselves out, in web/src/check/. */
@@ -97,8 +108,8 @@ export function Page({ view, findings }: { view: BodyView; findings: FindingsSta
           {view === "leaderboard" ? <Leaderboard findings={findings} /> : BODIES[view]}
         </div>
         <p className="mt-8 flex flex-wrap items-center gap-2">
-          <Link to={view === "near" ? "check" : "module"} className="button-secondary">
-            {view === "near" ? "Check a company" : "Explore the globe"}
+          <Link to={NEXT[view].to} className="button-secondary">
+            {NEXT[view].name}
           </Link>
           <Link to="home" className="text-button nav-link">
             Back to the start

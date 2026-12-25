@@ -11,7 +11,10 @@ export function SiteFooter() {
       <p className="site-footer-line">{STANDING_LINE}</p>
       <p className="site-footer-links">
         <Link to="story" className="page-link">
-          Story
+          How it works
+        </Link>
+        <Link to="method" className="page-link">
+          Method
         </Link>
         <Link to="validation" className="page-link">
           Validation
