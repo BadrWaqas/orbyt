@@ -141,12 +141,16 @@ function instrument() {
 }
 
 const round = (x, d = 0) => Math.round(x * 10 ** d) / 10 ** d;
-const browser = await chromium.launch({
+// A browser for each scene, so one that floods the software renderer does not slow the next.
+let browser = null;
+const launch = () => chromium.launch({
   executablePath: process.env.ORBYT_BROWSER,
   args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 
 async function open(route) {
+  await browser?.close();
+  browser = await launch();
   const context = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   await page.addInitScript(instrument);
@@ -260,7 +264,7 @@ try {
     }
   }
 } finally {
-  await browser.close();
+  await browser?.close();
   server.close();
 }
 const text = JSON.stringify(report, null, 1);
