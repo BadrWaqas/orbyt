@@ -27,4 +27,6 @@ function nameGlobeChunk(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), nameGlobeChunk()],
+  // The licence texts of the packages in the bundle. MIT and BSD ask for them to travel with it.
+  build: { license: { fileName: "software-licences.txt" } },
 });

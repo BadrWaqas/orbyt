@@ -33,6 +33,10 @@ The site shows the credits for the sources in use in the footer of every page, a
 | Carbon Mapper | Methane plume data | Non-commercial and share-alike. Display with attribution, do not rehost bulk data, and do not mix it into the MIT-licensed downloads. | Not used |
 | IMEO Eye on Methane | Methane data | Open. Read and follow the terms of use on the day it is added. | Not used |
 
+## Software in the site
+
+The site bundles open source packages under MIT, BSD, ISC and Apache licences, which ask for their notices to travel with the code. The build writes them to `/software-licences.txt` (`build.license` in `web/vite.config.ts`), and the footer links to it.
+
 ## Fonts in the site report
 
 The PDF report embeds cut-down copies of Mona Sans and Source Serif 4, both under the SIL Open Font License 1.1. That licence reserves the names "Mona" and "Source" for the originals, so the copies in `web/src/report/assets/` carry other names. The licence texts are next to them.
