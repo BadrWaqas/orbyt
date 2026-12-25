@@ -77,6 +77,34 @@ def test_reported_tonnes_reads_the_subject_or_returns_none(tmp_path):
     assert observe.reported_tonnes("ph-eu-y", path) is None
 
 
+def test_an_estimate_is_only_set_against_the_reported_value_of_its_own_year(tmp_path, monkeypatch):
+    path = tmp_path / "findings.json"
+    finding = {
+        "subject": {"id": "ph-us-2167"},
+        "period": {"label": "2024"},
+        "claimed": {"value": 1616.0},
+    }
+    path.write_text(json.dumps({"findings": [finding]}), encoding="utf-8")
+    assert observe.reported_tonnes("ph-us-2167", path, 2024) == 1616.0
+    assert observe.reported_tonnes("ph-us-2167", path, 2023) is None
+
+    monkeypatch.setattr(observe, "REPO_FINDINGS", path)
+    folder = tmp_path / "ph-us-2167"
+    folder.mkdir()
+    doc = {"days": [asdict(day("2023-05-01", 1.0)), asdict(day("2024-05-01", 1.0))]}
+    (folder / "wind-500m.json").write_text(json.dumps(doc), encoding="utf-8")
+
+    def reported(year):
+        out = observe.observe_subject(
+            "ph-us-2167", tmp_path, log=lambda s: None, year=year, level="500m"
+        )
+        return json.loads(out.read_text(encoding="utf-8"))["reported_t_yr"]
+
+    assert reported(2024) == 1616.0
+    assert reported(2023) is None  # the register value of 2024 says nothing about 2023
+    assert reported(None) is None  # two years of days, and one year's total
+
+
 def test_clean_turns_numpy_and_nan_into_json():
     out = observe._clean({"a": np.array([1.0, np.nan]), "b": np.float32(2.0), "c": (np.int64(3),)})
     assert out == {"a": [1.0, None], "b": 2.0, "c": [3]}

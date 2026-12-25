@@ -41,12 +41,21 @@ def grid(spec: dict[str, float]) -> np.ndarray:
     return spec["start"] + spec["step"] * np.arange(n + 1)
 
 
-def reported_tonnes(subject_id: str, path: Path = REPO_FINDINGS) -> float | None:
-    """The register value for the subject from findings.json, or None if it is not there."""
+def reported_tonnes(
+    subject_id: str, path: Path | None = None, year: int | None = None
+) -> float | None:
+    """The register value for the subject from findings.json, or None if it is not there.
+
+    findings.json holds one year per subject. With ``year`` a value for another year is None, so
+    an estimate is never divided by the total of a different year.
+    """
+    path = path or REPO_FINDINGS
     if not path.exists():
         return None
     for f in json.loads(path.read_text(encoding="utf-8"))["findings"]:
         if f["subject"]["id"] == subject_id:
+            if year is not None and f["period"]["label"] != str(year):
+                return None
             return float(f["claimed"]["value"])
     return None
 
@@ -300,6 +309,9 @@ def observe_subject(
     speeds = [d.speed_ms for d in days]
     est, gates = run_estimate(flux, t_hours, yr_km, speeds, cfg)
     profile, hw = profile_of(flux, t_hours, yr_km, speeds)
+    # One calendar year of days can be set against that year's total, several cannot.
+    calendar = {int(w.day[:4]) for w in winds}
+    reported = reported_tonnes(subject_id, year=calendar.pop()) if len(calendar) == 1 else None
     doc = build_document(
         subject,
         days,
@@ -309,7 +321,7 @@ def observe_subject(
         gates,
         t_hours,
         profile,
-        reported_tonnes(subject_id),
+        reported,
         cfg,
         sector_profiles(flux, days, yr_km, hw, cfg["sector_min_days"]),
     )

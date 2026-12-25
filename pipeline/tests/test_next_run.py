@@ -305,7 +305,7 @@ def world(tmp_path, monkeypatch, method):
 
     monkeypatch.setattr(observe, "load_config", load)
     monkeypatch.setattr(windows, "load_config", load)
-    monkeypatch.setattr(observe, "reported_tonnes", lambda i: None)
+    monkeypatch.setattr(observe, "reported_tonnes", lambda i, **k: None)
 
     def flux(subject, days, *a):
         t, yr = observe.grid(fast["travel_hours"]), observe.grid(fast["crosswind_km"])
