@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
-import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
 import type { FindingsState } from "../data/findings";
 import { Leaderboard } from "../panels/Leaderboard";
 import { CorrectionsBody } from "./CorrectionsBody";
@@ -52,18 +51,43 @@ const BODIES: Record<Exclude<BodyView, "leaderboard">, ReactNode> = {
   about: (
     <>
       <p>
-        Orbyt Earth fact-checks the world from space. We compare what facilities report with what
-        satellites measure, and show our working.
+        Large industrial sites in Europe report how much they pollute. Orbyt Earth puts those reports next
+        to estimates made from satellite data, and shows its working.
       </p>
+      <h2>What you can do here</h2>
+      <ul>
+        <li>
+          <Link to="check" className="page-link">Look up a company or site</Link> and see the
+          NO<sub>x</sub> and CO<sub>2</sub> it reported, year by year.
+        </li>
+        <li>
+          <Link to="near" className="page-link">Find the large sites near a town</Link>.
+        </li>
+        <li>
+          <Link to="leaderboard" className="page-link">Read the satellite checks</Link>, including the ones
+          that came out inconclusive.
+        </li>
+      </ul>
       <p>
-        Each module puts an official record next to a satellite measurement and shows the gap on
-        the globe. Pollution Hunter is the first: reported NO<sub>x</sub> emissions next to the
-        NO<sub>2</sub> that Sentinel-5P sees. Five more modules are planned.
+        Only the largest sites that stand on their own can be checked by satellite, so most have their
+        reported figures alone. {STANDING_LINE}
       </p>
-      <p>{STANDING_LINE}</p>
+      <h2>How it was built</h2>
+      <p>
+        A Python pipeline reads the European register, Sentinel-5P satellite images and wind data. It fits a
+        curve to each site&apos;s plume to estimate its NO<sub>x</sub>. The same method was{" "}
+        <Link to="validation" className="page-link">tested at US power plants</Link> that measure
+        their stacks every hour. This site is React and MapLibre, with no server behind it.
+      </p>
       <h2>Who built it</h2>
       <p>Built by Badr Waqas, Data Science student at National College of Ireland.</p>
       <ul className="page-links">
+        <li>
+          Code:{" "}
+          <a className="page-link" href="https://github.com/BadrWaqas/orbyt" target="_blank" rel="noopener noreferrer">
+            github.com/BadrWaqas/orbyt
+          </a>
+        </li>
         <li>
           GitHub:{" "}
           <a className="page-link" href="https://github.com/BadrWaqas" target="_blank" rel="noopener noreferrer">
@@ -77,12 +101,6 @@ const BODIES: Record<Exclude<BodyView, "leaderboard">, ReactNode> = {
           </a>
         </li>
       </ul>
-      <h2>Data</h2>
-      <p>
-        Satellite NO<sub>2</sub>: {NO2_ATTRIBUTION}. Reported emissions: EEA Industrial Reporting
-        database. Base map: OpenStreetMap contributors, through OpenFreeMap. The Earth from
-        orbit: made with Natural Earth. Night lights: NASA Black Marble, from the VIIRS instrument.
-      </p>
     </>
   ),
   corrections: <CorrectionsBody />,
