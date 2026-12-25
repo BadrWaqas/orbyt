@@ -1,8 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties, UIEvent } from "react";
+import type { ComponentType, CSSProperties, UIEvent } from "react";
 
 import { clearDayIndex } from "../data/clearDays";
 import { useFindingDetail, useFindings } from "../data/findings";
+import type { PageEarthProps } from "../earth/PageEarth";
 import { Stars } from "../globe/Stars";
 import { Legend } from "../modules/pollution-hunter/Legend";
 import { plumeClock, plumeFrames } from "../modules/pollution-hunter/plumeClock";
@@ -20,7 +21,7 @@ import { useMonthLink } from "./monthLink";
 import { GlobeNotice, type GlobeFailure } from "./GlobeNotice";
 import { Page, PAGE_TITLES } from "./Page";
 import { SiteNav } from "./SiteNav";
-import { linkedMonth, navigate, selectFacility, useRoute, type PageView } from "./route";
+import { linkedMonth, navigate, selectFacility, useRoute, type PageView, type View } from "./route";
 import type { ChapterView } from "../globe/Globe";
 import { chapters, type ChapterFacts } from "../story/chapters";
 import { Story } from "../story/Story";
@@ -51,6 +52,20 @@ function PageNotLoaded() {
     </p>
   );
 }
+
+/** The Earth's code did not arrive. The pages read as well on black. */
+function NoEarth({ onReady }: { onReady: () => void }) {
+  useEffect(onReady, [onReady]);
+  return null;
+}
+
+/** The Earth beside the pages. Its code comes with the first page that needs it. */
+const PageEarth = lazy<ComponentType<PageEarthProps>>(() =>
+  import("../earth/PageEarth").then(
+    (m) => ({ default: m.PageEarth }),
+    () => ({ default: NoEarth }),
+  ),
+);
 
 const CretePage = lazy(() => import("../crete/CretePage"));
 const CheckPages = lazy(() => import("../check/CheckPages").then((m) => ({ default: m.CheckPages })));
@@ -352,14 +367,28 @@ export function App() {
     "--home-delay": hasLeftHome ? "700ms" : "0ms",
   } as CSSProperties;
 
+  // The Earth beside the pages arrives with the first page and then stays for the visit. Until its
+  // first picture is there the globe of the home screen keeps showing behind the page.
+  const [earthWanted, setEarthWanted] = useState(page !== null);
+  if (page && !earthWanted) setEarthWanted(true);
+  const [trail, setTrail] = useState<{ now: View; before: View | null }>({ now: view, before: null });
+  if (trail.now !== view) setTrail({ now: view, before: trail.now });
+  const [earthReady, setEarthReady] = useState(false);
+  const showEarth = useCallback(() => setEarthReady(true), []);
+
   // A page scrolls under the header, which then gets a ground to stand on. The pages are several
   // components with a scroller each, so the event is caught here on its way down.
   const main = useRef<HTMLElement>(null);
   const noteScroll = useCallback((e: UIEvent<HTMLElement>) => {
     const page = e.target as HTMLElement;
-    if (page.classList.contains("page")) main.current?.toggleAttribute("data-scrolled", page.scrollTop > 4);
+    if (!page.classList.contains("page")) return;
+    main.current?.toggleAttribute("data-scrolled", page.scrollTop > 4);
+    main.current?.querySelector<HTMLElement>(".page-earth")?.style.setProperty("--scrolled", `${Math.min(page.scrollTop, 900)}`);
   }, []);
-  useEffect(() => main.current?.removeAttribute("data-scrolled"), [view]);
+  useEffect(() => {
+    main.current?.removeAttribute("data-scrolled");
+    main.current?.querySelector<HTMLElement>(".page-earth")?.style.setProperty("--scrolled", "0");
+  }, [view]);
 
   // The pages and the story take the focus when they open. The home screen and the module do too
   // when the link that led there is gone, or a visitor on the keyboard would be left nowhere.
@@ -385,6 +414,7 @@ export function App() {
       data-entry={entry === "home" ? "home" : "other"}
       data-panel={shown ? "open" : "closed"}
       data-globe={globeFailure ? "failed" : globeReady ? "ready" : "loading"}
+      data-earth={earthReady ? "ready" : "waiting"}
       data-intro={intro}
       data-intro-runs={introRuns}
     >
@@ -429,6 +459,14 @@ export function App() {
         </Boundary>
       )}
       <OrbitRing half="near" diameter={layout.diameter} />
+
+      {earthWanted && (
+        <Boundary fallback={null}>
+          <Suspense fallback={null}>
+            <PageEarth page={page} fromHome={trail.before === "home"} findings={list} onReady={showEarth} />
+          </Suspense>
+        </Boundary>
+      )}
 
       {!page && (
         <Home

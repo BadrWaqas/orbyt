@@ -3,8 +3,8 @@ import type { ExpressionSpecification, Map as MapLibreMap, StyleSpecification } 
 // The night-side Earth close in (PLAN.md 9.2). Ocean and land are a step bluer and lighter than the
 // --earth-* tokens, which the panel's plume frames are laid over, so they carry on from the picture
 // of the Earth without a jump (docs/globe-look.md).
-const OCEAN = "#06101A";
-const LAND = "#11171E";
+const OCEAN = "#0A1A29";
+const LAND = "#1B232C";
 const BORDER = "#2A3440";
 const LABEL = "#8A94A3";
 const LABEL_MINOR = "#7D8794";

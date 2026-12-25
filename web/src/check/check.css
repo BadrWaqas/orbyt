@@ -4,8 +4,6 @@
 .check-page,
 .site-page {
   scrollbar-gutter: stable;
-  /* No stars behind these pages: a star over the map or a chart would read as a data point. */
-  background: var(--void);
 }
 
 /* ---------------------------------------------------------------- the search page */
@@ -396,15 +394,34 @@
   line-height: 20px;
 }
 
-/* The map of every site. Beside the search on a wide window, not shown on a small one. */
+/* The Earth with every site on it stands beside the search (earth/PageEarth.tsx). Here is only
+   the room it needs and the line that says what the points are. */
 .check-figure {
   display: none;
 }
 
-.check-map {
-  display: block;
-  width: 100%;
-  height: 100%;
+/* On a narrow window the Earth stands above the words. A search puts the words away, so the field
+   and what it found are on the screen together, also with the keyboard up. */
+@media (max-width: 899px) {
+  .check-page {
+    padding-top: 290px;
+  }
+
+  .check-page[data-searching="true"] {
+    padding-top: 232px;
+  }
+
+  .check-page[data-searching="true"] :is(.check-title, .check-intro) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .check-page[data-searching="true"] .check-form {
+    margin-top: 0;
+  }
 }
 
 @media (min-width: 1080px) {
@@ -419,38 +436,25 @@
     top: 0;
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 150px);
+    justify-content: flex-end;
+    height: calc(100dvh - 128px);
     min-height: 420px;
-  }
-
-  .check-map {
-    flex: 1;
-    min-height: 0;
+    pointer-events: none;
   }
 
   .check-figure figcaption {
     margin-top: 12px;
-    text-align: center;
+    text-align: right;
     font-size: 14px;
     line-height: 20px;
-    color: var(--text-2);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .check-map {
-    opacity: 0;
-    transition: opacity 600ms ease-out;
-  }
-
-  .check-map[data-ready="true"] {
-    opacity: 1;
+    color: var(--text);
+    text-shadow: 0 0 6px #000, 0 0 2px #000;
   }
 }
 
 /* ---------------------------------------------------------------- one site */
 .site-column {
-  max-width: 1120px;
+  max-width: 1360px;
   margin: 0 auto;
 }
 

@@ -17,7 +17,7 @@
     "id": "plume",
     "title": "Measured from orbit.",
     "body": "On a clear, windy day the plume of a large power station can show up as a streak downwind of the stack. Stack every clear day of a year with the wind turned the same way and much of the noise cancels: one plume, and a curve that gives an estimate of the emission rate.",
-    "camera": { "center": "showcase", "zoom": 7.5, "pitch": 50, "bearing": -20 },
+    "camera": { "center": "showcase", "zoom": 6.7, "pitch": 45, "bearing": -20 },
     "show": { "markers": true, "facility": "showcase", "time": "annual" }
   },
   {

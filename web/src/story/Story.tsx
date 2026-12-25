@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { Chem } from "../app/Chem";
 import { Link } from "../app/Link";
+import { GapBar } from "../charts/GapBar";
+import { PlumeHero } from "../charts/PlumeHero";
+import { useFindingDetail } from "../data/findings";
 import { formatDay, formatTonnes, ratioText } from "../data/format";
 import type { Finding } from "../data/types";
 import { chapterBody, chapters, type ChapterFacts } from "./chapters";
@@ -47,9 +50,12 @@ function NumberPair({ finding }: { finding: Finding }) {
         </div>
       </div>
       {ratio && (
+        <>
+        <GapBar ratio={ratio} />
         <p className="story-pair-ratio">
           {ratioText(ratio)} once the method&apos;s own error is counted.
         </p>
+        </>
       )}
     </div>
   );
@@ -57,6 +63,8 @@ function NumberPair({ finding }: { finding: Finding }) {
 
 export function Story({ facts, showcase, stillDay, onChapter }: Props) {
   const column = useRef<HTMLDivElement>(null);
+  const detail = useFindingDetail(showcase?.id ?? null);
+  const evidence = detail.status === "ready" ? detail.data.evidence : null;
   const [active, setActive] = useState(0);
   const report = useRef(onChapter);
   report.current = onChapter;
@@ -106,7 +114,19 @@ export function Story({ facts, showcase, stillDay, onChapter }: Props) {
                   The globe holds one day, {formatDay(stillDay)}, picked because its plume is easy to see.
                 </p>
               )}
+              {/* What the chapter describes, as it came out: every clear day of the year on one picture. */}
+              {chapter.id === "plume" && showcase && evidence && (
+                <PlumeHero src={evidence.stack_image} stack={evidence.stack} year={showcase.period.label} />
+              )}
               {chapter.id === "check" && showcase && <NumberPair finding={showcase} />}
+              {i === 0 && (
+                <p className="story-next" aria-hidden="true">
+                  Scroll on
+                  <svg width="14" height="14" viewBox="0 0 14 14">
+                    <path d="M2 4.5l5 5 5-5" />
+                  </svg>
+                </p>
+              )}
               {i === chapters.length - 1 && (
                 <p className="story-actions">
                   <Link to="module" className="button-primary">
