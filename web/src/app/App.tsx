@@ -513,8 +513,9 @@ export function App() {
         <FacilityPicker findings={list} className="facility-picker-key glass" />
       )}
 
+      {/* Between these widths the hero lines reach the legend's corner, so it waits until they are gone. */}
       <Legend
-        visible={no2Visible && inModule && !inStory}
+        visible={no2Visible && inModule && !inStory && (heroHidden || size.width < 1024 || size.width >= 1400)}
         site={site && sitePlumeShown ? { frames: site.frames, fullScale: site.fullScale } : null}
       />
 
