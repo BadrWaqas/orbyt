@@ -47,9 +47,14 @@ function Summary({ data, points }: { data: ValidationPayload; points: PlottedEst
   const sites = new Set(points.map((p) => p.row.subject_id)).size;
   const bias = isolated ? Math.round(isolated.bias_pct) : 0;
   return (
+    <>
     <p>
       US power plants measure the NO<sub>x</sub> in their stacks every hour, so they are a test with a
-      known answer. We ran the method at {data.n_sites} such sites for {data.years.join(" and ")}.
+      known answer. The result supports the method for large, isolated sources. It says little about small
+      or crowded ones.
+    </p>
+    <p>
+      We ran the method at {data.n_sites} such sites for {data.years.join(" and ")}.
       That makes {data.estimates.length} satellite-based estimates, and {points.length} passed every
       quality check.{" "}
       {isolated && (
@@ -61,9 +66,9 @@ function Summary({ data, points }: { data: ValidationPayload; points: PlottedEst
           the monitors.{" "}
         </>
       )}
-      It is a small sample: the {points.length} come from {sites} plants. It supports the method for
-      large, isolated sources and says little about small or crowded ones.
+      It is a small sample: the {points.length} come from {sites} plants.
     </p>
+    </>
   );
 }
 
