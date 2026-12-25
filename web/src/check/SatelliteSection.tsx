@@ -190,10 +190,10 @@ function NoCheck({ site, detail }: { site: RegisterSite; detail: RegisterDetail 
           <p className="check-lead">Too small for this satellite method</p>
           {around && (
             <>
-              <SizeBar value={around.footprint_t} limit={around.min_reliable_t} />
+              <SizeBar value={around.footprint_t} limit={around.min_reliable_t} withinKm={around.n_others > 0 ? around.footprint_km : null} />
               <p>
                 {around.n_others > 0
-                  ? `This site and the ${around.n_others} other register ${around.n_others === 1 ? "site" : "sites"} within ${around.footprint_km} km reported ${formatTonnes(around.footprint_t)} t of `
+                  ? `This site and ${around.n_others} other register ${around.n_others === 1 ? "site" : "sites"} within ${around.footprint_km} km reported ${formatTonnes(around.footprint_t)} t of `
                   : `This site reported ${formatTonnes(around.footprint_t)} t of `}
                 <Nox /> for {around.year}
                 {around.n_others === 0 && `, and no other register site within ${around.footprint_km} km reported any`}. In
@@ -247,15 +247,17 @@ function NoCheck({ site, detail }: { site: RegisterSite; detail: RegisterDetail 
 }
 
 /** How the reported NOx compares with the size the method needs. A bar with one mark. */
-function SizeBar({ value, limit }: { value: number; limit: number }) {
+function SizeBar({ value, limit, withinKm }: { value: number; limit: number; withinKm: number | null }) {
   const share = Math.min(value / limit, 1) * 100;
   return (
-    <div className="check-size" role="img" aria-label={`${formatTonnes(value)} t of the ${formatTonnes(limit)} t needed`}>
+    <div className="check-size" role="img" aria-label={`${formatTonnes(value)} t reported${withinKm === null ? "" : ` within ${withinKm} km`}, of the ${formatTonnes(limit)} t needed`}>
       <div className="check-size-track">
         <span style={{ width: `max(3px, ${share}%)` }} />
       </div>
       <p className="axis-text" aria-hidden="true">
-        <span>{formatTonnes(value)} t reported</span>
+        <span>
+          {formatTonnes(value)} t reported{withinKm !== null && ` within ${withinKm} km`}
+        </span>
         <span>about {formatTonnes(limit)} t needed</span>
       </p>
     </div>
