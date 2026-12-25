@@ -49,7 +49,7 @@ Less work for the phone, with the same picture. Raw numbers: `round-two.json`, f
 
 JavaScript on a globe route is 542 KB, from 603 in v1 and 588 in main. A link straight to a facility is left out: how many map tiles it loads depends on how fast the machine draws. The base map's own tiles are blocked on this machine, so its bytes, draw calls and triangles are in none of these numbers.
 
-**When each data file loads now.** `findings.json` (24 KB) with the globe, or on the leaderboard, check, site, near and method pages. `layers.json` with the globe only. A facility's detail when it opens. The register index (118 KB) on `/near`, or when the search on `/check` is used. The towns (277 KB) on `/near`. Each file is asked for once a visit, where v1 asked for some of them twice at the same time. About and Corrections load no data at all.
+**When each data file loads now.** `findings.json` (24 KB) with the globe, or on the leaderboard, check, site, near and method pages. `layers.json` with the globe only. A facility's detail when it opens. The register index (118 KB) on `/near`, or when the search on `/check` is used (since the page Earth: shortly after `/check` opens, so its row above is about 118 KB low). The towns (277 KB) on `/near`. Each file is asked for once a visit, where v1 asked for some of them twice at the same time. About and Corrections load no data at all.
 
 ## What changed
 

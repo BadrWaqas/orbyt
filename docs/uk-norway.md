@@ -63,7 +63,7 @@ No page reads `register-uk/` yet. That is left until the first run has been chec
 
 1. `web/src/data/register.ts` to load both lookups and keep a source on each site.
 2. The site page, the PDF report and the near me page to name the UK register, not the EU one, for UK sites.
-3. New wording wherever the site says the UK is not included: `check/CheckPage.tsx`, `check/NotFound.tsx`, `check/SiteMap.tsx`, `check/search.ts`.
+3. New wording wherever the site says the UK is not included: `check/CheckPage.tsx`, `check/NotFound.tsx`, `check/search.ts`.
 4. The credit in `web/src/app/credits.ts`, and the row in `DATA_LICENSES.md` moved to "in use".
 
 ## Other UK sources, not recommended

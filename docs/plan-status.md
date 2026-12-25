@@ -29,7 +29,7 @@ Every task of PLAN.md section 6 checked against the code and the published data,
 | M0.3 Web stack, tokens, fonts | Done | `web/package.json`, `design/tokens.css`, both fonts self-hosted through fontsource |
 | M0.4 Globe | Done | `globe/Globe.tsx`, `globe/style.ts`. Turning stops on first touch in the module |
 | M0.5 Cloudflare Pages | Done | Live address in README. The Pages settings and preview deployments cannot be checked from the repo |
-| M0.6 CI | Done | `.github/workflows/ci.yml`: ruff, pytest, tsc, build |
+| M0.6 CI | Done | `.github/workflows/ci.yml`: ruff, pytest, tsc, web tests, build |
 | M1.1 Earth Engine project | Done | Recorded in decisions, M1.1. Not checkable from the repo |
 | M1.2 Annual mean NO2 | Done | `sources/gee.py`, `tests/test_gee.py` |
 | M1.3 NO2 tiles | Done | `layers.py`, `tiles/no2/2024`, later finer over Europe |
@@ -63,7 +63,7 @@ Every task of PLAN.md section 6 checked against the code and the published data,
 | M6.2 Monthly NO2 layers | Changed | 52 months, July 2022 to October 2026, as PNG tiles. No R2 or PMTiles (decisions, M6.2) |
 | M6.3 Time rail | Done | `TimeRail.tsx`, `timePlayer.ts` |
 | M6.4 Leaderboard | Done | Three filters, sorted by the lower bound |
-| M6.5 Share pages and cards | Done | 316 pages at build time, 317 pictures. The text under the links is current and tested. The committed pictures were last drawn on 20 November and still say "No estimate yet" until they are drawn again |
+| M6.5 Share pages and cards | Done | 316 pages at build time, 317 pictures, drawn again on 25 December. Every site page and five other pages have a picture made in the build (`docs/share-cards.md`) |
 | M6.6 Mobile sheet | Done | `SheetHandle.tsx`, three snap points |
 | M6.7 Method drawer and page | Done | `MethodDrawer.tsx`, `MethodDiagrams.tsx`: five steps, each with a small diagram from the open facility's own data, for all 6 facilities with an estimate |
 | M6.8 /data page | Done | `DataBody.tsx`, CSV, Parquet, JSON, field list |
@@ -103,10 +103,10 @@ Every task of PLAN.md section 6 checked against the code and the published data,
 | 4.9 V4 sensitivity | Partly. Wind level done on all plants and it misses the 15% mark (77% move more). Fan width and window length were only tried on Belchatow. Needs the raw data |
 | 4.9 V5 Europe sanity | Cannot be judged. Only 2 European estimates stand next to a reported figure, and a rank correlation of 2 says nothing |
 | 5 repo | Added now: `orbyt/cli.py` (standard library, not Typer). Not built: `core/module.py`, `core/store.py`, `sources/beirle.py`, a real `_template/`, Makefile (changed), `pipeline.yml` (after launch) |
-| 7.2 rules | In the panel: what could explain a gap, the site flags, other facilities in the footprint, data version, date and a corrections link. US test sites say "stack monitors" where they said "reported". Still open: the home and globe views show no contact address or standing line of their own |
+| 7.2 rules | In the panel: what could explain a gap, the site flags, other facilities in the footprint, data version, date and a corrections link. US test sites say "stack monitors" where they said "reported". The home screen carries the standing line. Still open: no contact address on the home and globe views, and no standing line on the globe |
 | 9.6 components | EstimateSeries was missing and is added. Still open: marker rings do not take the verdict colour, no module switcher inside the globe view |
 | 9.8 charts | The new scatter and series have hover values and tables |
-| 9.10 access | Findings are reachable by keyboard through the leaderboard. Markers cannot be tabbed through on the globe. Under reduced motion the story holds one clear day, named in the text. Data requests give up after 20 seconds without data, and turning a phone refits the globe. Frame rate is under budget |
+| 9.10 access | Findings are reachable by keyboard through the results page and a list on the globe that Tab opens. Markers cannot be tabbed through on the globe. Under reduced motion the story holds one clear day, named in the text. Data requests give up after 20 seconds without data, and turning a phone refits the globe. Frame rate is under budget |
 
 ## Needs a decision or an action from Badr
 
@@ -115,6 +115,5 @@ Ten points with options and a recommendation, most important first: [owner-decis
 ## Still open, small, and not waiting for a decision
 
 - Run on the laptop: fan width and window length for V4, and a time limit on Earth Engine calls in `extract.py`, which cannot be tried without an account.
-- Draw the share pictures again (M6.5 above).
-- A contact line on the home and globe views, and the register's own name beside short names on the leaderboard and the share cards.
+- A contact address on the home and globe views, and the register's own name beside short names on the leaderboard and the share cards.
 - If a month is ever missing, the time rail's arrow key cannot step over it. None is missing today.
