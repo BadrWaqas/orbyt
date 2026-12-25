@@ -60,10 +60,73 @@ Years 2023 and 2024, so 18 estimates. At the US rate 1 or 2 of them pass, and no
 
 Cheaper ways to more European content:
 
-- **Melilla.** Its 2024 estimate already passes every gate, and so does the 2025 window. Only the register row is missing. The next EEA release may bring it, with no satellite work at all.
-- **The United Kingdom.** It left the EEA register after 2019, so none of its plants has been scored. The UK loader (`docs/uk-norway.md`) has not read a real file yet.
+- **Melilla.** Its 2024 estimate passes every gate and has no register value to be compared with. See "Is there a third European result already?" below.
+- **The United Kingdom.** Probably little: see "What the UK could add" below. The UK loader (`docs/uk-norway.md`) has not read a real file yet.
 
 Not covered: footprints that reached 6,000 t in 2023 only. Their hotspot check needs the NO2 map, which is on the laptop. The 2023 isolated ones were already searched by `eu_set.py`.
+
+## Is there a third European result already?
+
+**No.** Checked on 25 December 2026. Under the published rules the site shows everything it may. Nothing on the site changed.
+
+**Melilla.** The missing figure is the plant's reported NOx for 2024.
+
+- The EEA v16 air release file has no 2024 row for CENTRAL DIESEL DE MELILLA (`ES.CAED/006240000.FACILITY`), for any gas. The last rows are for 2023, with NOx at 3,100,000 kg (3,100 t). Spain did report 2024, with 184 NOx sites.
+- It is not a mismatch. The file has no other site within about 50 km in any year, no other id or name for this plant, and no withheld Spanish value in 2024. The unit is kilograms in every year. The warehouse and the register lookup hold the same series.
+- 2017 is missing in the same way, for every gas, and is still missing in v16. So a later release may never fill 2024.
+- 2023 has a register value, but its estimate fails the lifetime gate: 9.9 h against a limit of 8 h.
+- The verdict belongs to the newest year with a register value (`core/verdict.py`, decisions.md M5.3). That is 2023, so "inconclusive" is right. The 2024 period is "unpaired" in the detail file, with its 4,694 t (3,663 to 6,494) and no ratio.
+- Setting 2024 against the 3,100 t of 2023 would mix two years. The rules do not allow it.
+- If a 2024 value arrives, anything from about 1,630 to 13,500 t gives "consistent with reported". Outside that the verdict stays "inconclusive", because one year alone cannot be "higher" or "lower". It takes the new register file, `eu_set` and `compare`, with the estimates that are on the laptop.
+
+**The other 12.** All fail at least one gate in 2024, the year their verdict is about. Gates: fit r2 0.85 or more, start within 0.5 h, lifetime 1 to 8 h, signal 3 or more.
+
+| Site | 2024 fails | 2023 fails | Of the 2024 failures, passed in another year |
+|---|---|---|---|
+| Polaniec | fit, start, lifetime, signal | lifetime | fit, start, signal in 2023; lifetime in 2025 |
+| Maritsa East 2 | start, lifetime | start, signal | lifetime in 2023 |
+| Aalborg Portland | fit, start, signal | fit, start, signal | signal in 2025 |
+| Thira | fit, lifetime | fit, lifetime | none |
+| Karsy (Ozarow) | fit, start, lifetime, signal | fit, lifetime, signal | start in 2023 and 2025 |
+| Dan F, Esbjerg | fit, start, signal | fit, signal | start in 2023 |
+| Eemshaven | fit, lifetime, signal | fit, start, signal | lifetime in 2023 |
+| **Tornio** | fit, signal | **none** | **both in 2023** |
+| Figueira da Foz | start, lifetime | start, lifetime | none |
+| Lappeenranta | fit, lifetime, signal | fit, lifetime, signal | none |
+| Auvere | fit, start, lifetime, signal | fit, start, lifetime, signal | lifetime in 2025 |
+| Marinha Grande | start, lifetime | start, lifetime | none |
+
+- **Tornio is the only one of the 12 with a calendar year that passes every gate.** 2023: 6,053 t (3,741 to 11,314, 74 days) against 2,001 t, ratio 3.02 (1.16 to 7.90), which the rules call "consistent" for that year. The register also has 2024, and 2024 fails, so the verdict is "inconclusive". Showing 2023 instead would be choosing the year for its result.
+- Passing one gate in one year and another gate in another year is not a pass. All five must pass in the same year.
+- **By how much is known for Auvere only.** 2024: r2 0.59, start 1.50 h (the edge of the allowed range), lifetime 12.0 h (the edge), signal 1.3. 2023: 0.79, 1.50 h, 12.0 h, 1.4. The published files name the failed gates and leave out the values. For the other 11 the values are in the estimate files on the laptop. This prints them, from the `pipeline` folder:
+
+```powershell
+uv run python -c "import json,pathlib;[print(p.parent.name,p.name[9:13],'r2 %.2f start %.2f lifetime %.1f signal %.1f'%(f['r2'],f['t0'],f['tau'],o['nox_t_yr']*3.92/(o['hi']-o['lo'])),e['gates_failed']) for p in sorted(pathlib.Path('../data/interim').glob('ph-eu-*/estimate-202[34]-500m.json')) for e in [json.loads(p.read_text(encoding='utf-8'))] for f,o in [(e['profile']['fit'],e['observed'])]]"
+```
+
+**For the owner, not needed for the next run.**
+
+- PLAN.md 1.6 likes the idea of showing an estimate for a year the register does not have yet. The decision of 16 November (docs/decisions.md, "Estimate over time") keeps such numbers off the site where the verdict year has none. Changing that would add a number, not a verdict, and today it would touch Melilla only (2024: 4,694 t, 2025: 3,925 t). It would be a new rule made after seeing its one result.
+- PLAN.md 1.7 says no calendar year with a register value passes every gate at the 13. Tornio 2023 does.
+- METHODS.md and the method page do not say that a verdict is about the newest year the register covers. They should.
+
+## What the UK could add
+
+**Probably no plant of 6,000 t or more, and at most a handful of smaller ones.** The newest UK figures in the repository are the EEA ones for 2019. Read with the same rules, 20 UK footprints had 2,000 t or more.
+
+| UK footprints, 2019 | Number | Which |
+|---|---|---|
+| 6,000 t or more | 3 | Drax 30,083 t, Stanlow 12,090 t, Cottam 7,514 t |
+| of these, passing sources and both city checks | 0 | Drax fails `city_far` (Leeds, 37 km), Stanlow both city checks, Cottam `sources` and `city_far` |
+| 2,000 to 6,000 t, passing the same three checks | 4 | Pembroke 3,639 t, Britannia 3,614 t and Foinaven 3,295 t (both offshore), Lerwick 2,020 t |
+
+- **Four is an upper limit for the three checks as run.** The hotspot check needs the NO2 map, which is on the laptop. It can only remove sites.
+- **The city list here is a stand-in**, the GeoNames towns of the site and not the Natural Earth list of the rule. On 90 footprints of the stored 2024 table it never flagged `city_far` wrongly and missed 11, so the zero at 6,000 t or more holds. For `city_near` it missed 7 and flagged 2 wrongly. Port Talbot (5,093 t) and Fawley (3,890 t) fail only that one, so they need the real list.
+- In 2017 and 2018 the only footprint of 6,000 t or more that passes the three checks is Alba Northern, offshore, in 2018. It reported 9,350 t that year and 344 t in the years before and after, which looks like a data error.
+- Under 6,000 t, 5 of 33 isolated estimates passed the gates. Four sites over two years would give about one pass. Offshore platforms and Shetland were not part of any test of the method.
+- 2019 is old. Plants have closed since, so only the Defra file can say who qualifies in 2023 and 2024.
+
+So load the UK register for the site lookup, not in the hope of more satellite results.
 
 ## More US plants, to test the 40%
 
