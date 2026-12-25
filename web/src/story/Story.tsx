@@ -108,6 +108,9 @@ export function Story({ facts, showcase, onChapter }: Props) {
                   <Link to="leaderboard" className="text-button nav-link">
                     See every check
                   </Link>
+                  <Link to="crete" className="text-button nav-link">
+                    Read: the plume that disappeared
+                  </Link>
                 </p>
               )}
             </div>
