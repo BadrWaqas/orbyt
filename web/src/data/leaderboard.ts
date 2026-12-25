@@ -26,10 +26,14 @@ export function toRow(f: Finding): Row | null {
   return null;
 }
 
-/** Most cautious reading first: the lower bound of the ratio (PLAN.md 9.6). */
+/**
+ * European sites first, since they are what the page is about, then the US test sites. In each,
+ * the most cautious reading first: the lower bound of the ratio (PLAN.md 9.6).
+ */
 export function sortRows(rows: Row[]): Row[] {
   const reported = (r: Row) => r.finding.claimed?.value ?? 0;
   return [...rows].sort((a, b) => {
+    if ((a.kind === "test") !== (b.kind === "test")) return a.kind === "test" ? 1 : -1;
     if (a.ratio && b.ratio) return b.ratio.lo - a.ratio.lo;
     if (a.ratio) return -1;
     if (b.ratio) return 1;
