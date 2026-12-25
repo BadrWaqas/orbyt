@@ -402,7 +402,7 @@
 
 /* On a narrow window the Earth stands above the words. A search puts the words away, so the field
    and what it found are on the screen together, also with the keyboard up. */
-@media (max-width: 899px) {
+@media (max-width: 1079px) {
   .check-page {
     padding-top: 290px;
   }

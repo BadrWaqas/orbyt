@@ -34,11 +34,15 @@ main[data-earth="ready"] .page-earth[data-shown="true"] {
 }
 
 /* Titles and text run a little way over its dark side, which steps back for them. */
+.page-earth {
+  --column: max(40px, (100vw - 1360px) / 2); /* where the pages' text starts */
+}
+
 .page-earth[data-layout="corner"] {
   --scrolled: 0;
   translate: 0 calc(var(--scrolled) * -0.55px);
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 46%, #000 68%);
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 46%, #000 68%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.26) calc(var(--column) + 620px), #000 calc(var(--column) + 900px));
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.26) calc(var(--column) + 620px), #000 calc(var(--column) + 900px));
 }
 
 main[data-earth="ready"] .page-earth[data-shown="true"][data-layout="corner"] {
@@ -47,12 +51,12 @@ main[data-earth="ready"] .page-earth[data-shown="true"][data-layout="corner"] {
 
 /* On the search page the Earth is the picture. Only its far edge lies under the words. */
 .page-earth[data-layout="map"] {
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.4) 32%, #000 52%);
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.4) 32%, #000 52%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) calc(var(--column) + 560px), #000 calc(var(--column) + 760px));
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) calc(var(--column) + 560px), #000 calc(var(--column) + 760px));
 }
 
-@media (max-width: 899px) {
-  /* On a phone it stands above the words and goes with them. */
+@media (max-width: 1079px) {
+  /* On a phone or a tablet it stands above the words and goes with them. */
   .page-earth[data-layout="map"] {
     --scrolled: 0;
     translate: 0 calc(var(--scrolled) * -1px);
@@ -64,8 +68,9 @@ main[data-earth="ready"] .page-earth[data-shown="true"][data-layout="corner"] {
     -webkit-mask-image: linear-gradient(#000 150px, transparent 240px);
     mask-image: linear-gradient(#000 150px, transparent 240px);
   }
+}
 
-
+@media (max-width: 899px) {
   .page-earth[data-layout="corner"] {
     -webkit-mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.3) 20%, rgba(0, 0, 0, 0.8) 70%);
     mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.3) 20%, rgba(0, 0, 0, 0.8) 70%);

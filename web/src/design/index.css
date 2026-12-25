@@ -1845,7 +1845,7 @@ main:not([data-view="home"]) .home-planned {
 
 /* The opening paragraph says what the page is, so it is set to be read first. */
 .page-body > p:first-child {
-  max-width: 44em;
+  max-width: 680px;
   font-size: 18px;
   line-height: 28px;
   color: var(--text);
@@ -3088,14 +3088,6 @@ main:not([data-view="home"]) .home-planned {
     min-height: 100dvh;
   }
 
-  .story-card {
-    /* Most cards take about the bottom third. The fourth holds the two numbers under its text,
-       and at 38dvh they were below the fold of a box that did not look like it scrolls. */
-    max-height: 62dvh;
-    overflow-y: auto;
-    scrollbar-width: none;
-  }
-
   .story-hint {
     display: none; /* the card reaches down to where it would stand */
   }
@@ -3162,6 +3154,13 @@ main[data-view="story"] .maplibregl-canvas-container {
 
 .story-card .plume-hero-frame {
   height: 132px;
+}
+
+/* A low window has no room for the bar beside the numbers it draws. */
+@media (max-width: 767px) and (max-height: 820px) {
+  .story-pair .gap-bar {
+    display: none;
+  }
 }
 
 /* The card says what the bar shows in its own words. */

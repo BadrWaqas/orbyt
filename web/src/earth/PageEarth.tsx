@@ -22,7 +22,7 @@ const WAIT_FOR_SHARP_MS = 1200;
 const LATEST_MS = 2500; // on a slow connection the page goes to black after this and gets its Earth later
 const WIDE_FROM_PX = 900;
 const SIDE_FROM_PX = 1180;
-export const MAP_FROM_PX = 1080;
+const MAP_FROM_PX = 1080;
 const MOST_ZOOM = 3.4;
 
 /** What each page turns the Earth to. A page can ask for something closer (scene.ts). */
@@ -47,10 +47,11 @@ interface Size {
 function viewOf(scene: EarthScene, { width: w, height: h }: Size): View {
   const wide = w >= WIDE_FROM_PX;
   if (scene.layout === "map") {
-    const base: View = wide
+    const beside = w >= MAP_FROM_PX; // else above the words
+    const base: View = beside
       ? { cx: 0.755 * w, cy: 0.52 * h, radius: Math.min(0.68 * h, 0.44 * w), lon: scene.lon, lat: scene.lat }
       : { cx: 0.5 * w, cy: 178, radius: Math.min(0.72 * w, 340), lon: scene.lon, lat: scene.lat };
-    return scene.frame?.length ? zoomed(base, scene.frame, wide ? 0.2 * w : 0.42 * w, wide ? 0.33 * h : 80) : base;
+    return scene.frame?.length ? zoomed(base, scene.frame, beside ? 0.2 * w : 0.42 * w, beside ? 0.33 * h : 80) : base;
   }
   if (scene.layout === "side" && w >= SIDE_FROM_PX) {
     return { cx: 0.755 * w, cy: 0.5 * h, radius: Math.min(0.37 * h, 0.21 * w), ...facing(scene.lon, scene.lat, 0) };

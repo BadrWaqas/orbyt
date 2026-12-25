@@ -36,7 +36,7 @@ const heading = (page, name) => page.getByRole("heading", { level: 1, name, exac
 const panel = (page, name = NAME) => page.getByRole("complementary", { name: `Facility: ${name}` });
 /** Opens the example from the list of facilities, which shows itself to the keyboard. */
 async function pick(page) {
-  await page.getByLabel("Site", { exact: true }).selectOption(showcase);
+  await page.getByRole("combobox", { name: "Site", exact: true }).selectOption(showcase);
   await page.getByRole("button", { name: "Open", exact: true }).press("Enter");
 }
 const ready = (page) => page.locator("main[data-globe=ready]").waitFor();
@@ -44,7 +44,7 @@ const ready = (page) => page.locator("main[data-globe=ready]").waitFor();
 /** Every address of the site, and what shows that it has arrived. */
 const PAGES = [
   ["/", (page) => page.locator(".home-check[data-ready]").waitFor()],
-  ["/explore", (page) => page.getByLabel("Site", { exact: true }).waitFor({ state: "attached" })],
+  ["/explore", (page) => page.getByRole("combobox", { name: "Site", exact: true }).waitFor({ state: "attached" })],
   [FACILITY, (page) => panel(page).getByRole("group", { name: "Show as" }).waitFor()],
   ["/story", (page) => page.locator(".story-pair").waitFor()],
   ["/check", (page) => heading(page, "Check a company")],
