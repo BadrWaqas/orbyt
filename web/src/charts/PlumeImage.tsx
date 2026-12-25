@@ -74,7 +74,7 @@ export function PlumeImage({ src, stack, times, year }: Props) {
               <line x1={x(0)} x2={x(0)} y1={y(0) - 14} y2={y(0) - 8} />
               <line x1={x(0)} x2={x(0)} y1={y(0) + 8} y2={y(0) + 14} />
             </g>
-            <text x={x(0)} y={y(0) - 22} textAnchor="middle" className="chart-axis">
+            <text x={x(0)} y={y(0) - 22} textAnchor="middle" className="chart-axis chart-axis-on-plume">
               source
             </text>
 

@@ -799,6 +799,15 @@ sub {
   fill: var(--text-3);
 }
 
+/* A word on the plume image itself, which is white in the middle. */
+.chart-axis-on-plume {
+  fill: var(--text);
+  stroke: var(--void);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
 .chart-value {
   font-family: var(--family-record);
   font-size: 13px;
