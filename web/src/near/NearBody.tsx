@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { useFindings } from "../data/findings";
+import { useRoute } from "../app/route";
 import { SiteLink } from "../check/SiteLink";
 import { Co2, Co2Note, Nox } from "../check/gas";
 import { cityName, compassWord, countryName, formatTonnes } from "../data/format";
@@ -448,16 +449,13 @@ export function NearBody() {
     };
   }, [attempt]);
 
-  // Back and Forward. A position is never in the address, so an entry without a town is the
-  // empty page.
+  // Back, Forward and the header's own link to this page. A position is never in the address, so
+  // an entry without a town is the empty page.
+  const route = useRoute();
   useEffect(() => {
-    const read = () => {
-      setDevice(deviceFromEntry());
-      setAddress(readAddress(window.location.search));
-    };
-    window.addEventListener("popstate", read);
-    return () => window.removeEventListener("popstate", read);
-  }, []);
+    setDevice(deviceFromEntry());
+    setAddress(readAddress(window.location.search));
+  }, [route]);
 
   const go = useCallback((next: NearAddress, how: "push" | "replace", entry: typeof DEVICE_ENTRY | null = null) => {
     const href = hrefOf(next);
