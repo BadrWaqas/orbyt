@@ -58,7 +58,6 @@ def run_subject(
 ) -> dict[str, int]:
     cfg = load_config()
     first_day = date.fromisoformat(cfg["europe"]["first_day"])
-    years = cfg["europe"]["register_years"]
     subject = extract.load_subject(subject_id)
     log(f"{subject_id}: {ascii(subject.name)} at {subject.lat:.3f}, {subject.lon:.3f}")
     t0 = time.time()
@@ -81,7 +80,16 @@ def run_subject(
         # The 500 m wind comes from the regional files of era5_levels --eu-region only, so a
         # day those files do not hold gets no wind instead of a slow request of its own.
         era5_levels.winds_500m(subject_id, out_dir, log=log, region_only=True)
-    for y in years:
+    summary = estimate_subject(subject_id, out_dir, log=log)
+    log(f"{subject_id}: rolling {summary}, {round(time.time() - t0)} s")
+    return summary
+
+
+def estimate_subject(subject_id: str, out_dir: Path, log=print) -> dict[str, int]:
+    """Every estimate of a subject from its cached patches and winds. No network."""
+    cfg = load_config()
+    first_day = date.fromisoformat(cfg["europe"]["first_day"])
+    for y in cfg["europe"]["register_years"]:
         path = out_dir / subject_id / observe.estimate_name(y)
         if path.exists():
             log(f"{subject_id}: {path.name} exists, kept")
@@ -99,13 +107,12 @@ def run_subject(
             }
         )
     winds = era5.read_winds(era5.wind_path(out_dir, subject_id))
-    data_end = max(date.fromisoformat(w.day) for w in winds)
+    data_end = windows.data_end(out_dir, subject_id, winds)
     wins = windows.rolling_windows(first_day, data_end, cfg["europe"]["window_months"])
     doc = windows.estimate_windows(subject_id, wins, out_dir, log=log)
     windows.write_rolling(doc, out_dir)
     summary = windows.summarise(doc)
     _log({"subject_id": subject_id, "step": "rolling", "data_end": data_end.isoformat(), **summary})
-    log(f"{subject_id}: rolling {summary}, {round(time.time() - t0)} s")
     return summary
 
 

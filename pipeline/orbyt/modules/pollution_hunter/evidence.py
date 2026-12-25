@@ -30,7 +30,13 @@ from orbyt.modules.pollution_hunter import detect, extract
 from orbyt.modules.pollution_hunter.config import load_config
 from orbyt.modules.pollution_hunter.core_math import fan_half_width, rotate_scene
 from orbyt.modules.pollution_hunter.layers import RAMP
-from orbyt.modules.pollution_hunter.observe import daily_fluxes, estimate_name, grid, select_days
+from orbyt.modules.pollution_hunter.observe import (
+    daily_fluxes,
+    drop_blind_days,
+    estimate_name,
+    grid,
+    select_days,
+)
 from orbyt.sources import era5
 
 WEB_PUBLIC = extract.gee.REPO_ROOT / "web" / "public"
@@ -379,11 +385,12 @@ def publish_subject(
     if len(years) != 1:
         raise SystemExit(f"days span {sorted(years)}, one calendar year expected")
     year = years.pop()
-    speeds = [float(d.speed_ms) for d in days]
     t_hours, yr_km = grid(cfg["travel_hours"]), grid(cfg["crosswind_km"])
 
     img_dir = web_public / "img" / "ph" / subject_id
     flux = daily_fluxes(subject, days, patch_dir, t_hours, yr_km, cfg)
+    days, flux, _ = drop_blind_days(days, flux)
+    speeds = [float(d.speed_ms) for d in days]
     stack = render_stack(
         img_dir / f"stack-{year}.webp",
         stack_enhancement(flux, speeds, ecfg["stack"]["min_days_frac"]),

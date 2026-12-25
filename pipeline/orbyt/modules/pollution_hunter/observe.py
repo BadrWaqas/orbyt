@@ -19,7 +19,7 @@ import numpy as np
 
 from orbyt.core.verdict import sigma_boot
 from orbyt.modules.pollution_hunter import extract
-from orbyt.modules.pollution_hunter.config import load_config, wind_level
+from orbyt.modules.pollution_hunter.config import load_config, method_rules, wind_level
 from orbyt.modules.pollution_hunter.core_math import (
     daily_flux_density,
     emg,
@@ -92,6 +92,24 @@ def daily_fluxes(
             )
         )
     return np.array(out) if out else np.empty((0, len(yr_km), len(t_hours)))
+
+
+def drop_blind_days(
+    days: list[era5.DayWind], flux: np.ndarray, count_blind: bool | None = None
+) -> tuple[list[era5.DayWind], np.ndarray, int]:
+    """The days with a reading, their flux, and how many were left out (method 1.3).
+
+    A blind day has no finite value in the whole flux slice: clouds or gaps hid the source or the
+    background, so the day adds nothing to the curve. Up to method 1.2 it still counted in the
+    days used, in the 40 day gate, in the mean wind of the fan and in the bootstrap draws.
+    """
+    if count_blind is None:
+        count_blind = method_rules()["count_blind_days"]
+    if count_blind or not days:
+        return days, flux, 0
+    seen = np.isfinite(flux).any(axis=(1, 2))
+    kept = [d for d, ok in zip(days, seen, strict=True) if ok]
+    return kept, flux[seen], int((~seen).sum())
 
 
 SECTORS = (("N", 315.0, 45.0), ("E", 45.0, 135.0), ("S", 135.0, 225.0), ("W", 225.0, 315.0))
@@ -248,11 +266,12 @@ def estimate_name(
     """``estimate.json`` for all cached days, ``estimate-2024.json`` for one calendar year.
 
     A wind level other than 100 m adds its name: ``estimate-2024-500m.json``. ``level`` defaults
-    to the level the estimates use (``wind.level``).
+    to the level the estimates use (``wind.level``). A method version after 1.2 adds its number,
+    ``estimate-2024-500m-v1.3.json``, so it never writes over the results of an earlier one.
     """
     level = level or wind_level()
     tag = "" if level == "100m" else f"-{level}"
-    return f"{stem}{'' if year is None else f'-{year}'}{tag}{suffix}"
+    return f"{stem}{'' if year is None else f'-{year}'}{tag}{method_rules()['file_tag']}{suffix}"
 
 
 def observe_subject(
@@ -276,6 +295,8 @@ def observe_subject(
     days, dropped = select_days(winds, load_config()["wind"]["min_speed_ms"])
     t_hours, yr_km = grid(cfg["travel_hours"]), grid(cfg["crosswind_km"])
     flux = daily_fluxes(subject, days, patch_dir, t_hours, yr_km, cfg)
+    if not method_rules()["count_blind_days"]:
+        days, flux, dropped["no_reading"] = drop_blind_days(days, flux)
     speeds = [d.speed_ms for d in days]
     est, gates = run_estimate(flux, t_hours, yr_km, speeds, cfg)
     profile, hw = profile_of(flux, t_hours, yr_km, speeds)

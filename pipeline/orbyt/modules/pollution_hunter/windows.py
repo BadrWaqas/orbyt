@@ -14,14 +14,15 @@ a register value, because the register reports calendar years.
 from __future__ import annotations
 
 import json
-from datetime import date
+import re
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from orbyt.modules.pollution_hunter import extract, observe
-from orbyt.modules.pollution_hunter.config import load_config, wind_level
+from orbyt.modules.pollution_hunter.config import load_config, method_rules, wind_level
 from orbyt.sources import era5
 
 MONTHS = 12
@@ -38,6 +39,51 @@ def first_incomplete_month(data_end: date) -> date:
     nxt = date(data_end.year + (data_end.month == 12), data_end.month % 12 + 1, 1)
     last_day_of_month = (nxt - data_end).days == 1
     return nxt if last_day_of_month else date(data_end.year, data_end.month, 1)
+
+
+LISTING = re.compile(r"overpasses_\d{4}-\d{2}-\d{2}_(\d{4}-\d{2}-\d{2})\.json")
+
+
+def _last_image(listing: Path) -> date | None:
+    ops = json.loads(listing.read_text(encoding="utf-8"))["overpasses"]
+    return max((extract.Overpass(**o).day for o in ops), default=None)
+
+
+def newest_image_day(out_dir: Path, subject_id: str) -> date | None:
+    """The newest day on which an image is known to have arrived when this site was listed.
+
+    A cloudy or dark end of a month leaves a site without a clear day, but the month is over all
+    the same. The overpass listings of the other sites show it: an image over any of them in a
+    listing that ended no later than this one had arrived when this one was made. The day is
+    capped at the last day this site was asked for. No network, so a rerun gives the same answer.
+    """
+
+    def end_of(path: Path) -> date | None:
+        m = LISTING.fullmatch(path.name)
+        return date.fromisoformat(m[1]) if m else None
+
+    own = [e for p in (out_dir / subject_id).glob("overpasses_*.json") if (e := end_of(p))]
+    if not own:
+        return None
+    end = max(own)
+    days = [
+        day
+        for p in out_dir.glob("*/overpasses_*.json")
+        if (e := end_of(p)) and e <= end and (day := _last_image(p))
+    ]
+    return min(max(days), end - timedelta(days=1)) if days else None
+
+
+def data_end(out_dir: Path, subject_id: str, winds: list[era5.DayWind]) -> date:
+    """The day the rolling windows of a site are cut at, by the rule of the method version.
+
+    Up to 1.2 this is the site's own last clear day, which cost 8 of the 15 European subjects
+    their last one or two windows (docs/audit-pipeline.md, finding 5).
+    """
+    last_clear = max(date.fromisoformat(w.day) for w in winds)
+    if method_rules()["windows_end"] == "last_clear_day":
+        return last_clear
+    return max(last_clear, newest_image_day(out_dir, subject_id) or last_clear)
 
 
 def rolling_windows(
@@ -86,6 +132,8 @@ def estimate_windows(
     kept, dropped = observe.select_days(winds, cfg["wind"]["min_speed_ms"])
     t_hours, yr_km = observe.grid(ocfg["travel_hours"]), observe.grid(ocfg["crosswind_km"])
     flux = observe.daily_fluxes(subject, kept, out_dir / subject_id, t_hours, yr_km, ocfg)
+    if not method_rules()["count_blind_days"]:
+        kept, flux, dropped["no_reading"] = observe.drop_blind_days(kept, flux)
     log(f"{subject_id}: flux of {len(kept)} usable days of {len(winds)} cached ({dropped})")
     rows = []
     for start, end in windows:
@@ -130,7 +178,8 @@ def estimate_windows(
 
 def rolling_name(level: str | None = None) -> str:
     level = level or wind_level()
-    return "rolling.json" if level == "100m" else f"rolling-{level}.json"
+    tag = "" if level == "100m" else f"-{level}"
+    return f"rolling{tag}{method_rules()['file_tag']}.json"
 
 
 def write_rolling(doc: dict[str, Any], out_dir: Path | None = None) -> Path:

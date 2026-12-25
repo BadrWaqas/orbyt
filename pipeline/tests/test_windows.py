@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import date
+import json
+from datetime import date, datetime
 
 from orbyt.modules.pollution_hunter import windows
+from orbyt.sources.era5 import DayWind
 
 
 def test_add_months_crosses_years_both_ways():
@@ -51,3 +53,47 @@ def test_passing_needs_an_estimate_and_no_failed_gate():
     assert windows.passing(ok)
     assert not windows.passing({"nox_t_yr": 5000.0, "gates_failed": ["poor_fit"]})
     assert not windows.passing({"nox_t_yr": None, "gates_failed": ["no_fit"]})
+
+
+def _listing(folder, end, *days):
+    ops = [
+        {
+            "image_id": d,
+            "start_ms": int(datetime.fromisoformat(f"{d}T11:00:00+00:00").timestamp() * 1000),
+            "end_ms": None,
+            "sza": 40.0,
+            "vza": 10.0,
+            "saa": 180.0,
+            "valid_frac": 1.0,
+        }
+        for d in days
+    ]
+    folder.mkdir(exist_ok=True)
+    path = folder / f"overpasses_2022-07-01_{end}.json"
+    path.write_text(json.dumps({"overpasses": ops}), encoding="utf-8")
+
+
+def _wind(day):
+    return DayWind(day, "img", "", "solar-geometry", "", 3.0, 0.0, 3.0, 270.0)
+
+
+def test_a_cloudy_end_of_month_costs_a_window_up_to_1_2_and_not_in_1_3(tmp_path, method):
+    # The north has no clear day after 18 October, but the south shows the images came in.
+    _listing(tmp_path / "north", "2026-11-06", "2024-05-01", "2026-10-18")
+    _listing(tmp_path / "south", "2026-11-06", "2024-05-01", "2026-11-05")
+    winds = [_wind("2024-05-01"), _wind("2026-10-18")]
+    last = {}
+    for version in ("ph-emg-1.2", "ph-emg-1.3"):
+        method(version)
+        end = windows.data_end(tmp_path, "north", winds)
+        last[version] = windows.rolling_windows(date(2022, 7, 1), end)[-1][1]
+    assert last == {"ph-emg-1.2": date(2026, 10, 1), "ph-emg-1.3": date(2026, 11, 1)}
+
+
+def test_a_later_listing_of_another_site_is_no_proof(tmp_path, method):
+    # The south was listed again later. That says nothing about what had arrived for the north.
+    _listing(tmp_path / "north", "2026-11-06", "2026-10-18")
+    _listing(tmp_path / "south", "2026-12-20", "2026-12-15")
+    method("ph-emg-1.3")
+    assert windows.newest_image_day(tmp_path, "north") == date(2026, 10, 18)
+    assert windows.data_end(tmp_path, "gone", [_wind("2026-10-18")]) == date(2026, 10, 18)

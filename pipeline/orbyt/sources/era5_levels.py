@@ -245,13 +245,18 @@ def region_holds_cell(path: Path, lat: float, lon: float) -> bool:
 
 
 def winds_500m(
-    subject_id: str, out_dir: Path | None = None, log=print, region_only: bool = False
+    subject_id: str,
+    out_dir: Path | None = None,
+    log=print,
+    region_only: bool = False,
+    strict: bool = False,
 ) -> Path:
     """Write ``wind-500m.json`` for a subject that already has ``wind.json``.
 
     ``region_only`` reads the regional files only: a quarter with no file holding the cell, or an
     hour a file does not hold, gives that day no wind (dropped as ``no_wind``), and nothing is
-    asked of the CDS for the one subject.
+    asked of the CDS for the one subject. ``strict`` stops, as for a null site, when a day would
+    get no wind or a wind from a level above its target, and writes nothing.
 
     A null site (M4.5) is strict. It reads only its own file (``NULL_GROUPS``) or the plant and
     European files, never asks the CDS, and stops when a day would get no wind or a wind from a
@@ -360,7 +365,7 @@ def winds_500m(
         speed, from_deg = era5.wind_speed_and_from(u, v)
         rows.append(replace(w, u_ms=u, v_ms=v, speed_ms=speed, from_deg=from_deg))
 
-    if is_null and (lost or too_high):
+    if (is_null or strict) and (lost or too_high):
         raise RuntimeError(
             f"{subject_id}: nothing written. Days without 500 m wind: {lost or 'none'}. Days whose "
             f"target pressure is under {levels.min():.0f} hPa, the lowest level: "
