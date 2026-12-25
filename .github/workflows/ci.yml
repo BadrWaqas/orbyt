@@ -39,3 +39,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      # The browser that belongs to the installed playwright-core, without its window (--only-shell).
+      - run: npx playwright-core install --with-deps --only-shell chromium
+        timeout-minutes: 5
+      - run: npm run test:browser
+        timeout-minutes: 10
