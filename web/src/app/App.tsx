@@ -11,6 +11,7 @@ import { FacilityPicker } from "../panels/FacilityPicker";
 import { FacilityPanel } from "../panels/FacilityPanel";
 import { TimeRail, useNo2Layers } from "../panels/TimeRail";
 import { Boundary } from "./Boundary";
+import { focusGlobe } from "./focus";
 import { EarthLimb, EarthPoster, Home, OrbitRing } from "./Home";
 import { homeLayout, posterLayout, STORY_FLIGHT_MS, STORY_PANEL_LEAD_MS } from "./layout";
 import { Link } from "./Link";
@@ -336,9 +337,23 @@ export function App() {
   }, []);
   useEffect(() => main.current?.removeAttribute("data-scrolled"), [view]);
 
+  // The pages and the story take the focus when they open. The home screen and the module do too
+  // when the link that led there is gone, or a visitor on the keyboard would be left nowhere.
+  const lastView = useRef(view);
+  useEffect(() => {
+    if (lastView.current === view) return;
+    lastView.current = view;
+    const active = document.activeElement;
+    const onSomething = active && !active.closest("[inert]") && !active.matches("body, main, .maplibregl-canvas");
+    if (onSomething) return;
+    if (view === "home") document.querySelector<HTMLElement>(".home")?.focus({ preventScroll: true });
+    else if (view === "module") focusGlobe();
+  }, [view]);
+
   return (
     <main
       ref={main}
+      tabIndex={-1}
       onScrollCapture={noteScroll}
       className="relative h-dvh w-full overflow-hidden bg-void text-text"
       style={vars}

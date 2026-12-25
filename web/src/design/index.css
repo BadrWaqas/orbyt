@@ -42,6 +42,12 @@ body {
   outline-offset: 2px;
 }
 
+/* The whole screen can hold the focus after a change of view. A ring round all of it says nothing. */
+main:focus-visible,
+.home:focus-visible {
+  outline: none;
+}
+
 /* The two voices (PLAN.md 9.1). Serif and paper tone for what was reported. */
 .voice-record {
   font-family: var(--family-record);
