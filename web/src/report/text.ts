@@ -1,3 +1,4 @@
+import { request } from "../data/request";
 import type { jsPDF } from "jspdf";
 
 import wideUrl from "./assets/instrument-wide.ttf?url";
@@ -44,7 +45,7 @@ const loaded = new Map<FontName, string>();
 async function fontFile(name: FontName): Promise<string> {
   const known = loaded.get(name);
   if (known) return known;
-  const response = await fetch(FILES[name]);
+  const response = await request(FILES[name]);
   if (!response.ok) throw new Error(`${FILES[name]} answered ${response.status}`);
   const file = toBase64(new Uint8Array(await response.arrayBuffer()));
   loaded.set(name, file);

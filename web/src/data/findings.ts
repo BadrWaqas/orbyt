@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { request } from "./request";
 import type { FindingDetail, FindingsPayload, Manifest, ValidationPayload } from "./types";
 
 const BASE = "/data/v1/pollution-hunter";
 
 async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(path, { signal });
+  const response = await request(path, { signal });
   if (!response.ok) throw new Error(`${path} answered ${response.status}`);
   return (await response.json()) as T;
 }
