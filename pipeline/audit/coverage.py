@@ -103,4 +103,5 @@ def main():
                 fh.write(json.dumps(row) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()
