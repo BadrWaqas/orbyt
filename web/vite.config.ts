@@ -1,4 +1,6 @@
 
+import { fileURLToPath } from "node:url";
+
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -25,6 +27,12 @@ function nameGlobeChunk(): Plugin {
   };
 }
 
+/** Optional parts of jsPDF that the site report does not use, see src/report/notInstalled.ts. */
+const JSPDF_ADD_ONS = /^(html2canvas|dompurify|canvg)$/;
+
 export default defineConfig({
+  resolve: {
+    alias: [{ find: JSPDF_ADD_ONS, replacement: fileURLToPath(new URL("./src/report/notInstalled.ts", import.meta.url)) }],
+  },
   plugins: [react(), tailwindcss(), nameGlobeChunk()],
 });

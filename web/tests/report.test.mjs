@@ -136,3 +136,10 @@ test("map distances are true from the site, and shapes are cut at the edge", () 
   const cut = clipToSquare([[-10, -10], [10, -10], [10, 10], [-10, 10]], 5);
   assert.ok(cut.length === 4 && cut.every(([a, b]) => Math.abs(a) === 5 && Math.abs(b) === 5));
 });
+
+test("the parts of jsPDF that the report does not use stay out of the build", async () => {
+  for (const name of ["html2canvas", "dompurify", "canvg"]) {
+    const found = await vite.pluginContainer.resolveId(name);
+    assert.match(found.id, /src\/report\/notInstalled\.ts$/, name);
+  }
+});
