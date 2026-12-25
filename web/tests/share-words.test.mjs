@@ -33,7 +33,7 @@ test("no link promises an estimate that is not planned, and none says a cluster 
   for (const f of findings) {
     const { title, description, alt } = shareWords(f);
     assert.doesNotMatch(`${title} ${description} ${alt}`, /\byet\b|undefined|null|NaN|\u2014/);
-    if (f.claimed?.n_facilities > 1) assert.match(description, new RegExp(`by ${f.claimed.n_facilities} facilities together`));
+    if (f.claimed?.n_facilities > 1) assert.match(description, new RegExp(`by ${f.claimed.n_facilities} neighbouring sites together`));
     if (f.verdict && f.verdict !== "inconclusive") assert.ok(description.includes(`${VERDICT[f.verdict]}.`));
   }
 });

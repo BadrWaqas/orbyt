@@ -1,4 +1,5 @@
 import { formatOneDecimal, formatTonnes } from "../data/format";
+import { CHAINED } from "../data/footprint";
 import type { ClusterInfo, Detection, ValidationDetail } from "../data/types";
 
 /** Plain words for the quality gates (METHODS.md 4). */
@@ -11,14 +12,17 @@ export const GATE_LABEL: Record<string, string> = {
 };
 
 /** "Below reliable detection", for footprints smaller than the method measures reliably. */
-export function DetectionNote({ detection }: { detection: Detection }) {
+export function DetectionNote({ detection, cluster }: { detection: Detection; cluster?: ClusterInfo | null }) {
   if (detection.reliable) return null;
   return (
     <div className="mt-4 rounded-[2px] border border-dashed border-hairline px-3 py-2">
       <p className="label">Below reliable detection</p>
       <p className="mt-1 text-[12px] leading-4 text-text-3">
-        About {formatTonnes(detection.footprint_t)} t of NO<sub>x</sub> a year within{" "}
-        {detection.footprint_km} km. In our check against US stack monitors, almost no estimate under{" "}
+        About {formatTonnes(detection.footprint_t)} t of NO<sub>x</sub> a year{" "}
+        {cluster && cluster.n_facilities > 1
+          ? `from the ${cluster.n_facilities} facilities of this cluster`
+          : `within ${detection.footprint_km} km`}
+        . In our check against US stack monitors, almost no estimate under{" "}
         {formatTonnes(detection.min_reliable_t)} t passed the quality checks, so read any satellite number here
         with extra care.
       </p>
@@ -38,7 +42,7 @@ export function ClusterNote({ cluster }: { cluster: ClusterInfo }) {
       <p className="label">Cluster</p>
       <p className="mt-1 text-[12px] leading-4 text-text-3">
         {n > 1
-          ? `The reported figure adds up ${n} facilities within 20 km, and the satellite sees them as one plume.`
+          ? `The reported figure adds up ${n} facilities, ${CHAINED}, and the satellite sees them as one plume.`
           : "The reported figure is one facility, kept as a cluster because of a second source nearby."}
         {neighbour && (
           <>

@@ -120,14 +120,21 @@ test("the page cards count what the pages count", () => {
   const pages = pageCards(data);
   const european = findings.filter((f) => f.verdict && !f.validation_site);
   assert.ok(pages.check.alt.includes(`${whole.format(register.sites.length)} sites`));
-  assert.ok(pages.leaderboard.alt.includes(`${european.length} European sources`));
+  assert.ok(pages.leaderboard.alt.includes(`${european.length} European sites`));
   assert.ok(pages.validation.alt.includes(`${data.validation.estimates.filter((e) => e.passed).length} of ${data.validation.estimates.length}`));
-  for (const { svg, description, alt } of Object.values(pages)) {
+  const plume = pages["the-plume-that-disappeared"];
+  const windows = data.crete.plant.rolling.filter((w) => w.passed);
+  const last = windows[windows.length - 1];
+  assert.ok(plume.alt.includes(`${whole.format(last.value)} t (95% sampling interval ${whole.format(last.lo)} to ${whole.format(last.hi)})`));
+  assert.match(textOf(plume.svg), /We do not know why/);
+  for (const { svg, description = "", alt } of Object.values(pages)) {
     assert.doesNotMatch(`${textOf(svg)} ${description} ${alt}`, /undefined|null|NaN|\u2014/);
   }
 });
 
 test("words on a card and under a link hold no gaps or stray line breaks", () => {
+  // A group of sites is chained, so two of them can be further apart than 20 km (data/footprint.ts).
+  for (const { card } of cards) assert.doesNotMatch(`${textOf(card.svg)} ${card.description}`, /20 km/);
   for (const { card } of cards) assert.doesNotMatch(`${card.title} ${card.description} ${card.alt}`, /undefined|null|NaN|\u2014|\s\s|\n/);
   assert.equal(tidy("Balti\n    Elektrijaam "), "Balti Elektrijaam");
 });

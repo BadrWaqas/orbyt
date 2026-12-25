@@ -41,6 +41,8 @@ No banned word from rule 3 is used about any operator. The verdict labels match 
 | `DATA_LICENSES.md` | ERA5 under the Licence to use Copernicus Products | The [data store page](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels) lists CC-BY, and [ECMWF announced the change](https://forum.ecmwf.int/t/cc-by-licence-to-replace-licence-to-use-copernicus-products-on-02-july-2025/13464). | Updated, credit kept. |
 | Same | Natural Earth, Copernicus DEM and the Beirle paper missing | All three are used by the pipeline. | Rows added. |
 
+**Update, 25 December.** Fixed since this review: the share page text, CORRECTIONS.md with the November change, the verdict and reason at inconclusive sites, the data version and date in the panel, and "reported" for US monitors. The share pictures still carry the old wording. What needs a decision is in `owner-decisions.md`.
+
 ## Not fixed: outside this task's files
 
 1. **`web/scripts/make-share-pages.mjs`** writes the text under every shared link. It still says "95% interval" (make it "95% sampling interval") and "No satellite estimate yet." (make it "No satellite estimate."). The picture's alt text gives the estimate with no interval. For the 13 inconclusive sites it should say "Inconclusive: a quality check failed." **Done on 25 December** in `web/scripts/share-words.mjs`, with a test.

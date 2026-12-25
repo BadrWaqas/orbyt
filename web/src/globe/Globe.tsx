@@ -29,6 +29,7 @@ import type { SitePlumeSpec } from "../modules/pollution-hunter/sitePlume";
 import { followTimeClock } from "../modules/pollution-hunter/timePlayer";
 import { followGlobe } from "./limb";
 import { makeDaylight } from "./daylight";
+import { zoomAfterResize } from "./refit";
 import { FIRST_LABEL_LAYER_ID, FIRST_OVERLAY_LAYER_ID, nightStyle } from "./style";
 
 const SPIN_DEG_PER_S = 2; // PLAN.md 9.6
@@ -560,34 +561,63 @@ export function Globe({
         else map.easeTo({ padding: NO_PADDING, duration: SETTLE_MS, easing: easeOut });
       }
     };
+    const chapterCamera = (view: ChapterView) => ({
+      center: view.center,
+      zoom: view.zoom === "opening" ? openingView(el).zoom : view.zoom,
+      pitch: view.pitch,
+      bearing: view.bearing,
+      padding: storyPadding(),
+    });
     flyChapterRef.current = (view) => {
       hold();
-      const zoom = view.zoom === "opening" ? openingView(el).zoom : view.zoom;
-      const camera = {
-        center: view.center,
-        zoom,
-        pitch: view.pitch,
-        bearing: view.bearing,
-        padding: storyPadding(),
-      };
+      const camera = chapterCamera(view);
       if (reducedMotion) {
         map.jumpTo(camera);
         return;
       }
       const km = map.getCenter().distanceTo(new maplibregl.LngLat(...view.center)) / 1000;
-      const share = Math.min(1, km / FLY_FAR_KM + Math.abs(zoom - map.getZoom()) / 12);
+      const share = Math.min(1, km / FLY_FAR_KM + Math.abs(camera.zoom - map.getZoom()) / 12);
       map.flyTo({ ...camera, duration: CHAPTER_MIN_MS + (CHAPTER_MAX_MS - CHAPTER_MIN_MS) * share, easing: easeInOut });
     };
 
-    // A new window size moves the home view's globe. The module's view is left as it is: by
-    // then the camera is usually the visitor's.
-    const onResize = () => {
+    // A new window size, for instance a phone turned on its side. The home view, the module's
+    // opening view and a story chapter each have a place for the globe in every window, so the
+    // camera goes there. Once the visitor has the camera, or a facility is open, it keeps looking
+    // at the same place, in the part of the new window that is free.
+    const refit = () => {
       home = homeView(el);
-      if (scene !== "home" || moving) return;
+      const before = opening.zoom;
+      opening = openingView(el);
       const wasSpinning = spinning;
       spinning = false; // so the jump does not start a turn of its own half way through
-      map.jumpTo({ ...home, center: [map.getCenter().lng, START[1]] });
+      if (scene === "home") {
+        map.jumpTo({ ...home, center: [map.getCenter().lng, START[1]] });
+      } else {
+        if (!inStory) map.setMinZoom(Math.min(MODULE_MIN_ZOOM, opening.zoom));
+        const view = chapterRef.current;
+        if (view) map.jumpTo(chapterCamera(view));
+        else if (selectedRef.current) map.jumpTo({ padding: panelPadding(el) });
+        else {
+          // The hero lines need their room only while the camera still keeps it for them.
+          const padding = (map.getPadding().bottom ?? 0) > 0 ? opening.padding : NO_PADDING;
+          map.jumpTo({ zoom: zoomAfterResize(map.getZoom(), before, opening.zoom, EXPLORE_ZOOM_STEPS), padding });
+        }
+      }
       if (wasSpinning) startSpin();
+    };
+    let refitLater = false;
+    const onResize = () => {
+      if (spinning || !map.isMoving()) {
+        refit();
+        return;
+      }
+      // A flight or a drag is under way. It ends first, a jump now would cut it off.
+      if (refitLater) return;
+      refitLater = true;
+      map.once("moveend", () => {
+        refitLater = false;
+        refit();
+      });
     };
     map.on("resize", onResize);
 

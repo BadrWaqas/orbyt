@@ -1,3 +1,4 @@
+import { request } from "../../data/request";
 import type { No2Layers } from "./no2";
 
 // The tiles of one NO2 layer, the annual mean or one month.
@@ -57,7 +58,7 @@ export function monthTileSet(layers: No2Layers, month: string): TileSet | null {
 const AS_STORED: ImageBitmapOptions = { premultiplyAlpha: "none", colorSpaceConversion: "none" };
 
 async function fetchBitmap(url: string, signal?: AbortSignal): Promise<ImageBitmap | null> {
-  const response = await fetch(url, { signal });
+  const response = await request(url, { signal });
   // A missing file is answered with the app's own page by the host, so the type is checked too.
   if (!response.ok || !(response.headers.get("content-type") ?? "").startsWith("image/")) return null;
   return createImageBitmap(await response.blob(), AS_STORED);

@@ -1,11 +1,14 @@
+import { useState } from "react";
+
 import { Chem } from "../app/Chem";
 import { Link } from "../app/Link";
 import { METHOD_STEPS } from "../app/methodText";
 import { formatOneDecimal, formatTonnes } from "../data/format";
-import type { Finding } from "../data/types";
+import type { Finding, FindingDetail } from "../data/types";
+import { methodDiagrams } from "./MethodDiagrams";
 
 // PLAN.md 9.6, MethodDrawer: five steps, numbered because it is a sequence. Each step carries
-// this facility's own number where there is one.
+// this facility's own number where there is one, and a small diagram drawn from its own data.
 
 function stepFacts(finding: Finding): (string | null)[] {
   const o = finding.observed;
@@ -19,17 +22,30 @@ function stepFacts(finding: Finding): (string | null)[] {
   ];
 }
 
-export function MethodDrawer({ finding }: { finding: Finding }) {
-  if (!finding.observed) return null;
+interface Props {
+  finding: Finding;
+  /** The facility's detail file, for the diagrams. Null until it has loaded: the words stand alone. */
+  detail: FindingDetail | null;
+}
+
+export function MethodDrawer({ finding, detail }: Props) {
+  // The diagrams are made on the first opening, so a closed drawer costs nothing.
+  const [opened, setOpened] = useState(false);
+  const { observed } = finding;
+  if (!observed) return null;
   const facts = stepFacts(finding);
+  const { evidence, profile, days } = detail ?? {};
+  const diagrams =
+    opened && evidence && profile && days ? methodDiagrams({ finding, observed, evidence, profile, days }) : [];
   return (
-    <details className="method-drawer">
+    <details className="method-drawer" onToggle={(e) => e.currentTarget.open && setOpened(true)}>
       <summary>How we know</summary>
       <ol>
         {METHOD_STEPS.map((s, i) => (
           <li key={s.title}>
             <strong>{s.title}.</strong> <Chem text={s.text} />
             {facts[i] && <span className="method-fact"><Chem text={facts[i]} /></span>}
+            {diagrams[i] && <span className="method-diagram">{diagrams[i]}</span>}
           </li>
         ))}
       </ol>

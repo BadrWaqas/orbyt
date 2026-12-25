@@ -8,7 +8,7 @@
 // Crawlers read the tags and stop. A person's browser runs one line first that moves the address
 // to /explore?m=pollution-hunter&f=<id>, and the app opens on that facility as it always did.
 //
-// The pages with a subject of their own (check, near, validation, leaderboard) get a picture that is
+// The pages with a subject of their own (check, near, validation, results, the Crete story) get a picture that is
 // drawn here from the published data, into dist/img/page/ (docs/share-cards.md).
 //
 // The other pictures come from make-share-cards.mjs and are committed in public/img/share/. A page
@@ -38,9 +38,9 @@ const HOME_TITLE = "Orbyt Earth: fact-checking the world from space";
 const MARK_START = "<!-- share-meta:start -->";
 const MARK_END = "<!-- share-meta:end -->";
 // LinkedIn and others keep a card by its address. Raise this when the cards change in a way a
-// stale copy would hide (v2: the shared cards rendered at 2400 x 1260), so the next scrape
-// fetches them again.
-const CARD_VERSION = "2";
+// stale copy would hide (v3: current wording, and groups of sites named as such), so
+// the next scrape fetches them again.
+const CARD_VERSION = "3";
 
 /** Width and height of a JPEG, from its first frame header. */
 function jpegSize(bytes) {
@@ -139,16 +139,21 @@ await writeFile(
 // canonical address tells a search engine that they are all copies of it. As <name>.html the host
 // serves them at /<name>, the address the app uses, with no redirect.
 const PAGES = [
-  ["story", "Story", "How a satellite sees the plume of one power station, in five steps over the live globe."],
+  // The picture of the first five, and the text where there is none here, come from cards/pages.mjs.
+  ["check", "Check a company"],
+  ["near", "What's near me"],
+  ["validation", "Validation"],
+  ["leaderboard", "Results"],
+  [
+    "the-plume-that-disappeared",
+    "The plume that disappeared",
+    "A power station on Crete, a satellite estimate that fell through 2025, and what we do not know about why. A 90 second story.",
+  ],
+  ["story", "How it works", "How a satellite sees the plume of one power station, in five steps over the live globe."],
   ["method", "Method", "How a satellite image becomes an emission estimate, how it is tested and where it falls short."],
   ["data", "Data", "Every number on Orbyt Earth is in a file you can download and check."],
   ["about", "About", homeDescription],
   ["corrections", "Corrections", "What was changed on the site after it was published, and how to report an error."],
-  // Title only: the picture and the text come from cards/pages.mjs.
-  ["check", "Check a company"],
-  ["near", "What's near me"],
-  ["validation", "Validation"],
-  ["leaderboard", "Leaderboard"],
 ];
 const drawnPages = pageCards(await loadCardData());
 const { versions } = await drawCards("page", DIST, Object.entries(drawnPages).map(([name, { svg }]) => ({ name, svg })));
@@ -161,7 +166,7 @@ for (const [name, title, text] of PAGES) {
     path.join(DIST, `${name}.html`),
     patch(shell, {
       title: `${title} | ${SITE_NAME}`,
-      description: own?.description ?? text,
+      description: text ?? own.description,
       url: `${SITE_URL}/${name}`,
       image,
       alt: own?.alt ?? HOME_ALT,

@@ -485,6 +485,9 @@ def fetch_eu_region(log=print) -> list[Path]:
 # 745 hPa, Appenzell 835 to 867, Kanab 762 to 783. The rest of the null sites are read from the
 # existing regional files (full coverage checked on 23 November 2026). Groups are split by hours
 # so that no request passes about 9,000 fields.
+# The nullalps list names 725 hPa, which ERA5 does not have (it goes from 750 to 700). The CDS
+# leaves it out, so Aosta is interpolated across 50 hPa. The list stays as it is, so that the
+# missing quarter is asked for with the same request as the three on disk (docs/null-500m.md).
 NULL_GROUPS = {
     "nullalps": {"ids": ["ph-null-07", "ph-null-09"], "levels_hpa": list(range(875, 699, -25))},
     "nullwest": {

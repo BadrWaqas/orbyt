@@ -164,6 +164,12 @@ body {
   margin-top: 6px;
 }
 
+/* The words that explain the bar in the panel do not fit here. The ratio and its interval stay. */
+.sc-verdict .gap-ends,
+.sc-verdict .gap-caption > span {
+  display: none;
+}
+
 .sc-verdict-line {
   display: flex;
   align-items: center;

@@ -1,6 +1,7 @@
 import { Link } from "../app/Link";
 import { useManifest } from "../data/findings";
 import { formatDay } from "../data/format";
+import { CHAINED } from "../data/footprint";
 import type { Finding, FindingDetail } from "../data/types";
 
 // What PLAN.md 7.2 asks to stand beside every figure: what could explain a difference (rules 1
@@ -23,8 +24,7 @@ export function GapCaveat({ finding, detail }: { finding: Finding; detail: Findi
     <div className="mt-2 space-y-2 text-[12px] leading-4 text-text-3">
       {others > 0 && (
         <p>
-          {others === 1 ? "One other reporting facility lies" : `${others} other reporting facilities lie`} within
-          20 km and {others === 1 ? "is" : "are"} included in the reported total.
+          The reported total adds up {others + 1} facilities, {CHAINED}.
         </p>
       )}
       {flags.length > 0 && (

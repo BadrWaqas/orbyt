@@ -1,11 +1,13 @@
 import { PlumeHero } from "../charts/PlumeHero";
 import { useFindingDetail } from "../data/findings";
+import { CHAINED } from "../data/footprint";
 import { formatTonnes } from "../data/format";
 import type { RegisterDetail, RegisterSite } from "../data/register";
 import { sitePath } from "../data/register";
 import type { Finding, NoCheckReason } from "../data/types";
 import { hrefFor } from "../app/route";
 import { ClusterNote } from "../panels/ValidationCheck";
+import { FigureVersion, GapCaveat } from "../panels/FindingNotes";
 import { VERDICT_LABEL, VerdictBlock, VerdictIcon } from "../panels/VerdictBlock";
 import { Nox } from "./gas";
 import { SiteLink } from "./SiteLink";
@@ -20,14 +22,23 @@ const GATE: Record<string, string> = {
 };
 
 /** Why there is no check, in a few words. The section says the same and then explains. */
-export const NO_CHECK_LABEL: Record<NoCheckReason, string> = {
+const NO_CHECK_LABEL: Record<NoCheckReason, string> = {
   part_of_tested: "Counted in the check of a site nearby",
   no_recent_nox: "No recent NO\u2093 figure to check",
   no_location: "No location to look at",
   too_small: "Too small for this satellite method",
   near_others: "Too close to other sources",
-  not_tested: "Not possible or not tested",
+  not_tested: "Not in our test list",
 };
+
+/** The same two cases as noEstimateReason in web/src/report/model.ts. */
+const inTestRun = (detail: RegisterDetail) => detail.nox.at(-1)?.[0] === 2024;
+
+/** The label for one site, the same words at the top of its page, in its section and on /near. */
+export const noCheckLabel = (detail: RegisterDetail) =>
+  detail.no_check === "not_tested" && inTestRun(detail)
+    ? "Too close to other pollution to check"
+    : NO_CHECK_LABEL[detail.no_check];
 
 const joined = (parts: string[]) =>
   parts.length < 2 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
@@ -68,7 +79,7 @@ function Estimate({ finding }: { finding: Finding }) {
           </p>
           <p className="record-source mt-2">
             <Nox />, {period.label}
-            {n > 1 && `, ${n} sites within 20 km`}
+            {n > 1 && `, ${n} sites, ${CHAINED}`}
           </p>
         </div>
         <div>
@@ -92,6 +103,8 @@ function Estimate({ finding }: { finding: Finding }) {
         The range on the bar is wider than the interval above, because it also holds the error we found
         when we tested the method against US stack monitors.
       </p>
+      <GapCaveat finding={finding} detail={detail.status === "ready" ? detail.data : null} />
+      <FigureVersion finding={finding} />
       <p>
         <SiteLink className="button-secondary" href={hrefFor("module", finding.subject.id)}>
           See the plume and the evidence
@@ -121,8 +134,8 @@ function Tried({ finding }: { finding: Finding }) {
       </p>
       {n > 1 && finding.claimed && (
         <p>
-          The check covers everything within 20 km, because a satellite sees nearby sites as one plume. That
-          is {n} register sites, with {formatTonnes(finding.claimed.value)} t of <Nox /> between them.
+          The check covers a group of {n} register sites, {CHAINED}, because a satellite sees nearby sites as
+          one plume. They reported {formatTonnes(finding.claimed.value)} t of <Nox /> between them.
         </p>
       )}
     </>
@@ -143,8 +156,8 @@ function NoCheck({ site, detail }: { site: RegisterSite; detail: RegisterDetail 
         <>
           <p className="check-lead">Counted in the check of a site nearby</p>
           <p>
-            A satellite sees everything within 20 km as one plume, so this site has no estimate of its own. It
-            is one of the sites counted in the check of{" "}
+            A satellite sees nearby sites as one plume, so this site has no estimate of its own. It is one of
+            the sites counted in the check of{" "}
             {detail.part_of && (
               <SiteLink
                 className="page-link"
@@ -190,10 +203,10 @@ function NoCheck({ site, detail }: { site: RegisterSite; detail: RegisterDetail 
           <p className="check-lead">Too small for this satellite method</p>
           {around && (
             <>
-              <SizeBar value={around.footprint_t} limit={around.min_reliable_t} />
+              <SizeBar value={around.footprint_t} limit={around.min_reliable_t} withinKm={around.n_others > 0 ? around.footprint_km : null} />
               <p>
                 {around.n_others > 0
-                  ? `This site and the ${around.n_others} other register ${around.n_others === 1 ? "site" : "sites"} within ${around.footprint_km} km reported ${formatTonnes(around.footprint_t)} t of `
+                  ? `This site and ${around.n_others} other register ${around.n_others === 1 ? "site" : "sites"} within ${around.footprint_km} km reported ${formatTonnes(around.footprint_t)} t of `
                   : `This site reported ${formatTonnes(around.footprint_t)} t of `}
                 <Nox /> for {around.year}
                 {around.n_others === 0 && `, and no other register site within ${around.footprint_km} km reported any`}. In
@@ -229,11 +242,10 @@ function NoCheck({ site, detail }: { site: RegisterSite; detail: RegisterDetail 
         </>
       );
     default: {
-      // The same two cases as noEstimateReason in web/src/report/model.ts.
-      const inRun = site.year_nox === 2024;
+      const inRun = inTestRun(detail);
       return (
         <>
-          <p className="check-lead">{inRun ? "Too close to other pollution to check" : "Not in our test list"}</p>
+          <p className="check-lead">{noCheckLabel(detail)}</p>
           <p>
             {inRun
               ? "By its reported amount this site is large enough. But a large city or another pollution hotspot is close enough to blur its plume, so an estimate could not be tied to this site."
@@ -247,15 +259,17 @@ function NoCheck({ site, detail }: { site: RegisterSite; detail: RegisterDetail 
 }
 
 /** How the reported NOx compares with the size the method needs. A bar with one mark. */
-function SizeBar({ value, limit }: { value: number; limit: number }) {
+function SizeBar({ value, limit, withinKm }: { value: number; limit: number; withinKm: number | null }) {
   const share = Math.min(value / limit, 1) * 100;
   return (
-    <div className="check-size" role="img" aria-label={`${formatTonnes(value)} t of the ${formatTonnes(limit)} t needed`}>
+    <div className="check-size" role="img" aria-label={`${formatTonnes(value)} t reported${withinKm === null ? "" : ` within ${withinKm} km`}, of the ${formatTonnes(limit)} t needed`}>
       <div className="check-size-track">
         <span style={{ width: `max(3px, ${share}%)` }} />
       </div>
       <p className="axis-text" aria-hidden="true">
-        <span>{formatTonnes(value)} t reported</span>
+        <span>
+          {formatTonnes(value)} t reported{withinKm !== null && ` within ${withinKm} km`}
+        </span>
         <span>about {formatTonnes(limit)} t needed</span>
       </p>
     </div>

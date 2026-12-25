@@ -1,3 +1,4 @@
+import { request } from "./request";
 import { shareSlug } from "./slug.mjs";
 import type { RegisterDetail, RegisterIndex, RegisterShard } from "./types";
 
@@ -51,7 +52,7 @@ export const CO2_NOTE = "Reported by the site. Orbyt does not check CO2 by satel
 const BASE = "/data/v1/register";
 
 async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(path);
+  const response = await request(path);
   if (!response.ok) throw new Error(`${path} answered ${response.status}`);
   return (await response.json()) as T;
 }

@@ -6,6 +6,11 @@ export function MethodBody() {
   return (
     <>
       <p>
+        A satellite cannot read a chimney. It sees nitrogen dioxide (NO<sub>2</sub>) in the air, once a
+        day. This page shows how a year of those pictures becomes an estimate in tonnes, and when we give
+        no number at all.
+      </p>
+      <p>
         Every satellite estimate on Orbyt Earth comes from the same method, version ph-emg-1.2. It
         gives a NOx emission rate in tonnes a year, as NO<sub>2</sub> mass, the same
         convention as the European register and the US stack monitors. It is an estimate from clear,
@@ -28,7 +33,9 @@ export function MethodBody() {
         We also choose sources with care. A source is dropped if a second large source or a big city
         sits close enough to blur the plume, or if a nearby hotspot of NO<sub>2</sub> would be mistaken
         for it. A source that fails only the second-source check is kept as a cluster, compared with
-        the total of everything the register lists inside 20 km, and graded C.
+        the total of a group of register sites, and graded C. The group is chained: a site joins when it
+        lies within 20 km of any site already in it, so the furthest ones can be more than 20 km from
+        the main source.
       </p>
 
       <h2>How a verdict is reached</h2>
@@ -72,6 +79,12 @@ export function MethodBody() {
         The test also set a practical floor. No estimate passed when the area&apos;s known total was
         under 4,000 tonnes a year, and only one passed between 4,000 and 6,000. Sources below that stay on the site
         and are labelled &quot;below reliable detection&quot;.
+      </p>
+      <p>
+        We also ran the method at 20 places with no large source on record, for 2024. None passed every
+        check. That does not prove the false alarm rate is zero: with 20 places it could be as high as
+        about 14%. One place failed only a single check, and some of the rejected numbers were large, so
+        an estimate is only worth reading once it has passed them all.
       </p>
 
       <h2>What this cannot do</h2>

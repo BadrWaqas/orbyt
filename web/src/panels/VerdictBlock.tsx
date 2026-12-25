@@ -11,9 +11,9 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
 };
 
 const GRADE_TEXT: Record<Grade, string> = {
-  A: "No flags and at least 80 clear days.",
-  B: "One flag, or 40 to 79 clear days.",
-  C: "A cluster, or two or more flags.",
+  A: "no flags and at least 80 clear days.",
+  B: "one flag, or 40 to 79 clear days.",
+  C: "a cluster of sites, or two or more flags. A is the best grade.",
 };
 
 const ICON: Record<Verdict, string> = {
@@ -47,6 +47,13 @@ function whyNone(finding: Finding): string {
   return "At least one quality check failed for this period, so no gap is claimed.";
 }
 
+/** What a compared verdict means, in one sentence about the two numbers. */
+const MEANS: Partial<Record<Verdict, string>> = {
+  higher: "The estimate is above the reported figure by more than the method's uncertainty.",
+  consistent: "The two numbers differ by less than the method's uncertainty, so no gap is claimed.",
+  lower: "The estimate is below the reported figure by more than the method's uncertainty.",
+};
+
 /** The gap bar, the verdict with its icon, and the grade. */
 export function VerdictBlock({ finding }: { finding: Finding }) {
   const { verdict, ratio, grade } = finding;
@@ -58,13 +65,19 @@ export function VerdictBlock({ finding }: { finding: Finding }) {
         <VerdictIcon verdict={verdict} />
         <span>{VERDICT_LABEL[verdict]}</span>
         {grade && (
-          <abbr className="grade-badge" title={`Grade ${grade}. ${GRADE_TEXT[grade]}`}>
+          <abbr className="grade-badge" title={`Grade ${grade}: ${GRADE_TEXT[grade]}`}>
             Grade {grade}
           </abbr>
         )}
       </p>
+      {compared && MEANS[verdict] && <p className="mt-1 mb-2 text-[14px] leading-5 text-text-2">{MEANS[verdict]}</p>}
       {ratio && compared && <GapBar ratio={ratio} />}
       {!compared && <p className="mt-1 text-[14px] leading-5 text-text-2">{whyNone(finding)}</p>}
+      {grade && (
+        <p className="mt-2 text-[12px] leading-4 text-text-3">
+          Grade {grade} means {GRADE_TEXT[grade]}
+        </p>
+      )}
     </section>
   );
 }

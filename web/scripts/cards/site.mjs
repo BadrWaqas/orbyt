@@ -96,7 +96,7 @@ function satellite(finding) {
       numeral(LEFT, 577, `${formatTonnes(observed.value)} t`, "wide", 46, 300, INK.glow) +
       line(SECOND, 530, verdict ? VERDICT[verdict] : "", { font: "wide", size: 20, fill: INK.text }) +
       block(SECOND, 556, ["95% sampling interval", `${formatTonnes(observed.lo)} to ${formatTonnes(observed.hi)} t${days}`], 24, small) +
-      line(LEFT, 608, `${several ? `Covers ${several} reporting sites together. ` : ""}An estimate, not a finding of non-compliance.`, { size: 17, fill: INK.text3 })
+      line(LEFT, 608, `${several ? `Covers ${several} neighbouring sites together. ` : ""}An estimate, not a finding of non-compliance.`, { size: 17, fill: INK.text3 })
     );
   }
   if (verdict === "inconclusive") {
@@ -105,7 +105,7 @@ function satellite(finding) {
       block(
         LEFT,
         572,
-        ["A quality check failed, so there is no satellite number.", ...(several ? [`It covered ${several} reporting sites together.`] : [])],
+        ["A quality check failed, so there is no satellite number.", ...(several ? [`It covered ${several} neighbouring sites together.`] : [])],
         25,
         small,
       )
@@ -120,7 +120,7 @@ function satellite(finding) {
 /** One sentence on the satellite result, or null where nothing is published. */
 function satelliteSentence(finding) {
   const { observed, verdict, claimed, period } = finding ?? {};
-  const covers = claimed?.n_facilities > 1 ? ` It covers ${claimed.n_facilities} reporting sites together.` : "";
+  const covers = claimed?.n_facilities > 1 ? ` It covers ${claimed.n_facilities} neighbouring sites together.` : "";
   if (observed) {
     return (
       `Satellite-based estimate of NOx for ${period.label}: ${formatTonnes(observed.value)} t, 95% sampling interval ` +

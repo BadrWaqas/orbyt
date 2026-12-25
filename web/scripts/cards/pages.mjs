@@ -1,10 +1,12 @@
-// The share cards of /check, /near, /validation and /leaderboard (docs/share-cards.md). Every
+// The share cards of /check, /near, /validation, /leaderboard (Results) and
+// the Crete story (docs/share-cards.md). Every
 // number and dot on them is read from the published data when the site is built, through the same
 // functions the pages use, so a card cannot fall behind its page.
 
 import { VERDICT } from "../share-words.mjs";
 import { formatTonnes } from "../../src/data/format.ts";
 import { leaderboardRows } from "../../src/data/leaderboard.ts";
+import { creteFacts, lastMonth } from "../../src/crete/facts.ts";
 import { sitesNear } from "../../src/near/nearby.ts";
 import { INK, MAP } from "./ink.mjs";
 import { fit, map } from "./map.mjs";
@@ -173,22 +175,73 @@ function leaderboard(findings) {
       m.svg +
         dots +
         brand("Pollution Hunter") +
-        heading("Every source checked so far", 126, COLUMN).svg +
-        body(272, `${european.length} European sources, reported NOx against a satellite-based estimate:`) +
+        heading("Results", 150, COLUMN).svg +
+        body(248, `${european.length} European sites, reported NOx against a satellite-based estimate:`) +
         counts(400, verdicts) +
         foot(`Also ${tests} US test sites. Rings: inconclusive. An estimate is not a finding of non-compliance.`),
     ),
-    description: `${european.length} European sources checked so far: ${list}. The reported figure, the satellite-based estimate and the gap with its interval.`,
-    alt: `Every source checked so far. ${european.length} European sources: ${list}. Also ${tests} US test sites.`,
+    description: `${european.length} European sites checked so far: ${list}. The reported figure, the satellite-based estimate and the gap with its interval.`,
+    alt: `Results so far. ${european.length} European sites: ${list}. Also ${tests} US test sites.`,
   };
 }
 
-/** @returns {Record<"check" | "near" | "validation" | "leaderboard", { svg: string, description: string, alt: string }>} */
-export function pageCards({ register, towns, validation: tested, findings }) {
+const monthYear = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+const nameOf = (month) => monthYear.format(new Date(`${month}-01T00:00:00Z`));
+
+/** The Crete story: every 12-month estimate with its interval, and the windows without one. Like the
+ *  story, it says that the estimate fell and not why. Its text is in make-share-pages.mjs. Null when the data no longer tells it. */
+function crete({ plant, other }) {
+  const facts = creteFacts(plant, other);
+  if (!facts) return null;
+  const windows = plant.rolling;
+  const passed = windows.filter((w) => w.passed);
+  const top = Math.ceil(Math.max(...passed.map((w) => w.hi)) / 5000) * 5000;
+  const [x0, y0, x1, y1] = [740, 90, 1156, 510];
+  const x = (i) => x0 + 8 + (i / (windows.length - 1)) * (x1 - x0 - 16);
+  const y = (t) => y1 - (t / top) * (y1 - y0);
+  const small = { size: 17, fill: INK.text2 };
+  let art = line(x0, 46, "Satellite-based estimate, t of NOx a year", small);
+  for (let t = 0; t <= top; t += 5000) {
+    art += `<path d="M${x0} ${y(t).toFixed(1)}H${x1}" stroke="${t ? MAP.home : MAP.border}" stroke-width="1"/>`;
+    art += line(x0 - 10, y(t) + 6, formatTonnes(t), { ...small, anchor: "end" });
+  }
+  windows.forEach((w, i) => {
+    const at = x(i).toFixed(1);
+    if (w.passed) art += `<path d="M${at} ${y(w.lo).toFixed(1)}V${y(w.hi).toFixed(1)}" stroke="${INK.glow}" stroke-width="2"/>${dot([x(i), y(w.value)], 5, INK.glow)}`;
+    else art += `<path d="M${at} ${y1 - 14}V${y1 - 4}" stroke="${INK.text3}" stroke-width="2"/>`;
+  });
+  const first = nameOf(lastMonth(windows[0]));
+  art += line(x0, y1 + 28, `12 months to ${first}`, small);
+  art += line(x1, y1 + 28, nameOf(lastMonth(windows[windows.length - 1])), { ...small, anchor: "end" });
+  art += line(x0, y1 + 58, "Short grey marks: no estimate, a quality check failed", { size: 16, fill: INK.text3 });
+  const row = (at, e) =>
+    line(LEFT, at, `12 months to ${nameOf(e.upTo)}`, { size: 20, fill: INK.text2 }) +
+    line(LEFT, at + 44, `${formatTonnes(e.value)} t`, { font: "wide", size: 42, fill: INK.glow }) +
+    line(LEFT + 230, at + 27, "95% sampling interval", { size: 18, fill: INK.text2 }) +
+    line(LEFT + 230, at + 50, `${formatTonnes(e.lo)} to ${formatTonnes(e.hi)} t`, { size: 18, fill: INK.text2 });
+  const say = (e) => `${formatTonnes(e.value)} t (95% sampling interval ${formatTonnes(e.lo)} to ${formatTonnes(e.hi)}) for the 12 months to ${nameOf(e.upTo)}`;
+  return {
+    svg: svgCard(
+      art +
+        brand("Pollution Hunter") +
+        heading("The plume that disappeared", 108, COLUMN).svg +
+        body(250, "The satellite estimate for a power station on Crete fell through 2025. We do not know why.") +
+        row(374, facts.before) +
+        row(466, facts.last) +
+        foot("An estimate, not a finding of non-compliance."),
+    ),
+    alt: `The plume that disappeared. Satellite-based estimates of NOx for a power station on Crete: ${say(facts.before)}, then ${say(facts.last)}. None of the ${facts.after.count} later periods passed every quality check.`,
+  };
+}
+
+/** @returns {Record<"check" | "near" | "validation" | "leaderboard" | "the-plume-that-disappeared", { svg: string, description?: string, alt: string }>} */
+export function pageCards({ register, towns, validation: tested, findings, crete: story }) {
+  const plume = crete(story);
   return {
     check: check(register),
     near: near(register, towns),
     validation: validation(tested),
     leaderboard: leaderboard(findings),
+    ...(plume && { "the-plume-that-disappeared": plume }),
   };
 }

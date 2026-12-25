@@ -2,12 +2,13 @@ import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { useFindings } from "../data/findings";
+import { useRoute } from "../app/route";
 import { SiteLink } from "../check/SiteLink";
 import { Co2, Co2Note, Nox } from "../check/gas";
 import { cityName, compassWord, countryName, formatTonnes } from "../data/format";
 import { loadRegisterDetail, loadRegisterIndex, sitePath, type Register, type RegisterSite } from "../data/register";
 import { hrefOf, readAddress, type NearAddress } from "./address";
-import { NO_CHECK_LABEL } from "../check/SatelliteSection";
+import { noCheckLabel } from "../check/SatelliteSection";
 import { distanceKm } from "./geo";
 import { locate, LOCATE_FAILURE, type DevicePosition, type LocateFailure } from "./locate";
 import "./near.css";
@@ -67,7 +68,7 @@ function NoCheckReason({ site }: { site: RegisterSite }) {
     let live = true;
     setReason(null);
     loadRegisterDetail(site.id).then(
-      (detail) => live && detail && setReason(NO_CHECK_LABEL[detail.no_check]),
+      (detail) => live && detail && setReason(noCheckLabel(detail)),
       () => {}, // the link still leads to the reason
     );
     return () => {
@@ -285,6 +286,7 @@ function Results({ register, origin, address, places, hasCheck, checksKnown, onR
                   {current.length} sites reported {gasName} here, largest first.{" "}
                 </>
               )}
+              {gas === "nox" && <>NO<sub>x</sub> is nitrogen oxides, gases that form when fuel burns. </>}
               Yearly totals, not a measure of the air where you live.
               {gas === "co2" && (
                 <>
@@ -448,16 +450,13 @@ export function NearBody() {
     };
   }, [attempt]);
 
-  // Back and Forward. A position is never in the address, so an entry without a town is the
-  // empty page.
+  // Back, Forward and the header's own link to this page. A position is never in the address, so
+  // an entry without a town is the empty page.
+  const route = useRoute();
   useEffect(() => {
-    const read = () => {
-      setDevice(deviceFromEntry());
-      setAddress(readAddress(window.location.search));
-    };
-    window.addEventListener("popstate", read);
-    return () => window.removeEventListener("popstate", read);
-  }, []);
+    setDevice(deviceFromEntry());
+    setAddress(readAddress(window.location.search));
+  }, [route]);
 
   const go = useCallback((next: NearAddress, how: "push" | "replace", entry: typeof DEVICE_ENTRY | null = null) => {
     const href = hrefOf(next);

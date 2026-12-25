@@ -34,10 +34,10 @@ export function FacilityPicker({ findings, className = "" }: { findings: Finding
   return (
     <form className={`facility-picker ${className}`} onSubmit={open}>
       <label className="sr-only" htmlFor={id}>
-        Facility
+        Site
       </label>
       <select id={id} value={chosen} onChange={(e) => setChosen(e.target.value)}>
-        <option value="">Choose a facility</option>
+        <option value="">Choose a site</option>
         {countries.map(([country, group]) => (
           <optgroup key={country} label={country}>
             {group.map((f) => (

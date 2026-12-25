@@ -1,4 +1,5 @@
 import { loadRegisterDetail, siteOf } from "../data/register";
+import { request } from "../data/request";
 import type { Finding, FindingDetail, FindingsPayload, Manifest } from "../data/types";
 import { drawReport, type DrawnReport } from "./draw";
 import { buildReport, type ReportModel } from "./model";
@@ -9,7 +10,7 @@ import { buildReport, type ReportModel } from "./model";
 const BASE = "/data/v1";
 
 async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(path);
+  const response = await request(path);
   if (!response.ok) throw new Error(`${path} answered ${response.status}`);
   return (await response.json()) as T;
 }

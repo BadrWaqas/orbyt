@@ -45,14 +45,14 @@ Every data source, free tier and library version in this plan was checked on 12 
 
 - A live public URL with a dark 3D globe and a monthly NO2 layer from July 2022 to the latest month.
 - Two European facilities with a verdict (reported tonnes, satellite estimate with interval, ratio, confidence grade), and thirteen more listed with the reason they have none: below the 6,000 t floor, or the quality gates failed. The first target of 25 was not reachable with this register and method, see section 1.7 and docs/decisions.md.
-- A validation page: the same method against hourly stack monitors at 13 US power plants. Seven of their estimates pass every quality gate.
+- A validation page: the same method against hourly stack monitors at 33 US power plant sites, 66 estimates over two years. Seven pass every quality gate, six of them at the 13 well isolated sites that are on the public map.
 - A page per facility with a share card, a leaderboard, a method page and a corrections page.
 - It works on a phone.
 
 ### Three things to accept up front
 
 1. Most European results will come out "consistent with reported". Large EU plants have stack monitors and the best published satellite catalogue agrees with the German register within about 20% on average. The product is the check itself, shown beautifully. A scandal is not required for it to be good.
-2. Only large, isolated sources can be measured. The practical floor is about 6,000 tonnes of NOx a year, measured on 13 US plants and confirmed on 15 European subjects: below that, almost no estimate passes the quality gates. Facilities inside cities or dense industrial clusters cannot be separated.
+2. Only large, isolated sources can be measured. The practical floor is about 6,000 tonnes of NOx a year, measured on 33 US power plant sites and in line with 15 European subjects: below that, almost no estimate passes the quality gates. Facilities inside cities or dense industrial clusters cannot be separated.
 3. A single facility estimate carries roughly 40% uncertainty until your own validation tightens it. With that, a gap has to be about 3 times before the site is allowed to flag it (systematic term 0.40 from the US validation, M4.4).
 
 ### Timeline

@@ -1,5 +1,5 @@
 import { GapBar } from "../charts/GapBar";
-import { BASIS_LABEL, countryName, formatTonnes } from "../data/format";
+import { BASIS_LABEL, cityName, countryName, formatTonnes } from "../data/format";
 import { toRow } from "../data/leaderboard";
 import type { Evidence, Finding } from "../data/types";
 import { VERDICT_LABEL, VerdictIcon, verdictColour } from "../panels/VerdictBlock";
@@ -40,7 +40,7 @@ interface Props {
 export function ShareCard({ finding, evidence }: Props) {
   const { subject, period, claimed, observed, verdict, grade } = finding;
   const title = subject.display_name ?? subject.name;
-  const place = [subject.city, countryName(subject.country)].filter(Boolean).join(", ");
+  const place = [cityName(subject.city), countryName(subject.country)].filter(Boolean).join(", ");
   const meta = [subject.sector, place].filter(Boolean).join(" · ");
   const us = finding.validation_site === true;
   const row = toRow(finding);
@@ -49,8 +49,12 @@ export function ShareCard({ finding, evidence }: Props) {
   const reportedText = claimed ? `${formatTonnes(claimed.value)} t` : "None";
   const observedText = observed ? `${formatTonnes(observed.value)} t` : null;
   const basis = claimed && claimed.basis !== "unknown" ? `, ${BASIS_LABEL[claimed.basis].toLowerCase()}` : "";
-  const noEstimateNote =
-    finding.detection && !finding.detection.reliable
+  // A cluster's figure is a sum over several sites, so the card says so beside the number.
+  const n = us ? 1 : (claimed?.n_facilities ?? 1);
+  const tried = verdict === "inconclusive";
+  const noEstimateNote = tried
+    ? "The satellite check ran, and a quality check failed."
+    : finding.detection && !finding.detection.reliable
       ? "Below the size where the method measures reliably."
       : "Reported figure only.";
 
@@ -85,7 +89,7 @@ export function ShareCard({ finding, evidence }: Props) {
                 {reportedText}
               </p>
               <p className="sc-source">
-                {claimed ? `${claimed.source}${basis}` : "Nothing reported"}
+                {claimed ? `${n > 1 ? `By ${n} neighbouring sites together. ` : ""}${claimed.source}${basis}` : "Nothing reported"}
               </p>
             </div>
             <div className="sc-col">
@@ -102,7 +106,7 @@ export function ShareCard({ finding, evidence }: Props) {
                 </>
               ) : (
                 <>
-                  <p className="sc-none">No estimate</p>
+                  <p className="sc-none">{tried ? VERDICT_LABEL.inconclusive : "No estimate"}</p>
                   <p className="sc-source sc-source-instrument">{noEstimateNote}</p>
                 </>
               )}

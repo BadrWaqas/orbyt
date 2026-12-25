@@ -1,4 +1,5 @@
 import { ERA5_ATTRIBUTION, STANDING_LINE } from "../app/credits";
+import { CHAINED } from "../data/footprint";
 import { countryName, formatOneDecimal, formatRatio, formatTonnes } from "../data/format";
 import { CO2_NOTE, sitePath } from "../data/register";
 import type { RegisterDetail, RegisterSite } from "../data/register";
@@ -212,7 +213,7 @@ function meaning(input: ReportInput): string {
     const n = finding.claimed?.n_facilities ?? 1;
     const reported = finding.claimed
       ? n > 1
-        ? `The ${n} reporting sites within 20 km reported ${tonnes(finding.claimed.value)} of NO{x} for ${finding.period.label}.`
+        ? `The ${n} reporting sites of this group, ${CHAINED}, reported ${tonnes(finding.claimed.value)} of NO{x} for ${finding.period.label}.`
         : `The site reported ${tonnes(finding.claimed.value)} of NO{x} for ${finding.period.label}.`
       : `Nothing was reported for ${finding.period.label}.`;
     const estimate = `The satellite-based estimate for the area is ${tonnes(observed.value)} (95% interval ${formatTonnes(observed.lo)} to ${formatTonnes(observed.hi)}).`;
@@ -233,7 +234,10 @@ function meaning(input: ReportInput): string {
   if (!latest) {
     return "This page shows what the site reported and nothing more. A missing NO{x} value does not mean zero: sites only have to report a gas above a set amount.";
   }
-  const moved = change(detail.nox);
+  // No trend from a figure this page has just said may be a slip.
+  const doubted = new Set(detail.unusual?.nox ?? []);
+  const ends = [detail.nox[0][0], latest[0]];
+  const moved = ends.some((year) => doubted.has(year)) ? null : change(detail.nox as Point[]);
   const trend = moved ? `The NO{x} the site reported for ${latest[0]} is ${moved}. ` : "";
   return finding?.verdict === "inconclusive"
     ? `${trend}The satellite result is inconclusive, so it neither supports nor questions the reported figure.`
@@ -287,7 +291,7 @@ export function buildReport(input: ReportInput): ReportModel {
           year: Number(finding.period.label),
           value: observed.value,
           interval: `95% interval ${formatTonnes(observed.lo)} to ${formatTonnes(observed.hi)} t`,
-          basis: `${observed.interval_basis === "sampling" ? "Sampling noise only. " : ""}${observed.n_days ? `${observed.n_days} clear days. ` : ""}Covers everything within 20 km.`,
+          basis: `${observed.interval_basis === "sampling" ? "Sampling noise only. " : ""}${observed.n_days ? `${observed.n_days} clear days. ` : ""}${(finding.claimed?.n_facilities ?? 1) > 1 ? `Covers ${finding.claimed?.n_facilities} sites, ${CHAINED}.` : "Covers everything within 20 km."}`,
           verdict: finding.verdict,
           verdictLabel: finding.verdict ? VERDICT_LABEL[finding.verdict] : null,
           ratio: finding.ratio
@@ -337,7 +341,7 @@ export function buildReport(input: ReportInput): ReportModel {
     ],
     limits: [
       "A year with no value does not mean zero. Sites report a gas only above a set amount, and some reports are missing.",
-      "An estimate comes from clear, windy middays, not the whole year, and includes everything within 20 km. It carries about 40% uncertainty beyond the interval shown.",
+      "An estimate comes from clear, windy middays, not the whole year, and includes other sources close to the site. It carries about 40% uncertainty beyond the interval shown.",
       "This page says nothing about permits or compliance.",
     ],
     sources: [

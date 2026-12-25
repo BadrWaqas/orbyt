@@ -11,7 +11,10 @@ export function SiteFooter() {
       <p className="site-footer-line">{STANDING_LINE}</p>
       <p className="site-footer-links">
         <Link to="story" className="page-link">
-          Story
+          How it works
+        </Link>
+        <Link to="method" className="page-link">
+          Method
         </Link>
         <Link to="validation" className="page-link">
           Validation
@@ -45,6 +48,10 @@ export function SiteFooter() {
         Each source keeps its own terms.{" "}
         <a className="page-link" href={LICENCES_URL} target="_blank" rel="noopener noreferrer">
           Data licences
+        </a>
+        . Software:{" "}
+        <a className="page-link" href="/software-licences.txt">
+          licences of the open source code in this site
         </a>
         .
       </p>

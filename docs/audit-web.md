@@ -38,6 +38,8 @@ Found by reading, fixed, and **not reproduced**: `/card/%` throws while decoding
 
 ## Open
 
+Checked again on 25 December. Fixed since: the story plume in reduced motion, the legend under the panel, the map credits, the request time limit and the turned phone (reproduced at 400 x 800). The gap in the rail and the points under "Not covered" are still open.
+
 - **Story plume in reduced motion.** The code plays the daily frames there on purpose ("whatever the motion setting"). At 6 frames a second that is what the setting asks to avoid. Owner's decision.
 - **Legend under the panel** from 768 to 1023 px: both sit top right, so the legend is covered while a facility is open.
 - **Map credits** overlap the lower edge of the time rail at 1280 px.

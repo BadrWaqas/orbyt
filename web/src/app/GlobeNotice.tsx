@@ -16,7 +16,7 @@ export function GlobeNotice({ failure, className = "" }: { failure: GlobeFailure
         </>
       ) : (
         <>
-          This browser cannot show the live globe. See the <Link to="leaderboard">leaderboard</Link>.
+          This browser cannot show the live globe. See the <Link to="leaderboard">results as a table</Link>.
         </>
       )}
     </p>

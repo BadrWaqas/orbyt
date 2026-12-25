@@ -22,7 +22,7 @@ function Broken() {
         <p className="page-body">
           Reload to try again, or open the{" "}
           <a className="page-link" href="/leaderboard">
-            leaderboard
+            results as a table
           </a>
           .
         </p>
