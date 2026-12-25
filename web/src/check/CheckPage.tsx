@@ -9,6 +9,7 @@ import { loadRegisterIndex, sitePath } from "../data/register";
 import type { Register, RegisterSite } from "../data/register";
 import { SiteFooter } from "../app/SiteFooter";
 import { go } from "../app/route";
+import { touring } from "../tour/tour";
 import { Co2, Co2Note, Nox } from "./gas";
 import { NotFound } from "./NotFound";
 import { buildIndex, search, type MatchKind } from "./search";
@@ -62,7 +63,7 @@ export function CheckPage() {
   // With a mouse the cursor starts in the field. On a phone that would throw the keyboard up
   // over the page before anything has been read. A link with a search in it loads either way.
   useEffect(() => {
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) input.current?.focus();
+    if (!touring() && window.matchMedia("(hover: hover) and (pointer: fine)").matches) input.current?.focus();
     if (readQuery()) fetchIndex();
   }, [fetchIndex]);
 

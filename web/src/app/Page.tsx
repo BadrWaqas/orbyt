@@ -8,6 +8,7 @@ import { CorrectionsBody } from "./CorrectionsBody";
 import { STANDING_LINE } from "./credits";
 import { DataBody } from "./DataBody";
 import { MethodBody } from "./MethodBody";
+import { touring } from "../tour/tour";
 import { Link } from "./Link";
 import type { PageView } from "./route";
 import { SiteFooter } from "./SiteFooter";
@@ -85,7 +86,9 @@ const BODIES: Record<Exclude<BodyView, "leaderboard">, ReactNode> = {
 export function Page({ view, findings }: { view: BodyView; findings: FindingsState }) {
   // Keyboard and screen reader users land on the new page's title.
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => title.current?.focus({ preventScroll: true }), [view]);
+  useEffect(() => {
+    if (!touring()) title.current?.focus({ preventScroll: true });
+  }, [view]);
 
   return (
     <article className="page" data-page={view} key={view}>

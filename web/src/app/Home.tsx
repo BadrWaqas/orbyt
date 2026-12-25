@@ -5,6 +5,8 @@ import type { Finding } from "../data/types";
 import { limb } from "../globe/limb";
 import { modules, type HueName } from "../modules/registry";
 import { VERDICT_LABEL, VerdictIcon, verdictColour } from "../panels/VerdictBlock";
+import { tourSite } from "../tour/steps";
+import { TourStart } from "../tour/Tour";
 import { GlobeNotice, type GlobeFailure } from "./GlobeNotice";
 import type { HomeLayout } from "./layout";
 import { Link } from "./Link";
@@ -174,11 +176,13 @@ interface Props {
   onEnter: () => void;
   /** The visitor opened the example. */
   onOpen: (subjectId: string) => void;
+  /** The visitor asked for the guided tour. */
+  onTour: () => void;
   /** Set when the live globe could not be shown and the poster stands in for it. */
   failure: GlobeFailure | null;
 }
 
-export function Home({ shown, layout, example, onEnter, onOpen, failure }: Props) {
+export function Home({ shown, layout, example, onEnter, onOpen, onTour, failure }: Props) {
   const item = (order: number) => css({ "--stagger": `${120 + order * 110}ms` });
   return (
     <section
@@ -211,6 +215,9 @@ export function Home({ shown, layout, example, onEnter, onOpen, failure }: Props
           <Link to="module" onNavigate={onEnter} className="button-secondary">
             Explore the globe
           </Link>
+        </div>
+        <div className="home-item" style={item(2)}>
+          <TourStart ready={tourSite(example) !== null} onStart={onTour} />
         </div>
         {shown && failure && <GlobeNotice failure={failure} className="mt-4" />}
         <div className="home-item" style={item(3)}>
