@@ -7,6 +7,8 @@ import { PlumeHero } from "../charts/PlumeHero";
 import { ReportedSeriesChart, ReportedSeriesTable } from "../charts/ReportedSeries";
 import { useFindingDetail } from "../data/findings";
 import { BASIS_LABEL, cityName, countryName, formatTonnes } from "../data/format";
+import { SiteLink } from "../check/SiteLink";
+import { sitePath } from "../data/register";
 import { sharePath } from "../data/slug.mjs";
 import type { Finding } from "../data/types";
 import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
@@ -242,13 +244,20 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
         </div>
       </div>
       {period.note && <p className="record-source mt-2">{period.note}</p>}
+      {!us && !observed && (
+        <p className="mt-4 text-[14px] leading-5 text-text-2">
+          <SiteLink className="page-link" href={sitePath({ id: subject.id.replace("ph-eu-", ""), name: subject.name })}>
+            Why there is no estimate, and its CO<sub>2</sub>
+          </SiteLink>
+        </p>
+      )}
+      <VerdictBlock finding={finding} />
       {observed && (
         <p className="mt-3 text-[12px] leading-4 text-text-3">
           Satellite-based estimate. The interval covers sampling noise only. From a test
           at US power plants we add a further 40% systematic uncertainty before any verdict.
         </p>
       )}
-      <VerdictBlock finding={finding} />
       <GapCaveat finding={finding} detail={ready} />
       {finding.cluster && <ClusterNote cluster={finding.cluster} />}
       <MethodDrawer finding={finding} />
