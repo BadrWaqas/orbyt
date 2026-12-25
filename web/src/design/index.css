@@ -1641,6 +1641,11 @@ main[data-view="home"] .home[data-kind="stack"] .home-flow {
     text-shadow: 0 0 6px #000, 0 0 2px #000;
   }
 
+  /* Also on a slow device, where the other glass gets a solid ground. */
+  :root[data-quality="2"] .legend[data-site="true"] {
+    background: none;
+  }
+
   .legend[data-site="false"] {
     display: grid;
     grid-template-columns: 1fr 1fr;
