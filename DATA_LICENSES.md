@@ -28,6 +28,7 @@ The site shows the credits for the sources in use in the footer of every page, a
 | Source | Planned use | Terms and what to do | Status |
 |---|---|---|---|
 | Beirle et al. NOx point source catalogue v2 (the data) | Early demo | CC BY 4.0. Cite the paper. | Not used |
+| UK Pollutant Release and Transfer Register (Defra) | Reported NOx and CO2 of UK sites, in a lookup of its own | Open Government Licence v3.0, stated on the gov.uk download page. Credit "Contains public sector information licensed under the Open Government Licence v3.0" and name Defra's UK PRTR as the source. See docs/uk-norway.md. | Loader built, no data fetched or published |
 | Climate TRACE | Reported and modelled emissions for comparison | CC BY 4.0. Cite Climate TRACE. | Not used |
 | Sentinel-2 cloudless by EOX | Satellite image base layer | Only the 2016 edition is CC BY 4.0. Later editions are non-commercial and must not be used here. If used, credit "Sentinel-2 cloudless, s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)". | Not used |
 | Carbon Mapper | Methane plume data | Non-commercial and share-alike. Display with attribution, do not rehost bulk data, and do not mix it into the MIT-licensed downloads. | Not used |

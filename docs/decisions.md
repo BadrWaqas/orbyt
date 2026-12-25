@@ -425,3 +425,11 @@ Still open: the null test at 500 m (previous entry).
 **The `orbyt` command.** `orbyt/cli.py` runs the existing stages by the names of PLAN.md 2.3. Standard library and not Typer, because every stage already parses its own options.
 
 **Full status.** `docs/plan-status.md`.
+
+## 2026-12-25, UK and Norway sites
+
+**UK: a second register, kept apart.** Defra's UK PRTR goes to its own folder, `register-uk/`, with its own source, licence and site ids. `register/` and its rows are unchanged: the export was split into `build` and `assemble` so both registers share one set of rules, and a rerun on the v16 table gave the same files byte for byte. The XML is read and not the CSV, whose 2022 and 2023 previews hold one pollutant per site.
+
+**Norway: not added.** No single official file with site, year, value and position was found, and its CO2 page covers fossil CO2 only. Details and what to ask for are in `docs/uk-norway.md`.
+
+**Open.** The UK loader has not read a real file yet, and no page reads the new folder.
