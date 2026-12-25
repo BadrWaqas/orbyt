@@ -23,6 +23,9 @@ import { linkedMonth, navigate, selectFacility, useRoute, type PageView } from "
 import type { ChapterView } from "../globe/Globe";
 import { chapters, type ChapterFacts } from "../story/chapters";
 import { Story } from "../story/Story";
+import { tourSite } from "../tour/steps";
+import { Tour } from "../tour/Tour";
+import { tour, useTourStep } from "../tour/tour";
 
 // MapLibre is the heaviest dependency. Loading it as its own chunk lets the text paint first.
 const Globe = lazy(() =>
@@ -265,7 +268,12 @@ export function App() {
   // Anything else the visitor picks in the meantime ends the wait. In the story the chapter
   // card is the text, so the panel stays closed.
   const inFlight = storyId !== null && storyId === selectedId && !globeFailure;
-  const shown = inFlight || inStory ? null : selected;
+  // The guided tour starts with the same flight. Its first step is about the plume, so the panel
+  // waits for the second one, unless there is no globe to look at.
+  const tourStep = useTourStep();
+  const startTour = useCallback(() => tour.start(explore), [explore]);
+  const waiting = tourStep === null ? inFlight : tourStep === 0 && !globeFailure;
+  const shown = waiting || inStory ? null : selected;
   const close = useCallback(() => {
     setStoryId(null);
     select(null);
@@ -413,6 +421,7 @@ export function App() {
           example={list?.find((f) => f.subject.id === showcaseId) ?? null}
           onEnter={enterModule}
           onOpen={select}
+          onTour={startTour}
           failure={globeFailure}
         />
       )}
@@ -531,7 +540,9 @@ export function App() {
       />
 
       {/* The time rail (PLAN.md 9.6) takes the hero's place once the visitor has explored. */}
-      <TimeRail layers={no2Layers} shown={inModule && !inStory && explored && no2Visible} />
+      <TimeRail layers={no2Layers} shown={inModule && !inStory && explored && no2Visible && tourStep === null} />
+
+      <Tour site={tourSite(list?.find((f) => f.subject.id === showcaseId))} live={!globeFailure} />
     </main>
   );
 }

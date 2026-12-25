@@ -19,6 +19,7 @@ import { MethodDrawer } from "./MethodDrawer";
 import { ClusterNote, DetectionNote, ValidationCheck } from "./ValidationCheck";
 import { SheetHandle, SNAP_CSS, type Snap } from "./SheetHandle";
 import { VerdictBlock } from "./VerdictBlock";
+import { touring } from "../tour/tour";
 
 const EXIT_MS = 240; // PLAN.md 9.7: the panel slides and fades in 240 ms
 const REGISTER_FIRST_YEAR = 2007; // the EEA register covers reporting years from 2007 on
@@ -79,7 +80,7 @@ export function FacilityPanel({ finding, lastYear, onClose }: Props) {
   useEffect(() => {
     if (!shownId) return;
     if (!panel.current?.contains(document.activeElement)) opener.current = document.activeElement;
-    panel.current?.focus({ preventScroll: true });
+    if (!touring()) panel.current?.focus({ preventScroll: true });
     scroller.current?.scrollTo({ top: 0 });
     setSnap("half");
   }, [shownId]);

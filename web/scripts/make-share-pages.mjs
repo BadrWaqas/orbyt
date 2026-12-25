@@ -157,7 +157,7 @@ for (const [name, title, description, card] of PAGES) {
       description,
       url: `${SITE_URL}/${name}`,
       image: await cardImage(card ?? "home"),
-      alt: subject ? words(subject).alt : "Reported on paper. Measured from orbit. A night globe over Europe.",
+      alt: subject ? shareWords(subject).alt : "Reported on paper. Measured from orbit. A night globe over Europe.",
     }),
   );
 }
