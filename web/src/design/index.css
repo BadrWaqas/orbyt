@@ -1614,6 +1614,14 @@ main[data-view="home"] .home[data-kind="stack"] .home-flow {
   }
 }
 
+/* Between a phone's sheet and a desktop's corner the open panel covers the legend's usual place. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  main[data-panel="open"] .legend {
+    left: var(--margin-outer);
+    right: auto;
+  }
+}
+
 .legend-markers {
   display: grid;
   gap: 6px;
