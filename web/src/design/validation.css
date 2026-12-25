@@ -156,6 +156,82 @@
   color: var(--text-3);
 }
 
+/* The ratios share one axis down the table, as on the results page: the pale line is where the
+   estimate equals the reference. */
+.val-ratio .gap-bar,
+.val-clipped,
+.val-axis {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .val-passed th:last-child,
+  .val-passed .val-ratio {
+    width: 38%;
+    padding-left: 48px;
+  }
+
+  .val-passed .val-ratio {
+    background: linear-gradient(var(--ledger), var(--ledger)) calc(48px + (100% - 48px - 56px) / 2) 0 / 1px 100% no-repeat;
+  }
+
+  .val-ratio .gap-bar {
+    display: block;
+    float: left;
+    width: calc(100% - 56px);
+  }
+
+  .val-clipped {
+    display: inline;
+  }
+
+  .val-ratio .gap-band {
+    display: none;
+  }
+
+  .val-table thead .val-axis {
+    position: relative;
+    display: block;
+    height: 16px;
+    margin-right: 56px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-3);
+  }
+
+  .val-axis span {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  .val-axis span:first-child {
+    left: 25%;
+  }
+
+  .val-axis span:last-child {
+    left: 75%;
+  }
+}
+
+/* Holds the place of the text and the chart, so the end of the page does not flash by. */
+.val-loading {
+  display: grid;
+  gap: 12px;
+  min-height: 90dvh;
+  align-content: start;
+}
+
+.val-loading .skeleton-line {
+  max-width: 680px;
+}
+
+.val-loading .skeleton-block {
+  height: 480px;
+  margin-top: 24px;
+  border-radius: var(--radius-panel);
+}
+
 .val-record {
   font-family: var(--family-record);
   color: var(--ledger);

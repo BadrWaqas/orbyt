@@ -723,16 +723,21 @@
   margin-top: 16px;
 }
 
+/* The size and place of what is coming: the name, the place, then the figures. */
 .site-loading .skeleton-block {
-  height: 48px;
+  width: min(560px, 80%);
+  height: 52px;
 }
 
 .site-loading .skeleton-block:nth-child(2) {
-  width: 60%;
+  width: min(220px, 45%);
+  height: 24px;
 }
 
 .site-loading .skeleton-block:nth-child(3) {
+  width: 100%;
   height: 220px;
+  margin: 140px 0 40dvh;
 }
 
 @media (min-width: 900px) {

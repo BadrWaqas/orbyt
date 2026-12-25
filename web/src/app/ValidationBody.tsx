@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 
+import { GapBar } from "../charts/GapBar";
 import {
   MarkKey,
   plotted,
@@ -87,14 +88,26 @@ function OutlierNote({ point }: { point: PlottedEstimate }) {
 
 function PassedTable({ points, reference }: { points: PlottedEstimate[]; reference: ValidationReference }) {
   return (
-    <table className="val-table">
-      <caption>The {points.length} estimates that passed, in tonnes a year</caption>
+    <table className="val-table val-passed">
+      <caption>
+        The {points.length} estimates that passed, in tonnes a year
+        {points.some((p) => p.hi / p.reference[reference] > 4) && (
+          <span className="val-clipped">. The lines stop at 4×, so a larger ratio sits on the end.</span>
+        )}
+      </caption>
       <thead>
         <tr>
           <th scope="col">Plant</th>
           <th scope="col">Satellite estimate</th>
           <th scope="col">{REFERENCE_TEXT[reference]}</th>
-          <th scope="col">Ratio</th>
+          <th scope="col">
+            Ratio
+            <span className="val-axis" aria-hidden="true">
+              <span>0.5×</span>
+              <span>1×</span>
+              <span>2×</span>
+            </span>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -114,7 +127,18 @@ function PassedTable({ points, reference }: { points: PlottedEstimate[]; referen
               </span>
             </td>
             <td className="val-record">{formatTonnes(p.reference[reference])}</td>
-            <td>{formatRatio(p.estimate / p.reference[reference])}</td>
+            <td className="val-ratio">
+              <GapBar
+                mini
+                neutral
+                ratio={{
+                  value: p.estimate / p.reference[reference],
+                  lo: p.lo / p.reference[reference],
+                  hi: p.hi / p.reference[reference],
+                }}
+              />
+              {formatRatio(p.estimate / p.reference[reference])}
+            </td>
           </tr>
         ))}
       </tbody>
@@ -207,10 +231,11 @@ export function ValidationBody() {
 
   if (validation.status === "loading") {
     return (
-      <div className="space-y-3" role="status" aria-label="Loading the validation">
+      <div className="val-loading" role="status" aria-label="Loading the validation">
         <div className="skeleton-line w-full" />
         <div className="skeleton-line w-full" />
         <div className="skeleton-line w-3/5" />
+        <div className="skeleton-block" />
       </div>
     );
   }

@@ -1787,6 +1787,11 @@ main:not([data-view="home"]) .home-planned {
   max-width: 1080px;
 }
 
+/* On a wide page the text still keeps to a line the eye can follow. */
+.page-column-wide .page-body > :is(p, ul) {
+  max-width: 720px;
+}
+
 /* Wide type for statements made from orbit (PLAN.md 9.3), over the Earth's dark side. */
 .page-title {
   display: flex;
