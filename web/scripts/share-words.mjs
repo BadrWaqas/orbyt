@@ -29,7 +29,7 @@ export function shareWords(f) {
   const name = subject.display_name ?? subject.name;
   const us = f.validation_site === true;
   const record = us ? "Stack monitors" : "Reported";
-  const several = claimed?.n_facilities > 1 ? ` by ${claimed.n_facilities} facilities together` : "";
+  const several = claimed?.n_facilities > 1 ? ` by ${claimed.n_facilities} neighbouring sites together` : "";
   const parts = [];
   // The register's own name, where the title is a short one (rule 5).
   if (subject.display_name && !us) parts.push(`${subject.name}.`);

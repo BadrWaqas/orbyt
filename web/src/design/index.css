@@ -1450,6 +1450,12 @@ main[data-globe="failed"]:not([data-view="page"]) .earth-halo {
   color: var(--text-3);
 }
 
+.home-who {
+  max-width: 480px;
+  margin-bottom: 14px;
+  pointer-events: auto;
+}
+
 .home-planned ul {
   display: flex;
   flex-wrap: wrap;
@@ -1496,6 +1502,13 @@ main[data-globe="failed"]:not([data-view="page"]) .earth-halo {
 /* A low window drops the example first: the sentence and the buttons are what matters. */
 @media (max-height: 700px) {
   .home[data-kind="wide"] .home-check {
+    display: none;
+  }
+}
+
+/* On a laptop's window the plans go before the words run under the header. */
+@media (max-height: 859px) {
+  .home[data-kind="wide"] .home-plans {
     display: none;
   }
 }
@@ -1583,8 +1596,15 @@ main[data-view="home"] .home[data-kind="stack"] .home-flow {
   color: var(--text-2);
 }
 
-/* With room beside it, the prompt sits at the top, clear of the legend and the time rail. */
-@media (min-width: 1024px) {
+/* Here the time rail stands above the map's line of credits, so the prompt goes up with it. */
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .module-prompt {
+    bottom: calc(var(--time-rail-h) + 72px);
+  }
+}
+
+/* With room beside the site's links, the prompt sits at the top, clear of the time rail. */
+@media (min-width: 1400px) {
   .module-prompt {
     top: 14px;
     bottom: auto;
@@ -2038,13 +2058,13 @@ main:not([data-view="home"]) .home-planned {
   color: var(--text-2);
 }
 
-.leaderboard thead th:nth-child(3),
+.leaderboard thead th:nth-child(2),
 .leaderboard .num {
   text-align: right;
   white-space: nowrap;
 }
 
-.leaderboard thead th:nth-child(4) {
+.leaderboard thead th:nth-child(3) {
   padding-right: 28px;
   text-align: right;
 }
@@ -2065,10 +2085,11 @@ main:not([data-view="home"]) .home-planned {
   text-underline-offset: 4px;
 }
 
-.leaderboard .rank {
-  width: 32px;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
+.leaderboard .group-row th {
+  padding-top: 28px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
 }
 
 .leaderboard .cell-reported {
@@ -2155,7 +2176,7 @@ main:not([data-view="home"]) .home-planned {
   padding-left: 28px;
 }
 
-.leaderboard thead th:nth-child(6) {
+.leaderboard thead th:nth-child(5) {
   padding-left: 28px;
 }
 
@@ -2219,9 +2240,16 @@ main:not([data-view="home"]) .home-planned {
     border: 0;
   }
 
-  .leaderboard .rank,
   .leaderboard .cell-grade:empty {
     display: none;
+  }
+
+  .leaderboard .group-row {
+    padding: 28px 0 12px;
+  }
+
+  .leaderboard .group-row th {
+    padding: 0;
   }
 
   .leaderboard tbody th {

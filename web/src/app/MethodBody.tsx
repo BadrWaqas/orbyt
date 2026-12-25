@@ -6,6 +6,11 @@ export function MethodBody() {
   return (
     <>
       <p>
+        A satellite cannot read a chimney. It sees nitrogen dioxide (NO<sub>2</sub>) in the air, once a
+        day. This page shows how a year of those pictures becomes an estimate in tonnes, and when we give
+        no number at all.
+      </p>
+      <p>
         Every satellite estimate on Orbyt Earth comes from the same method, version ph-emg-1.2. It
         gives a NOx emission rate in tonnes a year, as NO<sub>2</sub> mass, the same
         convention as the European register and the US stack monitors. It is an estimate from clear,

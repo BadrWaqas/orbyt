@@ -130,6 +130,9 @@ function ExampleCheck({ finding, onOpen }: { finding: Finding | null; onOpen: (i
   const { subject, period } = finding;
   return (
     <button type="button" className="home-check" data-ready="true" onClick={() => onOpen(subject.id)}>
+      <span className="text-[14px] leading-5 text-text-2">
+        One real check: nitrogen oxides, tonnes a year
+      </span>
       <span className="home-check-name">
         {subject.display_name ?? subject.name}, {period.label}
       </span>
@@ -141,7 +144,7 @@ function ExampleCheck({ finding, onOpen }: { finding: Finding | null; onOpen: (i
             <span className="unit">t</span>
           </span>
           <span className="home-check-note record-source">
-            NO<sub>x</sub>, {claimed.source.replace("Industrial Reporting database", "register")}
+            {claimed.source.startsWith("EEA") ? "To the EU register" : claimed.source}
           </span>
         </span>
         <span>
@@ -158,8 +161,13 @@ function ExampleCheck({ finding, onOpen }: { finding: Finding | null; onOpen: (i
       <span className="home-check-verdict" style={{ color: verdictColour(verdict) }}>
         <VerdictIcon verdict={verdict} />
         {VERDICT_LABEL[verdict]}
-        <span className="home-check-open">See the plume</span>
+        <span className="home-check-open">See this check</span>
       </span>
+      {verdict === "consistent" && (
+        <span className="mt-1 text-[14px] leading-5 text-text-2">
+          The gap is within the method&apos;s uncertainty.
+        </span>
+      )}
     </button>
   );
 }
@@ -195,8 +203,8 @@ export function Home({ shown, layout, example, onEnter, onOpen, failure }: Props
           <span className="voice-instrument hero-glow block">Measured from orbit.</span>
         </h1>
         <p className="home-lead home-item" style={item(1)}>
-          Orbyt checks the pollution that power stations and factories report against what a satellite
-          sees over them.
+          Power stations and factories report how much they pollute. Orbyt compares that with
+          estimates from satellite data.
         </p>
         <div className="home-actions home-item" style={item(2)}>
           <Link to="check" className="button-primary">
@@ -217,19 +225,28 @@ export function Home({ shown, layout, example, onEnter, onOpen, failure }: Props
           <ExampleCheck finding={example} onOpen={onOpen} />
         </div>
         <div className="home-planned home-item" style={item(4)}>
-          <p>Pollution is the first record we check. Planned next:</p>
-          <ul>
-            {modules
-              .filter((module) => module.status === "soon")
-              .map((module) => (
-                <li key={module.id} style={css({ "--mark": `var(--hue-${module.hue}-mark)` })}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                    {ICONS[module.hue]}
-                  </svg>
-                  {module.title}
-                </li>
-              ))}
-          </ul>
+          <p className="home-who">
+            An independent student project by Badr Waqas. Estimates are uncertain and are not findings of
+            non-compliance.{" "}
+            <Link to="about" className="page-link">
+              About the project
+            </Link>
+          </p>
+          <div className="home-plans">
+            <p>Pollution is the first record we check. Planned next:</p>
+            <ul>
+              {modules
+                .filter((module) => module.status === "soon")
+                .map((module) => (
+                  <li key={module.id} style={css({ "--mark": `var(--hue-${module.hue}-mark)` })}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                      {ICONS[module.hue]}
+                    </svg>
+                    {module.title}
+                  </li>
+                ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

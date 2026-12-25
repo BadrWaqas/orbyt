@@ -114,7 +114,7 @@ export function App() {
   useMonthLink(view === "module", selectedId);
 
   useEffect(() => {
-    const here = inStory ? "Story" : inModule ? "Pollution Hunter" : page ? PAGE_TITLES[page] : null;
+    const here = inStory ? "How it works" : inModule ? "Pollution Hunter" : page ? PAGE_TITLES[page] : null;
     document.title = here ? `${here} | Orbyt Earth` : "Orbyt Earth";
   }, [inModule, inStory, page]);
 
@@ -468,7 +468,7 @@ export function App() {
         {inModule && globeFailure && (
           <div className={heroHidden ? "" : "pointer-events-auto"}>
             <GlobeNotice failure={globeFailure} className="mt-2" />
-            {unknownFacility && <p className="globe-notice">That facility is not in the current data.</p>}
+            {unknownFacility && <p className="globe-notice">That site is not in the current data.</p>}
             {list && <FacilityPicker findings={list} className="mt-2" />}
           </div>
         )}
@@ -480,7 +480,7 @@ export function App() {
             style={at(INTRO_AT_MS.button)}
             onClick={explore}
           >
-            {globeFailure ? "See an example" : "Explore the globe"}
+            See an example
           </button>
         )}
       </section>
@@ -489,7 +489,7 @@ export function App() {
         !inStory &&
         (findings.status === "error" ? (
           <p className="glass absolute bottom-[max(48px,env(safe-area-inset-bottom))] left-1/2 w-max max-w-[calc(100%-2*var(--margin-outer))] -translate-x-1/2 px-4 py-1 text-[14px] leading-5 text-text-2">
-            Could not load the facilities.{" "}
+            Could not load the sites.{" "}
             <button type="button" className="text-button underline underline-offset-4" onClick={findings.retry}>
               Try again
             </button>
@@ -500,11 +500,10 @@ export function App() {
           !globeFailure &&
           (unknownFacility || explored) && (
             <p role="status" className="module-prompt glass">
-              {unknownFacility && "That facility is not in the current data. "}
-              Pick a facility on the globe
+              {unknownFacility ? "That site is not in the current data." : "Pick a circle to open a site"}
               {showcaseId && (
                 <button type="button" className="text-button" onClick={explore}>
-                  Show me a plume
+                  See an example
                 </button>
               )}
             </p>
@@ -513,7 +512,7 @@ export function App() {
       {/* A link to a facility, and the data is slow: say so, where there would be nothing. */}
       {inModule && !inStory && selectedId && findings.status === "loading" && (
         <p className="glass late-notice pointer-events-none absolute bottom-[max(48px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-2 text-[14px] leading-5 text-text-2" role="status">
-          Loading the facility
+          Loading the site
         </p>
       )}
 

@@ -22,14 +22,23 @@ const GATE: Record<string, string> = {
 };
 
 /** Why there is no check, in a few words. The section says the same and then explains. */
-export const NO_CHECK_LABEL: Record<NoCheckReason, string> = {
+const NO_CHECK_LABEL: Record<NoCheckReason, string> = {
   part_of_tested: "Counted in the check of a site nearby",
   no_recent_nox: "No recent NO\u2093 figure to check",
   no_location: "No location to look at",
   too_small: "Too small for this satellite method",
   near_others: "Too close to other sources",
-  not_tested: "Not possible or not tested",
+  not_tested: "Not in our test list",
 };
+
+/** The same two cases as noEstimateReason in web/src/report/model.ts. */
+const inTestRun = (detail: RegisterDetail) => detail.nox.at(-1)?.[0] === 2024;
+
+/** The label for one site, the same words at the top of its page, in its section and on /near. */
+export const noCheckLabel = (detail: RegisterDetail) =>
+  detail.no_check === "not_tested" && inTestRun(detail)
+    ? "Too close to other pollution to check"
+    : NO_CHECK_LABEL[detail.no_check];
 
 const joined = (parts: string[]) =>
   parts.length < 2 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
@@ -233,11 +242,10 @@ function NoCheck({ site, detail }: { site: RegisterSite; detail: RegisterDetail 
         </>
       );
     default: {
-      // The same two cases as noEstimateReason in web/src/report/model.ts.
-      const inRun = site.year_nox === 2024;
+      const inRun = inTestRun(detail);
       return (
         <>
-          <p className="check-lead">{inRun ? "Too close to other pollution to check" : "Not in our test list"}</p>
+          <p className="check-lead">{noCheckLabel(detail)}</p>
           <p>
             {inRun
               ? "By its reported amount this site is large enough. But a large city or another pollution hotspot is close enough to blur its plume, so an estimate could not be tied to this site."

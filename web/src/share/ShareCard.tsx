@@ -89,7 +89,7 @@ export function ShareCard({ finding, evidence }: Props) {
                 {reportedText}
               </p>
               <p className="sc-source">
-                {claimed ? `${n > 1 ? `By ${n} sites within 20 km. ` : ""}${claimed.source}${basis}` : "Nothing reported"}
+                {claimed ? `${n > 1 ? `By ${n} neighbouring sites together. ` : ""}${claimed.source}${basis}` : "Nothing reported"}
               </p>
             </div>
             <div className="sc-col">

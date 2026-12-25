@@ -13,7 +13,7 @@ import { tonnesText } from "./CheckPage";
 import { Chem, Co2, Co2Note, Nox } from "./gas";
 import { ReportSlot } from "./ReportSlot";
 import { VERDICT_LABEL } from "../panels/VerdictBlock";
-import { NO_CHECK_LABEL, SatelliteSection } from "./SatelliteSection";
+import { noCheckLabel, SatelliteSection } from "./SatelliteSection";
 import { SiteLink } from "./SiteLink";
 import { YearSeries } from "./YearSeries";
 
@@ -178,7 +178,7 @@ function Result({ site, detail, title }: ResultProps) {
         </p>
       </Section>
 
-      <Section title="What the satellite saw" id="satellite">
+      <Section title="The satellite check" id="satellite">
         {waiting ? (
           <div className="site-loading" role="status" aria-label="Loading the satellite result">
             <div className="skeleton-block" />
@@ -222,7 +222,7 @@ function Result({ site, detail, title }: ResultProps) {
 /** The outcome in a few words, for the top of the page. */
 function statusOf(finding: Finding | null, detail: RegisterDetail): string {
   if (finding?.verdict) return VERDICT_LABEL[finding.verdict];
-  return NO_CHECK_LABEL[detail.no_check];
+  return noCheckLabel(detail);
 }
 
 function showSatellite(e: MouseEvent) {
@@ -311,7 +311,7 @@ function Reported({ gas, detail }: { gas: "nox" | "co2"; detail: RegisterDetail 
       )}
       {(latest || excl) && (
         <p className="site-gas-note">
-          {gas === "co2" ? <Co2Note /> : "Reported by the site. A satellite can check some large sites."}
+          {gas === "co2" ? <Co2Note /> : "Reported by the site. These gases form when fuel burns."}
         </p>
       )}
       {latest && (

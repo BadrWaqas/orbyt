@@ -86,7 +86,7 @@ export function Story({ facts, showcase, stillDay, onChapter }: Props) {
   }, []);
 
   return (
-    <div ref={column} className="story" data-active={active} tabIndex={0} role="region" aria-label="Story">
+    <div ref={column} className="story" data-active={active} tabIndex={0} role="region" aria-label="How it works">
       <ol className="story-column">
         {chapters.map((chapter, i) => (
           <li key={chapter.id} data-chapter={i} className="story-chapter" data-active={i === active}>
@@ -112,8 +112,8 @@ export function Story({ facts, showcase, stillDay, onChapter }: Props) {
                   <Link to="module" className="button-primary">
                     Explore the globe
                   </Link>
-                  <Link to="leaderboard" className="text-button nav-link">
-                    See every check
+                  <Link to="method" className="text-button nav-link">
+                    Read the method
                   </Link>
                 </p>
               )}

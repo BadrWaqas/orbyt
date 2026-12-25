@@ -8,7 +8,7 @@ import { Co2, Co2Note, Nox } from "../check/gas";
 import { cityName, compassWord, countryName, formatTonnes } from "../data/format";
 import { loadRegisterDetail, loadRegisterIndex, sitePath, type Register, type RegisterSite } from "../data/register";
 import { hrefOf, readAddress, type NearAddress } from "./address";
-import { NO_CHECK_LABEL } from "../check/SatelliteSection";
+import { noCheckLabel } from "../check/SatelliteSection";
 import { distanceKm } from "./geo";
 import { locate, LOCATE_FAILURE, type DevicePosition, type LocateFailure } from "./locate";
 import "./near.css";
@@ -68,7 +68,7 @@ function NoCheckReason({ site }: { site: RegisterSite }) {
     let live = true;
     setReason(null);
     loadRegisterDetail(site.id).then(
-      (detail) => live && detail && setReason(NO_CHECK_LABEL[detail.no_check]),
+      (detail) => live && detail && setReason(noCheckLabel(detail)),
       () => {}, // the link still leads to the reason
     );
     return () => {
@@ -286,6 +286,7 @@ function Results({ register, origin, address, places, hasCheck, checksKnown, onR
                   {current.length} sites reported {gasName} here, largest first.{" "}
                 </>
               )}
+              {gas === "nox" && <>NO<sub>x</sub> is nitrogen oxides, gases that form when fuel burns. </>}
               Yearly totals, not a measure of the air where you live.
               {gas === "co2" && (
                 <>

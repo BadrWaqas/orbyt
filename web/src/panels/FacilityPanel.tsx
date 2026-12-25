@@ -8,6 +8,8 @@ import { ReportedSeriesChart, ReportedSeriesTable } from "../charts/ReportedSeri
 import { useFindingDetail } from "../data/findings";
 import { CHAINED } from "../data/footprint";
 import { BASIS_LABEL, cityName, countryName, formatTonnes } from "../data/format";
+import { SiteLink } from "../check/SiteLink";
+import { sitePath } from "../data/register";
 import { sharePath } from "../data/slug.mjs";
 import type { Finding } from "../data/types";
 import { NO2_ATTRIBUTION } from "../modules/pollution-hunter/no2";
@@ -209,7 +211,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
               </p>
               <p className="record-source mt-2">
                 NO<sub>x</sub> to air, {period.label}
-                {!us && (claimed.n_facilities ?? 1) > 1 && `, ${claimed.n_facilities} sites within 20 km`}
+                {!us && (claimed.n_facilities ?? 1) > 1 && `, ${claimed.n_facilities} neighbouring sites together`}
               </p>
               <p className="record-source">{claimed.source}</p>
               <p className="record-source">Basis: {basis}</p>
@@ -244,13 +246,20 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
         </div>
       </div>
       {period.note && <p className="record-source mt-2">{period.note}</p>}
+      {!us && !observed && (
+        <p className="mt-4 text-[14px] leading-5 text-text-2">
+          <SiteLink className="page-link" href={sitePath({ id: subject.id.replace("ph-eu-", ""), name: subject.name })}>
+            Why there is no estimate, and its CO<sub>2</sub>
+          </SiteLink>
+        </p>
+      )}
+      <VerdictBlock finding={finding} />
       {observed && (
         <p className="mt-3 text-[12px] leading-4 text-text-3">
           Satellite-based estimate. The interval covers sampling noise only. From a test
           at US power plants we add a further 40% systematic uncertainty before any verdict.
         </p>
       )}
-      <VerdictBlock finding={finding} />
       <GapCaveat finding={finding} detail={ready} />
       {finding.cluster && <ClusterNote cluster={finding.cluster} />}
       <MethodDrawer finding={finding} detail={ready} />

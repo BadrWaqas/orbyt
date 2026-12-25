@@ -134,8 +134,8 @@ await writeFile(
 const PAGES = [
   ["check", "Check a company", "Look up an industrial site in Europe: the NOx and CO2 it reported to the EU register, and whether a satellite check of its NOx was possible."],
   ["near", "What's near me", "The large industrial sites around a town in Europe, and the NOx or CO2 each one reported for a year."],
-  ["story", "Story", "How a satellite sees the plume of one power station, in five steps over the live globe."],
-  ["leaderboard", "Leaderboard", "Every source checked so far: the reported figure, the satellite-based estimate and the gap with its interval."],
+  ["story", "How it works", "How a satellite sees the plume of one power station, in five steps over the live globe."],
+  ["leaderboard", "Results", "Every site checked so far: the reported figure, the satellite-based estimate and the gap with its interval."],
   ["method", "Method", "How a satellite image becomes an emission estimate, how it is tested and where it falls short."],
   ["validation", "Validation", "The method tested on US power plants that measure their own stacks: every estimate against the monitors, with what failed."],
   ["data", "Data", "Every number on Orbyt Earth is in a file you can download and check."],
