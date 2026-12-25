@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { CONTACT_EMAIL } from "../app/credits";
 import { hrefFor } from "../app/route";
 import { SiteFooter } from "../app/SiteFooter";
 import { useFindings } from "../data/findings";
+import { useEarthScene, type EarthScene } from "../earth/scene";
 import { cityName, countryName, formatTonnes } from "../data/format";
 import { loadRegisterDetail, siteOf, sitePath } from "../data/register";
 import type { RegisterDetail, RegisterSite } from "../data/register";
@@ -44,6 +45,15 @@ export function SitePage({ id }: { id: string | null }) {
       current = false;
     };
   }, [id, attempt]);
+
+  // The Earth behind the title turns to the site.
+  const { lat = null, lon = null } = load.status === "ready" ? load.detail : {};
+  useEarthScene(
+    useMemo<EarthScene | null>(
+      () => (lat === null || lon === null ? null : { layout: "corner", lat, lon, marked: { lat, lon } }),
+      [lat, lon],
+    ),
+  );
 
   const name = load.status === "ready" ? load.detail.name : null;
   useEffect(() => {

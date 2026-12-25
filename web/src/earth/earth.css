@@ -1,0 +1,92 @@
+/* The Earth beside the pages (PageEarth.tsx). It keeps its place while the page scrolls over it:
+   in a corner it goes with the header, beside a narrow column it stays. */
+.page-earth {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.page-earth canvas {
+  position: absolute;
+}
+
+.page-earth .page-earth-marks {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The site's links run over the top of it, also over its bright side. */
+.page-earth::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 88px;
+  background: linear-gradient(rgba(0, 0, 0, 0.5) 40%, transparent);
+}
+
+main[data-earth="ready"] .page-earth[data-shown="true"] {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Titles and text run a little way over its dark side, which steps back for them. */
+.page-earth[data-layout="corner"] {
+  --scrolled: 0;
+  translate: 0 calc(var(--scrolled) * -0.55px);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 46%, #000 68%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 46%, #000 68%);
+}
+
+main[data-earth="ready"] .page-earth[data-shown="true"][data-layout="corner"] {
+  opacity: calc(1 - var(--scrolled) / 420);
+}
+
+/* On the search page the Earth is the picture. Only its far edge lies under the words. */
+.page-earth[data-layout="map"] {
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.4) 32%, #000 52%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.4) 32%, #000 52%);
+}
+
+@media (max-width: 899px) {
+  /* On a phone it stands above the words and goes with them. */
+  .page-earth[data-layout="map"] {
+    --scrolled: 0;
+    translate: 0 calc(var(--scrolled) * -1px);
+    -webkit-mask-image: linear-gradient(#000 220px, transparent 318px);
+    mask-image: linear-gradient(#000 220px, transparent 318px);
+  }
+
+  main:has(.check-page[data-searching="true"]) .page-earth[data-layout="map"] {
+    -webkit-mask-image: linear-gradient(#000 150px, transparent 240px);
+    mask-image: linear-gradient(#000 150px, transparent 240px);
+  }
+
+
+  .page-earth[data-layout="corner"] {
+    -webkit-mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.3) 20%, rgba(0, 0, 0, 0.8) 70%);
+    mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.3) 20%, rgba(0, 0, 0, 0.8) 70%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-earth {
+    transition:
+      opacity 260ms ease-out,
+      visibility 0s linear 260ms;
+  }
+
+  main[data-earth="ready"] .page-earth[data-shown="true"] {
+    transition:
+      opacity 320ms ease-out,
+      visibility 0s;
+  }
+
+  /* Once the page scrolls, the light follows the finger and not a clock. */
+  main[data-scrolled] .page-earth[data-shown="true"] {
+    transition: none;
+  }
+}

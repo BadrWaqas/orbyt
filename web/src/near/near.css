@@ -114,8 +114,8 @@
   padding-top: 72px;
 }
 
-.page[data-page="near"]:has(.near-ask[data-compact="true"])::before {
-  display: none;
+main:has(.near-ask[data-compact="true"]) .page-earth[data-shown="true"][data-layout="corner"] {
+  opacity: 0;
 }
 
 .page[data-page="near"]:has(.near-ask[data-compact="true"]) .page-title {

@@ -1137,10 +1137,19 @@ main[data-view="page"]:not([data-scrolled]) .site-header::before {
   }
 }
 
-/* A page covers the globe. The map keeps its place underneath and holds still. */
-main[data-view="page"] .globe-layer {
+/* A page covers the globe. The map keeps its place underneath and holds still. Until the page's
+   own Earth is painted (earth/PageEarth.tsx) it stays in sight, so the Earth never blinks out. */
+main[data-view="page"][data-earth="ready"] .globe-layer {
   opacity: 0;
   visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main[data-view="page"][data-earth="ready"] .globe-layer {
+    transition:
+      opacity 260ms ease-out,
+      visibility 0s linear 260ms;
+  }
 }
 
 /* ------------------------------------------------------------------------------------------
@@ -1208,7 +1217,7 @@ main[data-view="home"] .maplibregl-canvas-container.maplibregl-interactive {
 }
 
 /* A page covers the globe, so its light goes too. */
-main[data-view="page"] .earth-limb {
+main[data-view="page"][data-earth="ready"] .earth-limb {
   display: none;
 }
 
@@ -1689,44 +1698,27 @@ main:not([data-view="home"]) .home-planned {
   }
 }
 
-/* The pages behind the quiet links: one left-aligned reading column under the edge of the Earth.
-   The picture is the poster the home screen has loaded already. */
+/* The pages behind the quiet links: one left-aligned column, with the Earth at the right
+   (earth/PageEarth.tsx), as on the home screen. */
 .page {
   position: absolute;
   inset: 0;
   overflow: hidden auto;
   padding: 104px var(--margin-outer) 72px;
-  isolation: isolate; /* so the picture of the Earth stays under everything on the page */
 }
 
-.page::before {
-  --earth: clamp(900px, 118vw, 1900px);
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: calc(var(--earth) * -1.06 + 292px); /* its lower edge is this far down */
-  width: calc(var(--earth) * 1.12);
-  height: calc(var(--earth) * 1.12);
-  margin-left: calc(var(--earth) * -0.62);
-  background:
-    linear-gradient(90deg, var(--void) 14%, transparent 52%),
-    url("/img/earth-poster.webp") center / 100% 100% no-repeat;
-  -webkit-mask-image: radial-gradient(closest-side, #000 90%, transparent 93%);
-  mask-image: radial-gradient(closest-side, #000 90%, transparent 93%);
-  opacity: 0.42; /* the day side is bright, and titles, text and the menu lie over it */
-  pointer-events: none;
-}
-
-/* The search page has its own picture: every site in Europe as a point. */
-.check-page::before {
-  display: none;
-}
-
+/* The column starts on the same line on every page. Text keeps to 680 px, data may go wider. */
 .page-column {
-  position: relative;
-  max-width: 680px;
+  max-width: 1360px;
   margin: 0 auto;
+}
+
+.page-column > * {
+  max-width: 680px;
+}
+
+.page-column-wide > * {
+  max-width: 1080px;
 }
 
 /* Wide type for statements made from orbit (PLAN.md 9.3), over the Earth's dark side. */
@@ -1743,11 +1735,6 @@ main:not([data-view="home"]) .home-planned {
 }
 
 @media (max-width: 767px) {
-  .page::before {
-    top: calc(var(--earth) * -1.06 + 214px);
-    margin-left: calc(var(--earth) * -0.72);
-  }
-
   .page-title {
     min-height: 72px;
   }
@@ -1956,10 +1943,6 @@ main:not([data-view="home"]) .home-planned {
 }
 
 /* The leaderboard (PLAN.md 9.6). */
-.page-column-wide {
-  max-width: 1000px;
-}
-
 .filters {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 220px));
