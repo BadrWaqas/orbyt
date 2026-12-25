@@ -1,6 +1,6 @@
 // Draws a share card's SVG as a PNG, without a browser, so the hosting build can do it. The
 // picture is saved with a fixed palette of 16 colours, because a card is flat areas and a few inks.
-// PNG and not WebP: LinkedIn and others name only JPEG, PNG and GIF for link pictures.
+// PNG and not WebP, which some link previews may not read.
 
 import { crc32, deflateSync } from "node:zlib";
 
