@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Chem } from "../app/Chem";
 import { Link } from "../app/Link";
-import { formatTonnes, ratioText } from "../data/format";
+import { formatDay, formatTonnes, ratioText } from "../data/format";
 import type { Finding } from "../data/types";
 import { chapterBody, chapters, type ChapterFacts } from "./chapters";
 
@@ -18,6 +18,8 @@ interface Props {
   facts: ChapterFacts | null;
   /** The first story facility, whose two numbers the fourth chapter shows. Null until loaded. */
   showcase: Finding | null;
+  /** The one day the globe holds when motion is reduced, or null while the days play. */
+  stillDay: string | null;
   /** Called with the index of the chapter in the middle of the screen when it changes. */
   onChapter: (index: number) => void;
 }
@@ -53,7 +55,7 @@ function NumberPair({ finding }: { finding: Finding }) {
   );
 }
 
-export function Story({ facts, showcase, onChapter }: Props) {
+export function Story({ facts, showcase, stillDay, onChapter }: Props) {
   const column = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const report = useRef(onChapter);
@@ -99,6 +101,11 @@ export function Story({ facts, showcase, onChapter }: Props) {
               </p>
               <h2 className="story-title">{chapter.title}</h2>
               <p className="story-body"><Chem text={chapterBody(chapter, facts)} /></p>
+              {chapter.id === "plume" && stillDay && (
+                <p className="mt-3 text-[12px] leading-4 text-text-3">
+                  The globe holds one day, {formatDay(stillDay)}, picked because its plume is easy to see.
+                </p>
+              )}
               {chapter.id === "check" && showcase && <NumberPair finding={showcase} />}
               {i === chapters.length - 1 && (
                 <p className="story-actions">

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { GapBar } from "../charts/GapBar";
 import { PlumeImage } from "../charts/PlumeImage";
 import { PlumeProfileChart } from "../charts/PlumeProfile";
+import { CLEAR_DAYS } from "../data/clearDays";
 import { useFindingDetail, useFindings } from "../data/findings";
 import { formatDay, formatTonnes } from "../data/format";
 import type { DayRow, FlipbookSheet } from "../data/types";
@@ -13,8 +14,6 @@ import { METHOD_STEPS } from "./methodText";
 // The five steps of the method, each beside the real data of one power station: the site's first
 // story facility. Nothing here is drawn for the page. Without the data the words stand alone.
 
-// Days whose plume is easy to see. The caption says they were picked.
-const PICKED_DAYS = ["2024-08-05", "2024-04-15", "2024-07-23", "2024-06-10", "2024-08-06"];
 const DAYS_IN_GRID = 24;
 
 interface FrameProps {
@@ -60,7 +59,7 @@ export function MethodSteps() {
     const withFrame = days.filter((d) => d.frame !== null && d.frame !== undefined);
     const every = withFrame.length / DAYS_IN_GRID;
     const grid = Array.from({ length: Math.min(DAYS_IN_GRID, withFrame.length) }, (_, i) => withFrame[Math.floor(i * every)]);
-    const picked = PICKED_DAYS.map((date) => withFrame.find((d) => d.date === date)).filter((d): d is DayRow => !!d);
+    const picked = CLEAR_DAYS.map((date) => withFrame.find((d) => d.date === date)).filter((d): d is DayRow => !!d);
     const sheet = { src: evidence.flipbook, sheet: evidence.flipbook_sheet };
     const year = finding.period.label;
     figures[0] = (

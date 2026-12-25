@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, UIEvent } from "react";
 
+import { clearDayIndex } from "../data/clearDays";
 import { useFindingDetail, useFindings } from "../data/findings";
 import { Stars } from "../globe/Stars";
 import { Legend } from "../modules/pollution-hunter/Legend";
@@ -160,13 +161,13 @@ export function App() {
     };
   }, [inStory]);
   // The last chapter plays the months; the others show the annual mean. The chapters with a
-  // facility play its daily frames, whatever the motion setting: a single frame is often a
-  // cloudy day, and the chapter is about the plume.
+  // facility play its daily frames. For a visitor who prefers stillness the months stay on the
+  // annual mean and the plume holds one clear day (below), since many single days are cloudy.
   useEffect(() => {
     if (!chapter) return;
     if (chapter.show.time === "play" && !reducedMotion()) timeClock.setPlaying(true);
     else timeClock.reset();
-    if (chapter.show.facility) plumeClock.setPlaying(true);
+    if (chapter.show.facility && !reducedMotion()) plumeClock.setPlaying(true);
   }, [chapter]);
   const year = findings.status === "ready" ? findings.data.period : null;
   const facts = useMemo<ChapterFacts | null>(
@@ -291,7 +292,20 @@ export function App() {
     return { plume, frames, fullScale: evidence.flipbook_sheet.full_scale_umol_m2 };
   }, [selected, detailData]);
   const siteId = site?.plume.id;
-  useEffect(() => plumeClock.rewind(), [siteId]);
+  // The day the story's globe stands still on, or null while its frames play.
+  const [stillDay, setStillDay] = useState<string | null>(null);
+  useEffect(() => {
+    const frames = site?.frames;
+    if (!inStory || !frames || !reducedMotion()) {
+      setStillDay(null);
+      plumeClock.rewind();
+      return;
+    }
+    const index = clearDayIndex(frames);
+    plumeClock.scrubTo(index);
+    setStillDay(frames[index].date);
+    // The frames belong to the site, so its id is enough.
+  }, [siteId, inStory]);
   const [sitePlumeShown, setSitePlumeShown] = useState(false);
 
   // The hero belongs to the module's opening view. It steps aside once the visitor zooms in or
@@ -414,6 +428,7 @@ export function App() {
         <Story
           facts={facts}
           showcase={list?.find((f) => f.subject.id === showcaseId) ?? null}
+          stillDay={sitePlumeShown ? stillDay : null}
           onChapter={setChapterIndex}
         />
       )}
