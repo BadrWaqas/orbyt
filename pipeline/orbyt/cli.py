@@ -38,6 +38,7 @@ COMMANDS: tuple[tuple[str, str, str], ...] = (
     ("ph evidence", f"{PH}.evidence", "plume images and curves of one subject"),
     ("ph layers", f"{PH}.layers", "NO2 map tiles"),
     ("ph validation-page", f"{PH}.validation_export", "write validation.json"),
+    ("register uk", "orbyt.modules.register.export_uk", "fetch the UK register, write its lookup"),
     ("publish", "orbyt.core.publish", "validate the published data, write the manifest"),
 )
 

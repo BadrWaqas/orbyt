@@ -23,8 +23,10 @@ from __future__ import annotations
 import argparse
 import json
 from collections import Counter, defaultdict
+from collections.abc import Callable, Collection, Mapping
 from pathlib import Path
 from statistics import median
+from types import MappingProxyType
 from typing import Any
 
 import duckdb
@@ -217,14 +219,36 @@ def build(
     detail_dir: Path,
     con: duckdb.DuckDBPyConnection | None = None,
 ) -> tuple[c.RegisterIndex, dict[str, dict[str, c.RegisterDetail]]]:
+    return assemble(
+        read_sites(csv_path, con or duckdb.connect()),
+        source=eea.SOURCE,
+        source_url=SOURCE_URL,
+        licence=LICENCE,
+        subjects={f["subject"]["id"] for f in findings["findings"]},
+        members=tested_members(findings, detail_dir),
+    )
+
+
+def assemble(
+    everyone: dict[str, dict[str, Any]],
+    *,
+    source: str,
+    source_url: str,
+    licence: str,
+    subjects: Collection[str] = (),
+    members: Mapping[str, tuple[str, str]] = MappingProxyType({}),
+    id_key: Callable[[str], str] = str,
+) -> tuple[c.RegisterIndex, dict[str, dict[str, c.RegisterDetail]]]:
+    """The lookup of one register, from the sites as ``read_sites`` gives them.
+
+    Never pass sites of two registers in one call: each has its own index, source and licence.
+    ``id_key`` gives the text that is hashed into the site id.
+    """
     cfg = load_register_config()
     ccfg = load_config()["candidates"]
     min_year = cfg["min_year"]
-    everyone = read_sites(csv_path, con or duckdb.connect())
     listed = {rid: s for rid, s in everyone.items() if recent(s, min_year)}
     display = eea.load_display_names()
-    subjects = {f["subject"]["id"] for f in findings["findings"]}
-    members = tested_members(findings, detail_dir)
     surroundings = Surroundings(everyone, ccfg)
     values: dict[tuple[str, str | None], list[float]] = defaultdict(list)
     for s in listed.values():
@@ -237,13 +261,13 @@ def build(
     other_names: dict[str, list[str]] = {}
     stands_out: dict[str, list[str]] = {}
     for rid, s in listed.items():
-        sid = site_id(rid)
+        sid = site_id(id_key(rid))
         shard = shards[sid[:2]]
         if sid in shard:
             raise ValueError(f"two register ids share the site id {sid}")
         name = display.get(rid, s["name"])
         nox, co2 = (s[key][-1] if s[key] else None for key in ("nox", "co2"))
-        subject = eea.subject_id(rid)
+        subject = eea.subject_id(id_key(rid))
         part_of = members.get(rid)
         has_nox = bool(s["nox"]) and s["nox"][-1][0] >= min_year
         around = surroundings.around(rid, s) if has_nox and s["lat"] is not None else None
@@ -287,9 +311,9 @@ def build(
     same_name = {r[0]: register_ids[r[0]] for r in rows if twins[r[1], r[2]] > 1}
     rows.sort(key=lambda r: (r[1].casefold(), r[0]))  # by name: this list ranks nobody
     index = c.RegisterIndex(
-        source=eea.SOURCE,
-        source_url=SOURCE_URL,
-        licence=LICENCE,
+        source=source,
+        source_url=source_url,
+        licence=licence,
         latest_year=max(y for s in listed.values() for key in GASES.values() for y, _ in s[key]),
         columns=list(c.REGISTER_COLUMNS),
         rows=rows,

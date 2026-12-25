@@ -254,6 +254,9 @@ def publish(data_root: Path = DATA_ROOT, schemas: bool = False, log=print) -> c.
         findings = _read(data_root / "pollution-hunter" / "findings.json")
         ids = {f["subject"]["id"] for f in findings["findings"]}
         log(f"register: {validate_register(register_dir, ids)} valid")
+    # Lookups of other registers (register-uk). They hold no satellite findings to link to.
+    for path in sorted(data_root.glob("register-*/index.json")):
+        log(f"{path.parent.name}: {validate_register(path.parent, set())} valid")
     manifest = build_manifest(
         cfg["method_version"], datetime.now(UTC).strftime("%Y-%m"), git_commit()
     )
