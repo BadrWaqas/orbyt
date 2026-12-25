@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { sharePath } from "../src/data/slug.mjs";
+import { shareWords } from "./share-words.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(root, "dist");
@@ -54,54 +55,8 @@ async function cardImage(id) {
   return { url: `${SITE_URL}/img/share/${id}.jpg?v=${CARD_VERSION}`, width, height };
 }
 
-const whole = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
-const regions = new Intl.DisplayNames(["en"], { type: "region" });
-const tonnes = (n) => whole.format(n);
-const country = (iso2) => {
-  try {
-    return regions.of(iso2) ?? iso2;
-  } catch {
-    return iso2;
-  }
-};
-
-// PLAN.md 7.2: the verdict words are fixed. Keep in step with VERDICT_LABEL in VerdictBlock.tsx.
-const VERDICT = {
-  higher: "Higher than reported",
-  consistent: "Consistent with reported",
-  lower: "Lower than reported",
-  inconclusive: "Inconclusive",
-  unpaired: "Nothing to compare",
-};
-
 const esc = (text) =>
   String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-/** The wording of one finding, in the same two-facts-and-a-caveat voice as the panel. */
-function words(f) {
-  const { subject, period, claimed, observed, verdict } = f;
-  const name = subject.display_name ?? subject.name;
-  const us = f.validation_site === true;
-  const record = us ? "Stack monitors" : "Reported";
-  const parts = [];
-  if (claimed) parts.push(`${record} for ${period.label}: ${tonnes(claimed.value)} t of NOx (${claimed.source}).`);
-  if (observed) {
-    const days = observed.n_days ? `, from ${observed.n_days} clear days` : "";
-    parts.push(
-      `Satellite-based estimate: ${tonnes(observed.value)} t, 95% interval ${tonnes(observed.lo)} to ${tonnes(observed.hi)}${days}.`,
-    );
-    if (us) parts.push("A test site for the method.");
-    else if (verdict) parts.push(`${VERDICT[verdict]}.`);
-    parts.push("An estimate, not a finding of non-compliance.");
-  } else {
-    parts.push("No satellite estimate yet.");
-  }
-  const title = `${name}, ${country(subject.country)}`;
-  const alt = claimed
-    ? `Share card for ${name}: ${record.toLowerCase()} ${tonnes(claimed.value)} t${observed ? `, satellite estimate ${tonnes(observed.value)} t` : ", no satellite estimate yet"}.`
-    : `Share card for ${name}.`;
-  return { title, description: parts.join(" "), alt };
-}
 
 function metaBlock({ title, description, url, image, alt }) {
   const tags = [
@@ -202,7 +157,7 @@ for (const f of payload.findings) {
   const rel = sharePath(f.subject);
   if (slugs.has(rel)) throw new Error(`Two findings share the address ${rel}`);
   slugs.add(rel);
-  const { title, description, alt } = words(f);
+  const { title, description, alt } = shareWords(f);
   const params = new URLSearchParams({ m: "pollution-hunter", f: f.subject.id });
   const html = patch(shell, {
     title: `${title} | ${SITE_NAME}`,
