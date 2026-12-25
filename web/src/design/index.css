@@ -211,7 +211,6 @@ main[data-globe="ready"] .globe-layer {
      .pair               two numbers side by side, .pair-record and .pair-instrument
      .notice             empty and error states: what happened, then what to do
      .skeleton-block     a quiet placeholder the size of what is loading
-     .data-list          rows with a hairline between them, whole row pressable
    ========================================================================================== */
 .button-primary,
 .button-secondary {
@@ -372,29 +371,6 @@ main[data-globe="ready"] .globe-layer {
 .chip:hover {
   border-color: var(--text-2);
   background: var(--raised);
-}
-
-.data-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--hairline);
-}
-
-.data-list > li {
-  margin: 0;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.data-list > li > a {
-  display: block;
-  min-height: 44px;
-  padding: 14px 0;
-  color: var(--text);
-}
-
-.data-list > li > a:hover {
-  background: var(--panel-solid);
 }
 
 /* Table and axis text (PLAN.md 9.3): narrow, medium weight, tabular figures. */
@@ -2031,6 +2007,7 @@ main:not([data-view="home"]) .home-planned {
 }
 
 .grade-badge {
+  flex: none;
   margin-left: auto;
   min-width: 24px;
   padding: 0 6px;
@@ -2135,6 +2112,7 @@ main:not([data-view="home"]) .home-planned {
 }
 
 .leaderboard tbody th a {
+  margin-right: 8px;
   color: var(--text);
 }
 
@@ -2155,6 +2133,15 @@ main:not([data-view="home"]) .home-planned {
   font-size: 18px;
   color: var(--ledger);
   font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* On two lines, so it leaves the room to the site's name. */
+@media (min-width: 1024px) {
+  .leaderboard .cell-reported .row-sub {
+    width: 112px;
+    margin-left: auto;
+    white-space: normal;
+  }
 }
 
 .leaderboard .cell-measured {
@@ -2253,6 +2240,11 @@ main:not([data-view="home"]) .home-planned {
   font-weight: 400;
   font-stretch: 100%;
   color: var(--text-3);
+}
+
+.leaderboard tbody th .row-tag {
+  margin-right: 8px;
+  margin-left: 0;
 }
 
 .row-tag {

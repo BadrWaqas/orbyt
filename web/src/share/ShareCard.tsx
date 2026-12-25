@@ -13,9 +13,6 @@ import { Graticule } from "./Graticule";
 // Same rules as the panel: the record in serif and paper tone, the instrument in the glowing
 // wide sans, fixed verdict words, and no claim about conduct.
 
-export const CARD_WIDTH = 1200;
-export const CARD_HEIGHT = 630;
-
 /** Large numerals shrink a little when they run to many digits, so the pair never overflows. */
 function numeralSize(text: string): number {
   return text.length > 9 ? 44 : text.length > 7 ? 52 : 60;

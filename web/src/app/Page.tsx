@@ -15,9 +15,8 @@ import { ValidationBody } from "./ValidationBody";
 
 const NearBody = lazy(() => import("../near/NearBody").then((m) => ({ default: m.NearBody })));
 
-// The pages behind the quiet links of the home screen. They are placeholders for now: each says
-// what the page will hold and nothing more (AGENTS.md rule 6, no invented numbers). The full
-// pages are milestones of their own in PLAN.md section 6: M6.4, M6.7 and M8.3.
+// The pages with a title, a text column and the footer. The search, a site's page and the Crete
+// story lay themselves out.
 
 export const PAGE_TITLES: Record<PageView, string> = {
   check: "Check a company",
