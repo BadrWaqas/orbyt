@@ -115,6 +115,9 @@ export function Story({ facts, showcase, stillDay, onChapter }: Props) {
                   <Link to="method" className="text-button nav-link">
                     Read the method
                   </Link>
+                  <Link to="crete" className="text-button nav-link">
+                    Read: the plume that disappeared
+                  </Link>
                 </p>
               )}
             </div>

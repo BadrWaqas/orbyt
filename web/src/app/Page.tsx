@@ -28,10 +28,11 @@ export const PAGE_TITLES: Record<PageView, string> = {
   about: "About",
   corrections: "Corrections",
   near: "What's near me",
+  crete: "The plume that disappeared",
 };
 
 /** Where each page leads next: from reading about the checks to looking one up. */
-const NEXT: Record<Exclude<PageView, "check" | "site">, { to: View; name: string }> = {
+const NEXT: Record<Exclude<PageView, "check" | "site" | "crete">, { to: View; name: string }> = {
   near: { to: "check", name: "Check a company" },
   leaderboard: { to: "check", name: "Check a company" },
   method: { to: "leaderboard", name: "See the results" },
@@ -41,8 +42,8 @@ const NEXT: Record<Exclude<PageView, "check" | "site">, { to: View; name: string
   corrections: { to: "check", name: "Check a company" },
 };
 
-/** The check and site pages lay themselves out, in web/src/check/. */
-type BodyView = Exclude<PageView, "check" | "site">;
+/** The check and site pages and the Crete story lay themselves out, in check/ and crete/. */
+type BodyView = Exclude<PageView, "check" | "site" | "crete">;
 
 const BODIES: Record<Exclude<BodyView, "leaderboard">, ReactNode> = {
   method: <MethodBody />,
