@@ -1,5 +1,3 @@
-import { request } from "../data/request";
-
 // The pictures the page Earth is painted from: the same night tiles and the same day picture the
 // globe uses (globe/style.ts, globe/daylight.ts), so the Earth beside a page is the Earth of the
 // home screen. They are read back as plain pixels, because paint.ts works without WebGL.
