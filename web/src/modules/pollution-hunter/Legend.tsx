@@ -104,9 +104,9 @@ function SiteDay({ site }: { site: SiteDays }) {
         NO<sub>2</sub> above background. Brightest at {site.fullScale} µmol/m² or more.
       </p>
       <p className="text-[12px] leading-4 text-text-2 lg:hidden">
-        NO<sub>2</sub> that day<span className="motion-reduce:hidden">, drift illustrative</span>
+        NO<sub>2</sub> that day<span className="drift-note motion-reduce:hidden">, drift illustrative</span>
       </p>
-      <p className="mt-1 hidden text-[12px] leading-4 text-text-3 motion-reduce:!hidden lg:block">
+      <p className="drift-note mt-1 hidden text-[12px] leading-4 text-text-3 motion-reduce:!hidden lg:block">
         One picture a day. The drift between them is illustrative and follows that day's wind.
       </p>
     </div>

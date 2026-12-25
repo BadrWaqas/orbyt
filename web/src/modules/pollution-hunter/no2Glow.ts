@@ -9,6 +9,8 @@ import { NO2_BLOOM_OPACITY, NO2_GLOW_GAMMA, NO2_HALO_OPACITY } from "./no2";
 import { loadTile } from "./no2Tiles";
 import type { TileSet } from "./no2Tiles";
 import { isHidden } from "../../app/visibility";
+import { quality } from "../../globe/watchQuality";
+import { restDeckLoop } from "./deckRest";
 import { plumeClock } from "./plumeClock";
 import { loadSitePlume, sitePlumeBounds } from "./sitePlume";
 import type { SitePlumeSpec } from "./sitePlume";
@@ -121,6 +123,12 @@ const DRIFT_KM_PER_WIND_MS = 0.4; // a windier day drifts further, up to the lim
 const DRIFT_CYCLE_S = 3.2;
 const DRIFT_DEPTH = 0.2;
 const DRIFT_FRAME_MS = 32; // about 30 redraws a second are enough for a slow drift
+// Further out than this the drift is a pixel or less, and redrawing the globe for it is for nothing.
+const DRIFT_FROM_ZOOM = 5;
+
+// While the camera moves, the shares of light that follow the zoom change in steps this fine.
+// Each new value makes deck.gl compare every layer again, and nobody can see half a step.
+const SHARE_STEPS_MOVING = 40;
 
 // A wide, dark gradient drawn in 8 bits shows as stripes. A little screen-space noise, half a
 // colour step either way, breaks the stripes up without being visible itself.
@@ -135,7 +143,11 @@ const DITHER = `
 // instead, which is smooth to the second derivative and reads as a soft glow. Four linear reads
 // make one cubic read (GPU Gems 2, chapter 20). Where the image is shown at its own size or
 // smaller, the plain read is kept, so the view from orbit stays as sharp as before.
-const SMOOTH_SAMPLE = `
+//
+// Which of the two is needed is known before either read. The sharp tiles mostly take the plain
+// one, so it comes first there. The halo, the bloom and a day's plume are nearly always enlarged,
+// so for them (`soft`) the plain read is only made where it shows, which saves one read in five.
+const smoothSample = (soft: boolean) => `
 vec4 orbytCubicWeights(float v) {
   vec4 n = vec4(1.0, 2.0, 3.0, 4.0) - v;
   vec4 s = n * n * n;
@@ -147,12 +159,12 @@ vec4 orbytCubicWeights(float v) {
 
 vec4 orbytSmoothSample(sampler2D tex, vec2 uv) {
   vec2 size = vec2(textureSize(tex, 0));
-  vec4 plain = texture(tex, uv);
+  ${soft ? "vec2 alongX = dFdx(uv);\n  vec2 alongY = dFdy(uv);" : "vec4 plain = texture(tex, uv);"}
   // Screen pixels per image pixel. Below 1.5 the image is not enlarged enough to show its grid.
   vec2 texels = uv * size;
   float enlarged = 1.0 / max(max(fwidth(texels.x), fwidth(texels.y)), 1e-6);
   float share = smoothstep(1.5, 3.0, enlarged);
-  if (share <= 0.0) return plain;
+  if (share <= 0.0) return ${soft ? "textureGrad(tex, uv, alongX, alongY)" : "plain"};
 
   vec2 st = texels - 0.5;
   vec2 f = fract(st);
@@ -169,7 +181,8 @@ vec4 orbytSmoothSample(sampler2D tex, vec2 uv) {
   float sx = s.x / (s.x + s.y);
   float sy = s.z / (s.z + s.w);
   vec4 cubic = mix(mix(s3, s2, sx), mix(s1, s0, sx), sy);
-  return mix(plain, cubic, share);
+  ${soft ? "if (share >= 1.0) return cubic;" : ""}
+  return mix(${soft ? "textureGrad(tex, uv, alongX, alongY)" : "plain"}, cubic, share);
 }
 `;
 
@@ -177,9 +190,9 @@ const TEXTURE_READ = "texture(bitmapTexture, uv)";
 const MAIN = "void main(void) {";
 
 /** The bitmap layer's fragment shader with the cubic read in place of the plain one. */
-function withSmoothSampling(fs: string): string {
+function withSmoothSampling(fs: string, soft: boolean): string {
   if (!fs.includes(TEXTURE_READ) || !fs.includes(MAIN)) return fs; // a deck.gl that changed: keep its own read
-  return fs.replace(MAIN, `${SMOOTH_SAMPLE}\n${MAIN}`).replace(TEXTURE_READ, "orbytSmoothSample(bitmapTexture, uv)");
+  return fs.replace(MAIN, `${smoothSample(soft)}\n${MAIN}`).replace(TEXTURE_READ, "orbytSmoothSample(bitmapTexture, uv)");
 }
 
 /**
@@ -193,7 +206,7 @@ class GlowBitmapLayer extends BitmapLayer {
     const shaders = super.getShaders();
     return {
       ...shaders,
-      fs: withSmoothSampling(shaders.fs),
+      fs: withSmoothSampling(shaders.fs, false),
       inject: {
         ...shaders.inject,
         "fs:DECKGL_FILTER_COLOR": `
@@ -217,7 +230,7 @@ class SoftBitmapLayer<Extra extends object = object> extends BitmapLayer<Extra> 
     const shaders = super.getShaders();
     return {
       ...shaders,
-      fs: withSmoothSampling(shaders.fs),
+      fs: withSmoothSampling(shaders.fs, true),
       inject: {
         ...shaders.inject,
         "fs:DECKGL_FILTER_COLOR": `
@@ -284,7 +297,8 @@ vec4 orbytDriftSample(sampler2D tex, vec2 uv) {
 interface DriftProps {
   /** How far the picture slides either way, in shares of the frame. Zero stands still. */
   driftShift: [number, number];
-  driftSeconds: number;
+  /** Shared by every layer and moved on in place, so the drift makes no new layers. */
+  driftClock: { seconds: number };
   driftHalfKm: number;
 }
 
@@ -302,13 +316,13 @@ class SmokeBitmapLayer extends SoftBitmapLayer<DriftProps> {
   }
 
   draw(opts: Parameters<BitmapLayer["draw"]>[0]) {
-    const { driftShift, driftSeconds, driftHalfKm } = this.props;
+    const { driftShift, driftClock, driftHalfKm } = this.props;
     const length = Math.hypot(...driftShift) || 1;
     this.state.model?.shaderInputs.setProps({
       drift: {
         shift: driftShift,
         along: [driftShift[0] / length, driftShift[1] / length],
-        seconds: driftSeconds,
+        seconds: driftClock.seconds,
         halfKm: driftHalfKm,
       },
     });
@@ -503,6 +517,8 @@ interface SitePlume {
   mix: number;
   level: number;
   shownIndex: number;
+  /** The day each slot holds. */
+  days: [number, number];
   stop: () => void;
 }
 
@@ -530,7 +546,7 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
   let showToken = 0;
   let site: SitePlume | null = null;
   let siteDim = 0; // 1 while a facility's own plume is drawn, see meanShare
-  let driftSeconds = 0;
+  const driftClock = { seconds: 0 };
   let removed = false;
   let stopFade = () => {};
   let stopHaloFade = () => {};
@@ -579,6 +595,21 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
     return request;
   };
 
+  // A deck.gl layer that is handed over again as it is costs nothing, and a new one with the same
+  // values is compared prop by prop, tiles and all. So a layer is made again only when something
+  // in it changed. `key` holds everything that can.
+  let made = new Map<string, { key: string; layer: Layer }>();
+  let making = new Map<string, { key: string; layer: Layer }>();
+  const keep = (id: string, key: string, make: () => Layer): Layer => {
+    const before = made.get(id);
+    const entry = before?.key === key ? before : { key, layer: make() };
+    making.set(id, entry);
+    return entry.layer;
+  };
+
+  // deck.gl's loop, once the overlay is on the map.
+  const rest = restDeckLoop();
+
   // `beforeId` places a deck.gl layer in the map's layer stack. It is not part of the layer
   // prop types, so it is passed alongside them.
   const place = { beforeId } as object;
@@ -587,7 +618,8 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
     new TileLayer<ImageBitmap | null>({
       ...place,
       id: `no2-glow-sharp-${set.period}`,
-      getTileData: (tile) => loadTile(set, tile.index.z, tile.index.x, tile.index.y, tile.signal),
+      getTileData: (tile) =>
+        loadTile(set, tile.index.z, tile.index.x, tile.index.y, tile.signal).finally(rest.wake),
       minZoom: 0,
       maxZoom: set.maxZoom, // deeper zooms stretch these tiles, which reads as soft light
       tileSize: set.tileSize,
@@ -611,64 +643,85 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
       },
     });
 
-  const soft = (item: Shown, share: number, zoom: number): Layer[] => {
+  const soft = (item: Shown, share: number, bloomNow: number): Layer[] => {
     if (!item.soft || share <= 0) return [];
-    return [
-      new SoftBitmapLayer({
-        ...place,
-        id: `no2-glow-bloom-${item.slot}`,
-        image: item.soft.bloom,
-        bounds: WORLD_BOUNDS,
-        _imageCoordinateSystem: COORDINATE_SYSTEM.CARTESIAN,
-        opacity: NO2_BLOOM_OPACITY * level * haloLevel * share * bloomShare(zoom),
-        textureParameters: SMOOTH,
-        parameters: ADDITIVE,
-      }),
-      new SoftBitmapLayer({
-        ...place,
-        id: `no2-glow-halo-${item.slot}`,
-        image: item.soft.halo,
-        bounds: WORLD_BOUNDS,
-        _imageCoordinateSystem: COORDINATE_SYSTEM.CARTESIAN,
-        opacity: NO2_HALO_OPACITY * level * haloLevel * share,
-        textureParameters: SMOOTH,
-        parameters: ADDITIVE,
-      }),
-    ];
+    const { bloom, halo } = item.soft;
+    const one = (name: string, image: ImageData, opacity: number) => {
+      const id = `no2-glow-${name}-${item.slot}`;
+      return keep(
+        id,
+        `${item.set.period}|${opacity}`,
+        () =>
+          new SoftBitmapLayer({
+            ...place,
+            id,
+            image,
+            bounds: WORLD_BOUNDS,
+            _imageCoordinateSystem: COORDINATE_SYSTEM.CARTESIAN,
+            opacity,
+            textureParameters: SMOOTH,
+            parameters: ADDITIVE,
+          }),
+      );
+    };
+    const light = level * haloLevel * share;
+    return [one("bloom", bloom, NO2_BLOOM_OPACITY * light * bloomNow), one("halo", halo, NO2_HALO_OPACITY * light)];
+  };
+
+  const keepSharp = (set: TileSet, opacity: number) =>
+    keep(`no2-glow-sharp-${set.period}`, String(opacity), () => sharp(set, opacity));
+
+  // The zoom changes two things in the layers: the share of light the sharp layer carries and
+  // the share the bloom carries.
+  const zoomShares = () => {
+    const zoom = map.getZoom();
+    const steps = map.isMoving() ? SHARE_STEPS_MOVING : 1000;
+    const step = (share: number) => Math.round(share * steps) / steps;
+    return { mean: step(meanShare(zoom, siteDim)), bloom: step(bloomShare(zoom)) };
   };
 
   const layers = (): Layer[] => {
-    const zoom = map.getZoom();
-    const mean = level * meanShare(zoom, siteDim);
+    making = new Map();
+    const now = zoomShares();
+    const mean = level * now.mean;
     // During a cross-fade the two layers share the light, so the sum stays level.
     const parts: [Shown, number][] = incoming ? [[current, 1 - mix], [incoming, mix]] : [[current, 1]];
     const list: Layer[] = [];
-    if (haloLevel > 0) for (const [item, share] of parts) list.push(...soft(item, share, zoom));
-    for (const [item, share] of parts) list.push(sharp(item.set, mean * share));
+    if (haloLevel > 0) for (const [item, share] of parts) list.push(...soft(item, share, now.bloom));
+    for (const [item, share] of parts) list.push(keepSharp(item.set, mean * share));
     if (preloaded && parts.every(([item]) => item.set.period !== preloaded?.period)) {
-      list.push(sharp(preloaded, 0));
+      list.push(keepSharp(preloaded, 0));
     }
     if (site) {
       for (const slot of [0, 1] as const) {
         const image = site.slots[slot];
         const share = slot === site.front ? site.mix : 1 - site.mix;
         if (!image || share <= 0) continue;
+        const { shifts, spec, bounds } = site;
+        const id = `no2-site-plume-${slot}`;
+        const opacity = level * site.level * share;
         list.push(
-          new SmokeBitmapLayer({
-            ...place,
-            id: `no2-site-plume-${slot}`,
-            image,
-            driftShift: site.shifts[slot],
-            driftSeconds,
-            driftHalfKm: site.spec.sheet.half_km,
-            bounds: site.bounds,
-            opacity: level * site.level * share,
-            textureParameters: SMOOTH,
-            parameters: ADDITIVE,
-          }),
+          keep(
+            id,
+            `${spec.id}|${site.days[slot]}|${opacity}`,
+            () =>
+              new SmokeBitmapLayer({
+                ...place,
+                id,
+                image,
+                driftShift: shifts[slot],
+                driftClock,
+                driftHalfKm: spec.sheet.half_km,
+                bounds,
+                opacity,
+                textureParameters: SMOOTH,
+                parameters: ADDITIVE,
+              }),
+          ),
         );
       }
     }
+    made = making;
     return list;
   };
 
@@ -681,24 +734,29 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
     },
   });
   map.addControl(overlay);
-  // The zoom changes two things in the layers: the share of light the sharp layer carries and
-  // the share the bloom carries. Only a change in one of them makes new layers.
-  const zoomShares = () => {
-    const zoom = map.getZoom();
-    return `${Math.round(meanShare(zoom, siteDim) * 1000)}|${Math.round(bloomShare(zoom) * 1000)}`;
+  // deck.gl has no public way to its loop. Without it the loop just runs on as it always did.
+  const { _deck: deck } = overlay as unknown as {
+    _deck?: { animationLoop?: { setProps?(props: { animationFrameProvider: unknown }): void } };
   };
-  let drawnShares = "";
+  deck?.animationLoop?.setProps?.({ animationFrameProvider: rest.provider });
+  map.on("render", rest.wake);
+
+  let drawnMean = -1;
+  let drawnBloom = -1;
   const draw = () => {
     if (removed) return;
-    drawnShares = zoomShares();
+    ({ mean: drawnMean, bloom: drawnBloom } = zoomShares());
+    rest.wake();
     overlay.setProps({ layers: layers() });
   };
-  // Over most of a flight both hold steady, and handing deck.gl the same layers again on every
-  // frame is work for nothing. The bloom and the sharp layer follow the zoom where it counts.
-  const onZoom = () => {
-    if (zoomShares() !== drawnShares) draw();
+  // Over most of a flight both shares hold steady, and handing deck.gl the layers again on every
+  // frame is work for nothing. When the camera has landed they take their exact values.
+  const followZoom = () => {
+    const { mean, bloom } = zoomShares();
+    if (mean !== drawnMean || bloom !== drawnBloom) draw();
   };
-  map.on("zoom", onZoom);
+  map.on("zoom", followZoom);
+  map.on("moveend", followZoom);
 
   // The halo is built once the sharp tiles are in, so it never competes with them for the network.
   void ready.then(async () => {
@@ -722,6 +780,13 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
   };
 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** Whether the open facility is on screen, and large enough for the drift to be seen. */
+  const plumeInSight = () => {
+    if (!site || map.getZoom() < DRIFT_FROM_ZOOM) return false;
+    const { x, y } = map.project([site.spec.lon, site.spec.lat]);
+    const { clientWidth, clientHeight } = map.getContainer();
+    return Math.abs(x - clientWidth / 2) < clientWidth && Math.abs(y - clientHeight / 2) < clientHeight;
+  };
   /** Moves the drift on while the days play. Paused or hidden, the smoke stands still too. */
   const drift = (): (() => void) => {
     let frame = 0;
@@ -733,8 +798,9 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
       last = now;
       // On a flight every frame counts, so the smoke waits until the camera has landed.
       if (!plumeClock.get().playing || isHidden() || level <= 0 || map.isMoving()) return;
-      driftSeconds = (driftSeconds + passed) % 960; // whole cycles, and small enough for a phone's floats
-      draw();
+      if (quality() === 2 || !plumeInSight()) return;
+      driftClock.seconds = (driftClock.seconds + passed) % 960; // whole cycles, and small enough for a phone's floats
+      map.triggerRepaint(); // the layers read the clock as they draw
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
@@ -814,6 +880,7 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
         mix: 1,
         level: 0,
         shownIndex: -1,
+        days: [-1, -1],
         stop: () => {},
       };
       site = mine;
@@ -823,6 +890,7 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
       let detach = () => {};
       let unsubscribe = () => {};
       let stopDrift = () => {};
+      let closeSheet = () => {};
       mine.stop = () => {
         stopped = true;
         stopCross();
@@ -830,29 +898,40 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
         detach();
         unsubscribe();
         stopDrift();
+        closeSheet();
         dimFor(0);
         onShown?.(false);
       };
 
       void loadSitePlume(spec)
-        .then((images) => {
-          if (stopped) return;
-          const show = (crossFadeMs: number) => {
+        .then(async (images) => {
+          if (stopped) {
+            images.close();
+            return;
+          }
+          closeSheet = images.close;
+          const show = async (crossFadeMs: number) => {
             const index = Math.min(plumeClock.get().index, spec.positions.length - 1);
             if (index === mine.shownIndex) return;
             mine.shownIndex = index;
+            const image = await images.frame(spec.positions[index]);
+            if (stopped || index !== mine.shownIndex) return; // closed, or already a day further
             stopCross();
             // Whatever was fading in becomes the day before, and the new day takes the other slot.
             mine.front = mine.front === 0 ? 1 : 0;
-            mine.slots[mine.front] = images.frame(spec.positions[index]);
+            mine.slots[mine.front] = image;
+            mine.days[mine.front] = index;
             mine.shifts[mine.front] = still ? [0, 0] : driftShift(spec, index);
             stopCross = animate(crossFadeMs, (t) => {
               mine.mix = t;
               draw();
             });
+            // The day after is made ready in the meantime, so it is there on the tick.
+            void images.frame(spec.positions[(index + 1) % spec.positions.length]);
           };
-          show(0);
-          unsubscribe = plumeClock.subscribe(() => show(SITE_CROSS_FADE_MS));
+          await show(0);
+          if (stopped) return;
+          unsubscribe = plumeClock.subscribe(() => void show(SITE_CROSS_FADE_MS));
           detach = plumeClock.attach(spec.positions.length);
           stopLevel = animate(SITE_FADE_IN_MS, (t) => {
             mine.level = t;
@@ -876,7 +955,9 @@ export function addNo2Glow(map: MapLibreMap, { tiles, beforeId, onFail }: Option
       stopHaloFade();
       stopMix();
       stopDim();
-      map.off("zoom", onZoom);
+      map.off("zoom", followZoom);
+      map.off("moveend", followZoom);
+      map.off("render", rest.wake);
       map.removeControl(overlay);
     },
   };

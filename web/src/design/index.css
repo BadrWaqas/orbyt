@@ -42,6 +42,12 @@ body {
   outline-offset: 2px;
 }
 
+/* The whole screen can hold the focus after a change of view. A ring round all of it says nothing. */
+main:focus-visible,
+.home:focus-visible {
+  outline: none;
+}
+
 /* The two voices (PLAN.md 9.1). Serif and paper tone for what was reported. */
 .voice-record {
   font-family: var(--family-record);
@@ -181,6 +187,19 @@ main[data-globe="ready"] .globe-layer {
     -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
   }
+}
+
+/* A device that could not keep up (globe/quality.ts): the glass over the moving map is not
+   blurred again for every frame. */
+:root[data-quality="2"] .glass {
+  background: var(--panel-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* There the drift rests too, so the legend does not speak of it. */
+:root[data-quality="2"] .drift-note {
+  display: none;
 }
 
 /* ==========================================================================================
@@ -796,6 +815,15 @@ sub {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   fill: var(--text-3);
+}
+
+/* A word on the plume image itself, which is white in the middle. */
+.chart-axis-on-plume {
+  fill: var(--text);
+  stroke: var(--void);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
 .chart-value {
@@ -1756,6 +1784,11 @@ main:not([data-view="home"]) .home-planned {
 
   .orbit-satellite {
     animation: orbit 32s linear infinite;
+  }
+
+  /* Out of sight away from the home screen, but the browser would go on moving it. */
+  main:not([data-view="home"]) .orbit-satellite {
+    animation-play-state: paused;
   }
 
   .page {

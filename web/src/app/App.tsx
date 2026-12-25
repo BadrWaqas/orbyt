@@ -13,6 +13,7 @@ import { FacilityPicker } from "../panels/FacilityPicker";
 import { FacilityPanel } from "../panels/FacilityPanel";
 import { TimeRail, useNo2Layers } from "../panels/TimeRail";
 import { Boundary } from "./Boundary";
+import { focusGlobe } from "./focus";
 import { EarthLimb, EarthPoster, Home, OrbitRing } from "./Home";
 import { homeLayout, posterLayout, STORY_FLIGHT_MS, STORY_PANEL_LEAD_MS } from "./layout";
 import { Link } from "./Link";
@@ -24,6 +25,9 @@ import { linkedMonth, navigate, selectFacility, useRoute, type PageView, type Vi
 import type { ChapterView } from "../globe/Globe";
 import { chapters, type ChapterFacts } from "../story/chapters";
 import { Story } from "../story/Story";
+import { tourSite } from "../tour/steps";
+import { Tour } from "../tour/Tour";
+import { tour, useTourStep } from "../tour/tour";
 
 // MapLibre is the heaviest dependency. Loading it as its own chunk lets the text paint first.
 const Globe = lazy(() =>
@@ -142,13 +146,19 @@ export function App() {
   if (view !== "home" && !hasLeftHome) setHasLeftHome(true);
   const entry = useRef(view).current; // the view this page load opened on
 
+  // The map is only fetched once a view needs it. From then on the one instance lives for the
+  // whole session (PLAN.md 2.7), and every view drives the same camera.
+  const [globeWanted, setGlobeWanted] = useState(onGlobe);
+  if (onGlobe && !globeWanted) setGlobeWanted(true);
+
   const [no2Visible, setNo2Visible] = useState(false);
   const showLegend = useCallback(() => setNo2Visible(true), []);
   // The NO2 layers the pipeline published: the annual mean and the months for the time rail.
-  const no2Layers = useNo2Layers();
+  const no2Layers = useNo2Layers(globeWanted);
   const months = useMemo(() => no2Layers?.monthly?.periods ?? [], [no2Layers]);
 
-  const findings = useFindings();
+  // The pages that need the findings ask for them by themselves. The leaderboard is given them.
+  const findings = useFindings(globeWanted || view === "leaderboard");
   const list = findings.status === "ready" ? findings.data.findings : null;
   const showcaseId = findings.status === "ready" ? (findings.data.showcase ?? null) : null;
 
@@ -207,11 +217,6 @@ export function App() {
     setUnknownFacility(!selected);
     if (!selected) select(null);
   }, [list, selectedId, selected, select, inStory]);
-
-  // The map is only fetched once a view needs it. From then on the one instance lives for the
-  // whole session (PLAN.md 2.7), and every view drives the same camera.
-  const [globeWanted, setGlobeWanted] = useState(onGlobe);
-  if (onGlobe && !globeWanted) setGlobeWanted(true);
 
   // The live map cross-fades in when it has drawn its first complete frame.
   const [globeReady, setGlobeReady] = useState(false);
@@ -280,7 +285,12 @@ export function App() {
   // Anything else the visitor picks in the meantime ends the wait. In the story the chapter
   // card is the text, so the panel stays closed.
   const inFlight = storyId !== null && storyId === selectedId && !globeFailure;
-  const shown = inFlight || inStory ? null : selected;
+  // The guided tour starts with the same flight. Its first step is about the plume, so the panel
+  // waits for the second one, unless there is no globe to look at.
+  const tourStep = useTourStep();
+  const startTour = useCallback(() => tour.start(explore), [explore]);
+  const waiting = tourStep === null ? inFlight : tourStep === 0 && !globeFailure;
+  const shown = waiting || inStory ? null : selected;
   const close = useCallback(() => {
     setStoryId(null);
     select(null);
@@ -380,9 +390,23 @@ export function App() {
     main.current?.querySelector<HTMLElement>(".page-earth")?.style.setProperty("--scrolled", "0");
   }, [view]);
 
+  // The pages and the story take the focus when they open. The home screen and the module do too
+  // when the link that led there is gone, or a visitor on the keyboard would be left nowhere.
+  const lastView = useRef(view);
+  useEffect(() => {
+    if (lastView.current === view) return;
+    lastView.current = view;
+    const active = document.activeElement;
+    const onSomething = active && !active.closest("[inert]") && !active.matches("body, main, .maplibregl-canvas");
+    if (onSomething) return;
+    if (view === "home") document.querySelector<HTMLElement>(".home")?.focus({ preventScroll: true });
+    else if (view === "module") focusGlobe();
+  }, [view]);
+
   return (
     <main
       ref={main}
+      tabIndex={-1}
       onScrollCapture={noteScroll}
       className="relative h-dvh w-full overflow-hidden bg-void text-text"
       style={vars}
@@ -451,6 +475,7 @@ export function App() {
           example={list?.find((f) => f.subject.id === showcaseId) ?? null}
           onEnter={enterModule}
           onOpen={select}
+          onTour={startTour}
           failure={globeFailure}
         />
       )}
@@ -569,7 +594,9 @@ export function App() {
       />
 
       {/* The time rail (PLAN.md 9.6) takes the hero's place once the visitor has explored. */}
-      <TimeRail layers={no2Layers} shown={inModule && !inStory && explored && no2Visible} />
+      <TimeRail layers={no2Layers} shown={inModule && !inStory && explored && no2Visible && tourStep === null} />
+
+      <Tour site={tourSite(list?.find((f) => f.subject.id === showcaseId))} live={!globeFailure} />
     </main>
   );
 }

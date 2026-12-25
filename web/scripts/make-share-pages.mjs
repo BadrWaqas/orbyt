@@ -8,7 +8,10 @@
 // Crawlers read the tags and stop. A person's browser runs one line first that moves the address
 // to /explore?m=pollution-hunter&f=<id>, and the app opens on that facility as it always did.
 //
-// The pictures come from make-share-cards.mjs and are committed in public/img/share/. A page
+// The pages with a subject of their own (check, near, validation, results, the Crete story) get a picture that is
+// drawn here from the published data, into dist/img/page/ (docs/share-cards.md).
+//
+// The other pictures come from make-share-cards.mjs and are committed in public/img/share/. A page
 // whose picture is missing stops the build, because a link with no picture is what this is for.
 
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -16,6 +19,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { sharePath } from "../src/data/slug.mjs";
+import { loadCardData } from "./cards/data.mjs";
+import { drawCards } from "./cards/draw.mjs";
+import { HEIGHT, WIDTH } from "./cards/ink.mjs";
+import { pageCards } from "./cards/pages.mjs";
 import { shareWords } from "./share-words.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -31,9 +38,8 @@ const HOME_TITLE = "Orbyt Earth: fact-checking the world from space";
 const MARK_START = "<!-- share-meta:start -->";
 const MARK_END = "<!-- share-meta:end -->";
 // LinkedIn and others keep a card by its address. Raise this when the cards change in a way a
-// stale copy would hide (v2: the shared cards rendered at 2400 x 1260), so the next scrape
-// fetches them again. v3: a card for several sites says how many reported its figure, and a failed
-// check says "Inconclusive".
+// stale copy would hide (v3: current wording, and groups of sites named as such), so
+// the next scrape fetches them again.
 const CARD_VERSION = "3";
 
 /** Width and height of a JPEG, from its first frame header. */
@@ -53,7 +59,7 @@ function jpegSize(bytes) {
 /** The card's address and its pixel size: make-share-cards.mjs saves some at twice the layout. */
 async function cardImage(id) {
   const { width, height } = jpegSize(await readFile(path.join(CARDS, `${id}.jpg`)));
-  return { url: `${SITE_URL}/img/share/${id}.jpg?v=${CARD_VERSION}`, width, height };
+  return { url: `${SITE_URL}/img/share/${id}.jpg?v=${CARD_VERSION}`, type: "image/jpeg", width, height };
 }
 
 const esc = (text) =>
@@ -68,7 +74,7 @@ function metaBlock({ title, description, url, image, alt }) {
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
     `<meta property="og:image" content="${esc(image.url)}" />`,
-    `<meta property="og:image:type" content="image/jpeg" />`,
+    `<meta property="og:image:type" content="${image.type}" />`,
     `<meta property="og:image:width" content="${image.width}" />`,
     `<meta property="og:image:height" content="${image.height}" />`,
     `<meta property="og:image:alt" content="${esc(alt)}" />`,
@@ -115,6 +121,7 @@ if (missing.length) {
 }
 
 // The home page.
+const HOME_ALT = "Reported on paper. Measured from orbit. A night globe over Europe.";
 const homeDescription =
   "We compare what facilities report with what satellites measure, and show our working.";
 await writeFile(
@@ -124,7 +131,7 @@ await writeFile(
     description: homeDescription,
     url: `${SITE_URL}/`,
     image: await cardImage("home"),
-    alt: "Reported on paper. Measured from orbit. A night globe over Europe.",
+    alt: HOME_ALT,
   }),
 );
 
@@ -132,32 +139,37 @@ await writeFile(
 // canonical address tells a search engine that they are all copies of it. As <name>.html the host
 // serves them at /<name>, the address the app uses, with no redirect.
 const PAGES = [
-  ["check", "Check a company", "Look up an industrial site in Europe: the NOx and CO2 it reported to the EU register, and whether a satellite check of its NOx was possible."],
-  ["near", "What's near me", "The large industrial sites around a town in Europe, and the NOx or CO2 each one reported for a year."],
-  ["story", "How it works", "How a satellite sees the plume of one power station, in five steps over the live globe."],
-  ["leaderboard", "Results", "Every site checked so far: the reported figure, the satellite-based estimate and the gap with its interval."],
-  ["method", "Method", "How a satellite image becomes an emission estimate, how it is tested and where it falls short."],
-  ["validation", "Validation", "The method tested on US power plants that measure their own stacks: every estimate against the monitors, with what failed."],
-  ["data", "Data", "Every number on Orbyt Earth is in a file you can download and check."],
-  ["about", "About", homeDescription],
-  ["corrections", "Corrections", "What was changed on the site after it was published, and how to report an error."],
+  // The picture of the first five, and the text where there is none here, come from cards/pages.mjs.
+  ["check", "Check a company"],
+  ["near", "What's near me"],
+  ["validation", "Validation"],
+  ["leaderboard", "Results"],
   [
     "the-plume-that-disappeared",
     "The plume that disappeared",
     "A power station on Crete, a satellite estimate that fell through 2025, and what we do not know about why. A 90 second story.",
-    "ph-eu-12a5336d-2024",
   ],
+  ["story", "How it works", "How a satellite sees the plume of one power station, in five steps over the live globe."],
+  ["method", "Method", "How a satellite image becomes an emission estimate, how it is tested and where it falls short."],
+  ["data", "Data", "Every number on Orbyt Earth is in a file you can download and check."],
+  ["about", "About", homeDescription],
+  ["corrections", "Corrections", "What was changed on the site after it was published, and how to report an error."],
 ];
-for (const [name, title, description, card] of PAGES) {
-  const subject = card && payload.findings.find((f) => f.id === card);
+const drawnPages = pageCards(await loadCardData());
+const { versions } = await drawCards("page", DIST, Object.entries(drawnPages).map(([name, { svg }]) => ({ name, svg })));
+for (const [name, title, text] of PAGES) {
+  const own = drawnPages[name];
+  const image = own
+    ? { url: `${SITE_URL}/img/page/${name}.png?v=${versions.get(name)}`, type: "image/png", width: WIDTH, height: HEIGHT }
+    : await cardImage("home");
   await writeFile(
     path.join(DIST, `${name}.html`),
     patch(shell, {
       title: `${title} | ${SITE_NAME}`,
-      description,
+      description: text ?? own.description,
       url: `${SITE_URL}/${name}`,
-      image: await cardImage(card ?? "home"),
-      alt: subject ? words(subject).alt : "Reported on paper. Measured from orbit. A night globe over Europe.",
+      image,
+      alt: own?.alt ?? HOME_ALT,
     }),
   );
 }

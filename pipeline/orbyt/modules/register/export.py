@@ -106,8 +106,9 @@ def recent(site: dict[str, Any], min_year: int) -> bool:
 def unusual_years(
     series: Series, short_limit: float, cfg: dict[str, Any], min_year: int
 ) -> list[int]:
-    """Years since ``min_year`` whose value stands out: far above the site's other years, or,
-    with too few of those to judge by, above ``short_limit``, the top of its sector."""
+    """Years since ``min_year`` whose value stands out: far above or far below the site's other
+    years, or, with too few of those to judge by, above ``short_limit``, the top of its sector.
+    A reported zero is a statement of its own and is never marked as too low."""
     out = []
     for i, (year, value) in enumerate(series):
         if year < min_year:
@@ -115,7 +116,9 @@ def unusual_years(
         others = [v for j, (_, v) in enumerate(series) if j != i]
         if len(others) >= cfg["min_other_years"]:
             middle = median(others)
-            if middle > 0 and value > cfg["jump_factor"] * middle:
+            high = value > cfg["jump_factor"] * middle
+            low = 0 < value * cfg["drop_factor"] < middle
+            if middle > 0 and (high or low):
                 out.append(int(year))
         elif value > short_limit:
             out.append(int(year))

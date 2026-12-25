@@ -1,3 +1,5 @@
+import { meterWanted } from "./app/flags"; // first: route.ts tidies the address
+
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -8,6 +10,7 @@ import { cardIdFromPath } from "./share/cardId";
 import "./design/index.css";
 
 markHiddenForCss();
+if (meterWanted) void import("./app/meter").then((m) => m.showMeter());
 
 // The share card has its own hidden route and loads on its own, so the app never pays for it.
 const CardPage = lazy(() => import("./share/CardPage"));

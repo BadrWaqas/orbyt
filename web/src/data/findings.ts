@@ -5,10 +5,22 @@ import type { FindingDetail, FindingsPayload, Manifest, ValidationPayload } from
 
 const BASE = "/data/v1/pollution-hunter";
 
-async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await request(path, { signal });
-  if (!response.ok) throw new Error(`${path} answered ${response.status}`);
-  return (await response.json()) as T;
+// One request per file for the visit, shared by everything that asks for it: the globe and the
+// page over it both want the findings, the panel and the plume on the globe the same detail.
+// A failed one is forgotten, so it can be tried again.
+const requests = new Map<string, Promise<unknown>>();
+
+function getJson<T>(path: string): Promise<T> {
+  let pending = requests.get(path) as Promise<T> | undefined;
+  if (!pending) {
+    pending = request(path).then((response) => {
+      if (!response.ok) throw new Error(`${path} answered ${response.status}`);
+      return response.json() as Promise<T>;
+    });
+    requests.set(path, pending);
+    pending.catch(() => requests.delete(path));
+  }
+  return pending;
 }
 
 export type Loadable<T> =
@@ -23,23 +35,24 @@ function useJson<T>(path: string | null): Loadable<T> & { retry: () => void } {
 
   useEffect(() => {
     if (!path) return;
-    const controller = new AbortController();
+    let live = true;
     setState({ status: "loading" });
-    getJson<T>(path, controller.signal)
-      .then((data) => setState({ status: "ready", data }))
-      .catch(() => {
-        if (!controller.signal.aborted) setState({ status: "error" });
-      });
-    return () => controller.abort();
+    getJson<T>(path).then(
+      (data) => live && setState({ status: "ready", data }),
+      () => live && setState({ status: "error" }),
+    );
+    return () => {
+      live = false;
+    };
   }, [path, attempt]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   return { ...state, retry };
 }
 
-/** The compact list for the map: one row per subject and period. */
-export function useFindings() {
-  return useJson<FindingsPayload>(`${BASE}/findings.json`);
+/** The compact list for the map: one row per subject and period. Not asked for until `wanted`. */
+export function useFindings(wanted = true) {
+  return useJson<FindingsPayload>(wanted ? `${BASE}/findings.json` : null);
 }
 
 export type FindingsState = ReturnType<typeof useFindings>;

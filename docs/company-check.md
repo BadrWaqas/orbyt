@@ -43,9 +43,12 @@ CO2 for 2023 and nothing for any other year. The register has no flag for this a
 of known errors, so the export marks a value since 2022 when either holds:
 
 - it is more than 10 times the median of the site's other years, with at least 3 of them;
+- it is less than a hundredth of that median. Several sites filed CO2 near a thousandth of their usual
+  figure (Elkem Ísland 362 t against 346,500), which looks like thousand tonnes entered as tonnes. A
+  reported zero is never marked. A plant that is closing down can be marked, so the page says it may be real;
 - there are fewer other years and it is above the 99th percentile of its sector for that gas.
 
-This marks years at 13 sites. The value is shown as filed, with a sentence that it may be real or a slip.
+This marks years at 31 sites. The value is shown as filed, with a sentence that it may be real or a slip.
 The limits are in `modules/register/config.yaml`. They are an editorial choice, not a statistic.
 
 ## Why a site has no satellite check
@@ -98,6 +101,7 @@ The UK's last year in v16 is 2019 and Norway's is 2017, so both are outside the 
 
 ## Share pages
 
-`web/scripts/make-site-pages.mjs` writes `dist/site/<slug>.html` for each site (21 MB in total) with its
-own title and description. They use the home page's picture. The host has to serve `/site/<slug>` from
-`<slug>.html`. Without that the app shell still opens the right site.
+`web/scripts/make-site-pages.mjs` writes `dist/site/<slug>.html` for each site with its own title,
+description and picture. The picture, `dist/img/site/<id>.png`, is drawn in the same step
+([share-cards.md](share-cards.md)). The host has to serve `/site/<slug>` from `<slug>.html`. Without that the
+app shell still opens the right site, but the link shows the home picture.

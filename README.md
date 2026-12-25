@@ -152,6 +152,9 @@ npm run preview
 
 `npm test` runs the web tests.
 
+After a build, `npm run test:browser` checks the site in a real browser, with every outside host blocked.
+Get the browser once with `npx playwright-core install --only-shell chromium`, or name your own in `CHROME_PATH`.
+
 The pipeline tests need [uv](https://docs.astral.sh/uv/), which fetches Python 3.12 if you do not have it. They run without keys and without the raw data:
 
 ```

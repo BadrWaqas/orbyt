@@ -1,0 +1,991 @@
+{
+ "main": {
+  "scenes": {
+   "homeTurn": {
+    "seconds": 6,
+    "mapFrames": 54,
+    "drawsPerFrame": 32.1,
+    "trianglesPerFrame": 114832,
+    "bindsPerFrame": 46.1,
+    "uniformsPerFrame": 54,
+    "programsPerFrame": 20.1,
+    "bufferKBPerFrame": 1.7,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 17,
+    "textureMB": 10.1,
+    "largestTextureMB": 1.3,
+    "reactCommits": 0,
+    "framesAsked": 108,
+    "scriptMsPerFrame": 3.29,
+    "mainThreadMs": 398,
+    "layoutCount": 0,
+    "styleCount": 55
+   },
+   "moduleTurn": {
+    "seconds": 6,
+    "mapFrames": 39,
+    "drawsPerFrame": 309.3,
+    "trianglesPerFrame": 116555,
+    "bindsPerFrame": 46.6,
+    "uniformsPerFrame": 63.6,
+    "programsPerFrame": 23.1,
+    "bufferKBPerFrame": 1.7,
+    "textureUploads": 1,
+    "textureUploadMB": 0.25,
+    "texturesHeld": 21,
+    "textureMB": 10.8,
+    "largestTextureMB": 1.3,
+    "reactCommits": 0,
+    "framesAsked": 78,
+    "scriptMsPerFrame": 3.66,
+    "mainThreadMs": 287,
+    "layoutCount": 0,
+    "styleCount": 39
+   },
+   "flight": {
+    "flight": {
+     "seconds": 4,
+     "mapFrames": 12,
+     "drawsPerFrame": 144,
+     "trianglesPerFrame": 54572,
+     "bindsPerFrame": 28.1,
+     "uniformsPerFrame": 92.3,
+     "programsPerFrame": 19.8,
+     "bufferKBPerFrame": 68.5,
+     "textureUploads": 41,
+     "textureUploadMB": 2.6,
+     "texturesHeld": 54,
+     "textureMB": 12.4,
+     "largestTextureMB": 1.3,
+     "reactCommits": 9,
+     "framesAsked": 47,
+     "scriptMsPerFrame": 11.6,
+     "mainThreadMs": 297,
+     "layoutCount": 12,
+     "styleCount": 19
+    },
+    "landed": {
+     "seconds": 6,
+     "mapFrames": 18,
+     "drawsPerFrame": 28.1,
+     "trianglesPerFrame": 24432,
+     "bindsPerFrame": 11.1,
+     "uniformsPerFrame": 39,
+     "programsPerFrame": 22.1,
+     "bufferKBPerFrame": 0.3,
+     "textureUploads": 9,
+     "textureUploadMB": 2.03,
+     "texturesHeld": 58,
+     "textureMB": 17.7,
+     "largestTextureMB": 1.3,
+     "reactCommits": 9,
+     "framesAsked": 54,
+     "scriptMsPerFrame": 5.45,
+     "mainThreadMs": 163,
+     "layoutCount": 9,
+     "styleCount": 18
+    }
+   },
+   "pageOver": {
+    "seconds": 5,
+    "mapFrames": 0,
+    "drawsPerFrame": 0,
+    "trianglesPerFrame": 0,
+    "bindsPerFrame": 0,
+    "uniformsPerFrame": 0,
+    "programsPerFrame": 0,
+    "bufferKBPerFrame": 0,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 17,
+    "textureMB": 10.1,
+    "largestTextureMB": 1.3,
+    "reactCommits": 0,
+    "framesAsked": 300,
+    "scriptMsPerFrame": 37.2,
+    "mainThreadMs": 398,
+    "layoutCount": 0,
+    "styleCount": 300
+   },
+   "pageOverFacility": {
+    "seconds": 5,
+    "mapFrames": 30,
+    "drawsPerFrame": 21,
+    "trianglesPerFrame": 24416,
+    "bindsPerFrame": 9,
+    "uniformsPerFrame": 29,
+    "programsPerFrame": 23,
+    "bufferKBPerFrame": 0,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 27,
+    "textureMB": 16.4,
+    "largestTextureMB": 1.3,
+    "reactCommits": 0,
+    "framesAsked": 331,
+    "scriptMsPerFrame": 2.34,
+    "mainThreadMs": 411,
+    "layoutCount": 0,
+    "styleCount": 301
+   },
+   "moduleStill": {
+    "seconds": 5,
+    "mapFrames": 0,
+    "drawsPerFrame": 0,
+    "trianglesPerFrame": 0,
+    "bindsPerFrame": 0,
+    "uniformsPerFrame": 0,
+    "programsPerFrame": 0,
+    "bufferKBPerFrame": 0,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 20,
+    "textureMB": 10.4,
+    "largestTextureMB": 1.3,
+    "reactCommits": 0,
+    "framesAsked": 301,
+    "scriptMsPerFrame": 29.81,
+    "mainThreadMs": 392,
+    "layoutCount": 0,
+    "styleCount": 300
+   }
+  },
+  "routes": {
+   "/": {
+    "requests": 33,
+    "KB": 971,
+    "jsKB": 588,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 193,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/explore": {
+    "requests": 34,
+    "KB": 976,
+    "jsKB": 588,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 198,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/explore (Crete open)": {
+    "requests": 47,
+    "KB": 1619,
+    "jsKB": 588,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 836,
+    "dataKB": 29,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24",
+     "pollution-hunter/finding/ph-eu-12a5336d-2024.json 5",
+     "pollution-hunter/finding/ph-eu-12a5336d-2024.json 0"
+    ]
+   },
+   "/story": {
+    "requests": 34,
+    "KB": 976,
+    "jsKB": 588,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 198,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/check": {
+    "requests": 33,
+    "KB": 971,
+    "jsKB": 588,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 193,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/site": {
+    "requests": 33,
+    "KB": 971,
+    "jsKB": 588,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 193,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/near": {
+    "requests": 33,
+    "KB": 971,
+    "jsKB": 588,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 193,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/leaderboard": {
+    "requests": 10,
+    "KB": 365,
+    "jsKB": 89,
+    "cssKB": 19,
+    "fontKB": 178,
+    "imageKB": 54,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/findings.json 24",
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 0"
+    ]
+   },
+   "/method": {
+    "requests": 8,
+    "KB": 333,
+    "jsKB": 89,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 54,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/validation": {
+    "requests": 33,
+    "KB": 971,
+    "jsKB": 588,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 193,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/data": {
+    "requests": 10,
+    "KB": 334,
+    "jsKB": 89,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 54,
+    "dataKB": 25,
+    "data": [
+     "pollution-hunter/fields.json 1",
+     "manifest.json 0",
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/about": {
+    "requests": 8,
+    "KB": 333,
+    "jsKB": 89,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 54,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/corrections": {
+    "requests": 8,
+    "KB": 333,
+    "jsKB": 89,
+    "cssKB": 19,
+    "fontKB": 146,
+    "imageKB": 54,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   }
+  }
+ },
+ "pollution-hunter-v1": {
+  "scenes": {
+   "homeTurn": {
+    "seconds": 6,
+    "mapFrames": 42,
+    "drawsPerFrame": 26.1,
+    "trianglesPerFrame": 145334,
+    "bindsPerFrame": 23.1,
+    "uniformsPerFrame": 50,
+    "programsPerFrame": 20.1,
+    "bufferKBPerFrame": 1.7,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 12,
+    "textureMB": 22.7,
+    "largestTextureMB": 10.7,
+    "reactCommits": 0,
+    "framesAsked": 84,
+    "scriptMsPerFrame": 3.3,
+    "mainThreadMs": 274,
+    "layoutCount": 0,
+    "styleCount": 42
+   },
+   "moduleTurn": {
+    "seconds": 6,
+    "mapFrames": 55,
+    "drawsPerFrame": 297.1,
+    "trianglesPerFrame": 145562,
+    "bindsPerFrame": 23.1,
+    "uniformsPerFrame": 45,
+    "programsPerFrame": 23.1,
+    "bufferKBPerFrame": 1.7,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 14,
+    "textureMB": 22.8,
+    "largestTextureMB": 10.7,
+    "reactCommits": 0,
+    "framesAsked": 110,
+    "scriptMsPerFrame": 3.51,
+    "mainThreadMs": 388,
+    "layoutCount": 0,
+    "styleCount": 55
+   },
+   "flight": {
+    "flight": {
+     "seconds": 4,
+     "mapFrames": 8,
+     "drawsPerFrame": 158.4,
+     "trianglesPerFrame": 75916,
+     "bindsPerFrame": 15.6,
+     "uniformsPerFrame": 52.4,
+     "programsPerFrame": 19.6,
+     "bufferKBPerFrame": 48.6,
+     "textureUploads": 13,
+     "textureUploadMB": 0.23,
+     "texturesHeld": 25,
+     "textureMB": 23,
+     "largestTextureMB": 10.7,
+     "reactCommits": 7,
+     "framesAsked": 30,
+     "scriptMsPerFrame": 13.11,
+     "mainThreadMs": 257,
+     "layoutCount": 9,
+     "styleCount": 16
+    },
+    "landed": {
+     "seconds": 6,
+     "mapFrames": 18,
+     "drawsPerFrame": 28.1,
+     "trianglesPerFrame": 24432,
+     "bindsPerFrame": 10.7,
+     "uniformsPerFrame": 39.1,
+     "programsPerFrame": 22.2,
+     "bufferKBPerFrame": 0.3,
+     "textureUploads": 8,
+     "textureUploadMB": 1.8,
+     "texturesHeld": 33,
+     "textureMB": 29.7,
+     "largestTextureMB": 10.7,
+     "reactCommits": 7,
+     "framesAsked": 70,
+     "scriptMsPerFrame": 5.07,
+     "mainThreadMs": 163,
+     "layoutCount": 8,
+     "styleCount": 18
+    }
+   },
+   "pageOver": {
+    "seconds": 5,
+    "mapFrames": 0,
+    "drawsPerFrame": 0,
+    "trianglesPerFrame": 0,
+    "bindsPerFrame": 0,
+    "uniformsPerFrame": 0,
+    "programsPerFrame": 0,
+    "bufferKBPerFrame": 0,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 12,
+    "textureMB": 22.7,
+    "largestTextureMB": 10.7,
+    "reactCommits": 0,
+    "framesAsked": 301,
+    "scriptMsPerFrame": 27.12,
+    "mainThreadMs": 351,
+    "layoutCount": 0,
+    "styleCount": 300
+   },
+   "pageOverFacility": {
+    "seconds": 5,
+    "mapFrames": 302,
+    "drawsPerFrame": 21,
+    "trianglesPerFrame": 24416,
+    "bindsPerFrame": 9,
+    "uniformsPerFrame": 29,
+    "programsPerFrame": 23,
+    "bufferKBPerFrame": 0,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 20,
+    "textureMB": 19.1,
+    "largestTextureMB": 1.3,
+    "reactCommits": 0,
+    "framesAsked": 604,
+    "scriptMsPerFrame": 1.43,
+    "mainThreadMs": 811,
+    "layoutCount": 0,
+    "styleCount": 302
+   },
+   "moduleStill": {
+    "seconds": 5,
+    "mapFrames": 0,
+    "drawsPerFrame": 0,
+    "trianglesPerFrame": 0,
+    "bindsPerFrame": 0,
+    "uniformsPerFrame": 0,
+    "programsPerFrame": 0,
+    "bufferKBPerFrame": 0,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 14,
+    "textureMB": 22.8,
+    "largestTextureMB": 10.7,
+    "reactCommits": 0,
+    "framesAsked": 300,
+    "scriptMsPerFrame": 36.99,
+    "mainThreadMs": 441,
+    "layoutCount": 0,
+    "styleCount": 300
+   }
+  },
+  "routes": {
+   "/": {
+    "requests": 31,
+    "KB": 1129,
+    "jsKB": 603,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 333,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/explore": {
+    "requests": 31,
+    "KB": 1129,
+    "jsKB": 603,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 333,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/explore (Crete open)": {
+    "requests": 72,
+    "KB": 2344,
+    "jsKB": 603,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 1543,
+    "dataKB": 29,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24",
+     "manifest.json 0",
+     "pollution-hunter/finding/ph-eu-12a5336d-2024.json 5",
+     "pollution-hunter/finding/ph-eu-12a5336d-2024.json 0"
+    ]
+   },
+   "/story": {
+    "requests": 31,
+    "KB": 1129,
+    "jsKB": 603,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 333,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/check": {
+    "requests": 16,
+    "KB": 375,
+    "jsKB": 115,
+    "cssKB": 24,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24",
+     "pollution-hunter/findings.json 0"
+    ]
+   },
+   "/site": {
+    "requests": 19,
+    "KB": 431,
+    "jsKB": 115,
+    "cssKB": 24,
+    "fontKB": 146,
+    "imageKB": 114,
+    "dataKB": 31,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24",
+     "register/sites/12.json 2",
+     "pollution-hunter/findings.json 0",
+     "pollution-hunter/finding/ph-eu-12a5336d-2024.json 5"
+    ]
+   },
+   "/near": {
+    "requests": 18,
+    "KB": 768,
+    "jsKB": 114,
+    "cssKB": 24,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 419,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24",
+     "register/index.json 118",
+     "places/towns.json 277",
+     "pollution-hunter/findings.json 0"
+    ]
+   },
+   "/leaderboard": {
+    "requests": 12,
+    "KB": 390,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 178,
+    "imageKB": 65,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/method": {
+    "requests": 15,
+    "KB": 615,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 317,
+    "dataKB": 29,
+    "data": [
+     "pollution-hunter/findings.json 24",
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 0",
+     "pollution-hunter/finding/ph-eu-12a5336d-2024.json 5"
+    ]
+   },
+   "/validation": {
+    "requests": 13,
+    "KB": 361,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 27,
+    "data": [
+     "pollution-hunter/validation.json 3",
+     "manifest.json 0",
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/data": {
+    "requests": 13,
+    "KB": 359,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 25,
+    "data": [
+     "pollution-hunter/fields.json 1",
+     "manifest.json 0",
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/about": {
+    "requests": 11,
+    "KB": 358,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/corrections": {
+    "requests": 11,
+    "KB": 358,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   }
+  }
+ },
+ "speed": {
+  "scenes": {
+   "homeTurn": {
+    "seconds": 6,
+    "mapFrames": 34,
+    "drawsPerFrame": 22.1,
+    "trianglesPerFrame": 112054,
+    "bindsPerFrame": 23.1,
+    "uniformsPerFrame": 40,
+    "programsPerFrame": 19.1,
+    "bufferKBPerFrame": 1.7,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 12,
+    "textureMB": 22.7,
+    "largestTextureMB": 10.7,
+    "reactCommits": 0,
+    "framesAsked": 68,
+    "scriptMsPerFrame": 3.98,
+    "mainThreadMs": 270,
+    "layoutCount": 0,
+    "styleCount": 34
+   },
+   "moduleTurn": {
+    "seconds": 6,
+    "mapFrames": 64,
+    "drawsPerFrame": 22.1,
+    "trianglesPerFrame": 112282,
+    "bindsPerFrame": 23.1,
+    "uniformsPerFrame": 42,
+    "programsPerFrame": 22.1,
+    "bufferKBPerFrame": 1.7,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 14,
+    "textureMB": 22.8,
+    "largestTextureMB": 10.7,
+    "reactCommits": 0,
+    "framesAsked": 128,
+    "scriptMsPerFrame": 2.9,
+    "mainThreadMs": 408,
+    "layoutCount": 0,
+    "styleCount": 0
+   },
+   "flight": {
+    "flight": {
+     "seconds": 4,
+     "mapFrames": 16,
+     "drawsPerFrame": 23.8,
+     "trianglesPerFrame": 57036,
+     "bindsPerFrame": 16.8,
+     "uniformsPerFrame": 54.4,
+     "programsPerFrame": 17.8,
+     "bufferKBPerFrame": 30.9,
+     "textureUploads": 44,
+     "textureUploadMB": 2.98,
+     "texturesHeld": 47,
+     "textureMB": 22.7,
+     "largestTextureMB": 10.7,
+     "reactCommits": 6,
+     "framesAsked": 52,
+     "scriptMsPerFrame": 8.36,
+     "mainThreadMs": 255,
+     "layoutCount": 10,
+     "styleCount": 24
+    },
+    "landed": {
+     "seconds": 6,
+     "mapFrames": 24,
+     "drawsPerFrame": 24.5,
+     "trianglesPerFrame": 24433,
+     "bindsPerFrame": 10.5,
+     "uniformsPerFrame": 35.4,
+     "programsPerFrame": 22.9,
+     "bufferKBPerFrame": 0.3,
+     "textureUploads": 9,
+     "textureUploadMB": 2.03,
+     "texturesHeld": 53,
+     "textureMB": 27.7,
+     "largestTextureMB": 10.7,
+     "reactCommits": 9,
+     "framesAsked": 96,
+     "scriptMsPerFrame": 3.28,
+     "mainThreadMs": 177,
+     "layoutCount": 9,
+     "styleCount": 24
+    }
+   },
+   "pageOver": {
+    "seconds": 5,
+    "mapFrames": 0,
+    "drawsPerFrame": 0,
+    "trianglesPerFrame": 0,
+    "bindsPerFrame": 0,
+    "uniformsPerFrame": 0,
+    "programsPerFrame": 0,
+    "bufferKBPerFrame": 0,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 12,
+    "textureMB": 22.7,
+    "largestTextureMB": 10.7,
+    "reactCommits": 0,
+    "framesAsked": 20,
+    "scriptMsPerFrame": 4.57,
+    "mainThreadMs": 31,
+    "layoutCount": 0,
+    "styleCount": 0
+   },
+   "pageOverFacility": {
+    "seconds": 5,
+    "mapFrames": 0,
+    "drawsPerFrame": 0,
+    "trianglesPerFrame": 0,
+    "bindsPerFrame": 0,
+    "uniformsPerFrame": 0,
+    "programsPerFrame": 0,
+    "bufferKBPerFrame": 0,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 26,
+    "textureMB": 35.4,
+    "largestTextureMB": 10.7,
+    "reactCommits": 0,
+    "framesAsked": 20,
+    "scriptMsPerFrame": 4.87,
+    "mainThreadMs": 30,
+    "layoutCount": 0,
+    "styleCount": 0
+   },
+   "moduleStill": {
+    "seconds": 5,
+    "mapFrames": 0,
+    "drawsPerFrame": 0,
+    "trianglesPerFrame": 0,
+    "bindsPerFrame": 0,
+    "uniformsPerFrame": 0,
+    "programsPerFrame": 0,
+    "bufferKBPerFrame": 0,
+    "textureUploads": 0,
+    "textureUploadMB": 0,
+    "texturesHeld": 14,
+    "textureMB": 22.8,
+    "largestTextureMB": 10.7,
+    "reactCommits": 0,
+    "framesAsked": 20,
+    "scriptMsPerFrame": 4.36,
+    "mainThreadMs": 29,
+    "layoutCount": 0,
+    "styleCount": 0
+   }
+  },
+  "routes": {
+   "/": {
+    "requests": 29,
+    "KB": 1068,
+    "jsKB": 542,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 333,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/explore": {
+    "requests": 29,
+    "KB": 1068,
+    "jsKB": 542,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 333,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/explore (Crete open)": {
+    "requests": 63,
+    "KB": 1834,
+    "jsKB": 542,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 1093,
+    "dataKB": 29,
+    "data": [
+     "pollution-hunter/layers.json 0",
+     "pollution-hunter/findings.json 24",
+     "manifest.json 0",
+     "pollution-hunter/finding/ph-eu-12a5336d-2024.json 5"
+    ]
+   },
+   "/story": {
+    "requests": 29,
+    "KB": 1068,
+    "jsKB": 542,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 333,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/findings.json 24",
+     "pollution-hunter/layers.json 0"
+    ]
+   },
+   "/check": {
+    "requests": 14,
+    "KB": 374,
+    "jsKB": 115,
+    "cssKB": 24,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/site": {
+    "requests": 17,
+    "KB": 430,
+    "jsKB": 115,
+    "cssKB": 24,
+    "fontKB": 146,
+    "imageKB": 114,
+    "dataKB": 30,
+    "data": [
+     "register/sites/12.json 2",
+     "pollution-hunter/findings.json 24",
+     "pollution-hunter/finding/ph-eu-12a5336d-2024.json 5"
+    ]
+   },
+   "/near": {
+    "requests": 16,
+    "KB": 768,
+    "jsKB": 114,
+    "cssKB": 24,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 418,
+    "data": [
+     "pollution-hunter/findings.json 24",
+     "register/index.json 118",
+     "places/towns.json 277"
+    ]
+   },
+   "/leaderboard": {
+    "requests": 11,
+    "KB": 390,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 178,
+    "imageKB": 65,
+    "dataKB": 24,
+    "data": [
+     "pollution-hunter/findings.json 24"
+    ]
+   },
+   "/method": {
+    "requests": 13,
+    "KB": 615,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 317,
+    "dataKB": 28,
+    "data": [
+     "pollution-hunter/findings.json 24",
+     "pollution-hunter/finding/ph-eu-12a5336d-2024.json 5"
+    ]
+   },
+   "/validation": {
+    "requests": 11,
+    "KB": 337,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 3,
+    "data": [
+     "pollution-hunter/validation.json 3",
+     "manifest.json 0"
+    ]
+   },
+   "/data": {
+    "requests": 11,
+    "KB": 335,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 1,
+    "data": [
+     "pollution-hunter/fields.json 1",
+     "manifest.json 0"
+    ]
+   },
+   "/about": {
+    "requests": 9,
+    "KB": 334,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 0,
+    "data": []
+   },
+   "/corrections": {
+    "requests": 9,
+    "KB": 334,
+    "jsKB": 101,
+    "cssKB": 22,
+    "fontKB": 146,
+    "imageKB": 65,
+    "dataKB": 0,
+    "data": []
+   }
+  }
+ }
+}

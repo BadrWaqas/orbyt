@@ -1,5 +1,5 @@
 import { GapBar } from "../charts/GapBar";
-import { BASIS_LABEL, countryName, formatTonnes } from "../data/format";
+import { BASIS_LABEL, cityName, countryName, formatTonnes } from "../data/format";
 import { toRow } from "../data/leaderboard";
 import type { Evidence, Finding } from "../data/types";
 import { VERDICT_LABEL, VerdictIcon, verdictColour } from "../panels/VerdictBlock";
@@ -40,7 +40,7 @@ interface Props {
 export function ShareCard({ finding, evidence }: Props) {
   const { subject, period, claimed, observed, verdict, grade } = finding;
   const title = subject.display_name ?? subject.name;
-  const place = [subject.city, countryName(subject.country)].filter(Boolean).join(", ");
+  const place = [cityName(subject.city), countryName(subject.country)].filter(Boolean).join(", ");
   const meta = [subject.sector, place].filter(Boolean).join(" · ");
   const us = finding.validation_site === true;
   const row = toRow(finding);
@@ -56,10 +56,12 @@ export function ShareCard({ finding, evidence }: Props) {
     ? "The satellite check ran, and a quality check failed."
     : finding.detection && !finding.detection.reliable
       ? "Below the size where the method measures reliably."
-      : "Reported figure only.";
+      : us
+        ? "Stack monitor figure only."
+        : "Reported figure only.";
 
   return (
-    <div className="share-card" data-card-ready="false">
+    <div className={observed ? "share-card sc-measured" : "share-card"} data-card-ready="false">
       <div className="sc-art" aria-hidden="true">
         {evidence ? (
           <>
@@ -77,7 +79,7 @@ export function ShareCard({ finding, evidence }: Props) {
         <Brand label="Pollution Hunter" />
 
         <div>
-          <h1 className="sc-title">{title}</h1>
+          <h1 className={title.length > 50 ? "sc-title sc-title-long" : "sc-title"}>{title}</h1>
           <p className="sc-meta">{meta}</p>
         </div>
 

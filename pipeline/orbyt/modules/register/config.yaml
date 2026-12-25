@@ -11,6 +11,11 @@ unusual:
   # the page can say the figure is out of line. Ten is the size of a slipped decimal. Provisional,
   # an editorial choice and not a statistic. It never changes or hides the value.
   jump_factor: 10
+  # A value this many times below that median is marked too. Several sites filed CO2 near a
+  # thousandth of their usual figure, which looks like thousand tonnes entered as tonnes. A
+  # hundred leaves ordinary cutbacks alone, though a plant that is closing down can still be
+  # marked, so the page says the value may be real. Provisional, as above.
+  drop_factor: 100
   # The median needs this many other years to mean anything.
   min_other_years: 3
   # With fewer years, a value is marked when it is above this quantile of every value its sector

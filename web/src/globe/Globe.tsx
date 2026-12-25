@@ -30,7 +30,9 @@ import { followTimeClock } from "../modules/pollution-hunter/timePlayer";
 import { followGlobe } from "./limb";
 import { makeDaylight } from "./daylight";
 import { zoomAfterResize } from "./refit";
-import { FIRST_LABEL_LAYER_ID, FIRST_OVERLAY_LAYER_ID, nightStyle } from "./style";
+import { restWhenStill } from "./rest";
+import { FIRST_LABEL_LAYER_ID, FIRST_OVERLAY_LAYER_ID, hideLandUnderEarth, nightStyle } from "./style";
+import { startingPixelRatio, watchQuality } from "./watchQuality";
 
 const SPIN_DEG_PER_S = 2; // PLAN.md 9.6
 const GLOBE_FILL = 0.72; // share of the shorter viewport side the globe should cover
@@ -359,7 +361,7 @@ export function Globe({
       zoom: playIntro ? opening.zoom - INTRO_PULL_BACK_ZOOM : first.zoom,
       minZoom: scene === "module" ? Math.min(MODULE_MIN_ZOOM, opening.zoom) : HOME_MIN_ZOOM,
       maxPitch: 60,
-      pixelRatio: Math.min(window.devicePixelRatio, 2),
+      pixelRatio: startingPixelRatio(), // 2 at most, less on a device that could not keep up
       // The NO2 layer is drawn by deck.gl, which has no map source to carry its credit.
       attributionControl: { compact: true, customAttribution: NO2_ATTRIBUTION },
     });
@@ -369,6 +371,7 @@ export function Globe({
     if (import.meta.env.DEV) (window as unknown as { __orbytMap?: maplibregl.Map }).__orbytMap = map;
     map.setPadding(first.padding);
     const letGoOfLimb = followGlobe(map);
+    const rest = restWhenStill(map);
 
     // On a phone the open attribution would cover the hero text, so it starts folded behind its
     // info button. MapLibre opens it when the first source reports its credits. This handler is
@@ -544,8 +547,10 @@ export function Globe({
       if (next === "idle") {
         idle = true;
         stopSpin();
+        rest.setAsleep(loaded); // until it has loaded it needs its frames to get there
         return;
       }
+      rest.setAsleep(false);
       const wasIdle = idle;
       idle = false;
       if (next === scene) {
@@ -639,6 +644,7 @@ export function Globe({
     map.once("load", () => {
       loaded = true;
       map.addLayer(daylight.layer, FIRST_OVERLAY_LAYER_ID);
+      hideLandUnderEarth(map);
       no2Ref.current = addNo2Layer(map, {
         beforeId: FIRST_OVERLAY_LAYER_ID,
         reducedMotion,
@@ -649,9 +655,12 @@ export function Globe({
       callbacks.current.onReady?.();
       pushInStarted = performance.now();
       if (!moving) startSpin();
+      if (idle) rest.setAsleep(true);
     });
 
     map.on("moveend", spin);
+    // A new size is taken up at rest or during the slow turn, never in the middle of a move.
+    const letGoOfQuality = watchQuality(map, () => !idle && !moving && (spinning || !map.isMoving()));
     el.addEventListener("pointerdown", take);
     el.addEventListener("wheel", take, { passive: true });
     el.addEventListener("keydown", take);
@@ -659,6 +668,7 @@ export function Globe({
     return () => {
       stopWatchingVisibility();
       letGoOfLimb();
+      letGoOfQuality();
       no2Ref.current?.remove();
       no2Ref.current = null;
       el.removeEventListener("pointerdown", take);
