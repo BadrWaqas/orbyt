@@ -1,7 +1,7 @@
 
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defaultClientConditions, defineConfig } from "vite";
 import type { Plugin } from "vite";
 
 /**
@@ -25,6 +25,25 @@ function nameGlobeChunk(): Plugin {
   };
 }
 
+/**
+ * deck.gl's TileLayer draws GeoJSON unless it is told how to draw a tile, so its file pulls in
+ * the text, path, polygon and icon layers. The one tile layer here always says how
+ * (no2Glow.ts), so the default is left out of the build. In another deck.gl version the line may
+ * read differently: then nothing is replaced and the layers are simply in the build again.
+ */
+function dropGeoJsonDefault(): Plugin {
+  const line = /import \{ GeoJsonLayer \} from ['"]@deck\.gl\/layers['"];/;
+  return {
+    name: "orbyt-drop-geojson-default",
+    transform: {
+      filter: { id: /@deck\.gl\/geo-layers\/.*tile-layer\.js$/ },
+      handler: (code) => (line.test(code) ? { code: code.replace(line, "const GeoJsonLayer = null;"), map: null } : null),
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), nameGlobeChunk()],
+  plugins: [react(), tailwindcss(), nameGlobeChunk(), dropGeoJsonDefault()],
+  // deck.gl and luma.gl offer a build without their WebGPU shaders. The site only uses WebGL.
+  resolve: { conditions: ["visgl:webgl-only", ...defaultClientConditions] },
 });
