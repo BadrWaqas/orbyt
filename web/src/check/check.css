@@ -455,6 +455,7 @@
 }
 
 .site-back .text-button {
+  color: var(--text-2); /* the Earth is behind it on a phone, and the quieter grey is too faint there */
   display: inline-flex;
   align-items: center;
   gap: 6px;
