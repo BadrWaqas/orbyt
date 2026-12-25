@@ -182,16 +182,23 @@ const PAGES = [
   ["data", "Data", "Every number on Orbyt Earth is in a file you can download and check."],
   ["about", "About", homeDescription],
   ["corrections", "Corrections", "What was changed on the site after it was published, and how to report an error."],
+  [
+    "the-plume-that-disappeared",
+    "The plume that disappeared",
+    "A power station on Crete, a satellite estimate that fell through 2025, and what we do not know about why. A 90 second story.",
+    "ph-eu-12a5336d-2024",
+  ],
 ];
-for (const [name, title, description] of PAGES) {
+for (const [name, title, description, card] of PAGES) {
+  const subject = card && payload.findings.find((f) => f.id === card);
   await writeFile(
     path.join(DIST, `${name}.html`),
     patch(shell, {
       title: `${title} | ${SITE_NAME}`,
       description,
       url: `${SITE_URL}/${name}`,
-      image: await cardImage("home"),
-      alt: "Reported on paper. Measured from orbit. A night globe over Europe.",
+      image: await cardImage(card ?? "home"),
+      alt: subject ? words(subject).alt : "Reported on paper. Measured from orbit. A night globe over Europe.",
     }),
   );
 }

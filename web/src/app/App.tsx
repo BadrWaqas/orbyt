@@ -47,6 +47,7 @@ function PageNotLoaded() {
   );
 }
 
+const CretePage = lazy(() => import("../crete/CretePage"));
 const CheckPages = lazy(() => import("../check/CheckPages").then((m) => ({ default: m.CheckPages })));
 
 // The intro (PLAN.md 9.7): the one orchestrated moment. It belongs to Pollution Hunter and plays
@@ -408,7 +409,14 @@ export function App() {
           </Suspense>
         </Boundary>
       )}
-      {page && page !== "check" && page !== "site" && <Page view={page} findings={findings} />}
+      {page === "crete" && (
+        <Boundary fallback={<PageNotLoaded />}>
+          <Suspense fallback={null}>
+            <CretePage />
+          </Suspense>
+        </Boundary>
+      )}
+      {page && page !== "check" && page !== "site" && page !== "crete" && <Page view={page} findings={findings} />}
       {inStory && globeFailure && <GlobeNotice failure={globeFailure} className="story-notice" />}
       {inStory && (
         <Story

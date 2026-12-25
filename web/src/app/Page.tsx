@@ -29,10 +29,11 @@ export const PAGE_TITLES: Record<PageView, string> = {
   about: "About",
   corrections: "Corrections",
   near: "What's near me",
+  crete: "The plume that disappeared",
 };
 
-/** The check and site pages lay themselves out, in web/src/check/. */
-type BodyView = Exclude<PageView, "check" | "site">;
+/** The check and site pages and the Crete story lay themselves out, in check/ and crete/. */
+type BodyView = Exclude<PageView, "check" | "site" | "crete">;
 
 const BODIES: Record<Exclude<BodyView, "leaderboard">, ReactNode> = {
   method: <MethodBody />,
