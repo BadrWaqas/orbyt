@@ -386,7 +386,7 @@ Running it:
 
 Not done:
 
-- The null test (M4.5) at 500 m. Its 10 European sites sit inside the Europe box, but Aosta and Appenzell need levels below 850 hPa, and the 10 US sites lie outside the US box. Until it is rerun, the 0 of 20 false positives is a 100 m result.
+- The null test (M4.5) at 500 m. Its 10 European sites sit inside the Europe box, but Aosta and Appenzell need levels below 850 hPa, and the 10 US sites lie outside the US box (corrected on 25 December 2026: 6 of the 10 do, the other 4 are inside it). Until it is rerun, the 0 of 20 false positives is a 100 m result.
 
 ## 2026-11-20, The site switches to ph-emg-1.2 (500 m wind in Europe)
 

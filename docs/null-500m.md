@@ -53,7 +53,7 @@ It is finished when the last line starts with `DONE`. Then read `docs/validation
 | Kanab, Walla Walla, Mendocino | `nullwest_2024` | Q3, Q4 |
 | Superior, Plattsburgh, Newport | `nulleast_2024` | Q3, Q4 |
 
-METHODS.md section 9 and the 16 November entry of `docs/decisions.md` say that the 10 US sites lie outside the US box. Six do. The other four are inside it (29 to 46 N, 102.25 to 78.5 W). The two Alpine sites are inside the Europe box, but its levels stop at 850 hPa, too low for them.
+METHODS.md section 9 and the 16 November entry of `docs/decisions.md` said that the 10 US sites lie outside the US box (both corrected on 25 December). Six do. The other four are inside it (29 to 46 N, 102.25 to 78.5 W). The two Alpine sites are inside the Europe box, but its levels stop at 850 hPa, too low for them.
 
 ## The five requests
 
