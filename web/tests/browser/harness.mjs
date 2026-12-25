@@ -16,7 +16,7 @@ const BASE_MAP = "https://tiles.openfreemap.org/";
 const server = await preview({
   root,
   logLevel: "error",
-  preview: { host: "127.0.0.1", port: Number(process.env.PORT ?? 4205), strictPort: true },
+  preview: { host: "127.0.0.1", port: 4205 }, // or the next one that is free
 });
 export const origin = new URL(server.resolvedUrls.local[0]).origin;
 
