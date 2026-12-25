@@ -113,9 +113,13 @@ export function navigate(view: View) {
   set({ view, selectedId: null });
 }
 
-/** Go to any address inside the app, such as a site's result page. Adds a history entry. */
-export function go(href: string) {
-  if (href !== here()) window.history.pushState(null, "", href);
+/**
+ * Go to any address inside the app, such as a site's result page. Adds a history entry, or with
+ * `inPlace` rewrites the one the visitor is on.
+ */
+export function go(href: string, inPlace = false) {
+  if (inPlace) window.history.replaceState(null, "", href);
+  else if (href !== here()) window.history.pushState(null, "", href);
   set(readRoute());
 }
 
@@ -139,11 +143,14 @@ export function selectFacility(subjectId: string | null) {
   set({ view: "module", selectedId: subjectId });
 }
 
-function subscribe(listener: () => void) {
+export const currentRoute = (): Route => current;
+
+/** Called after every change of view. Returns the way to stop. */
+export function onRoute(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
 export function useRoute(): Route {
-  return useSyncExternalStore(subscribe, () => current);
+  return useSyncExternalStore(onRoute, () => current);
 }
