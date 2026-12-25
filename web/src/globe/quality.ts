@@ -36,8 +36,8 @@ export const WINDOW_FRAMES = 30;
 export const SLOW_WINDOWS = 3;
 /** Under 40 frames a second counts as slow. */
 export const SLOW_FRAME_MS = 25;
-/** A longer gap is a pause or one hitch, such as a picture arriving. It is left out. */
-export const GAP_MS = 250;
+/** A longer gap is a pause, not a frame. One hitch among quick frames is outvoted by them. */
+export const GAP_MS = 1000;
 /** Frames in this time after a change are not judged. */
 export const SETTLE_MS = 2000;
 // A phone saving power, or a slow screen, shows 30 frames a second however little there is to

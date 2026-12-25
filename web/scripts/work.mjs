@@ -214,6 +214,12 @@ const scenes = {
     await go(s.page, "/about"); await s.page.waitForTimeout(3000);
     return [s, await sample(s, 5000)];
   },
+  // The same, coming from an open facility.
+  pageOverFacility: async () => {
+    const s = await open(`${MODULE}&f=${CRETE}`); await ready(s.page);
+    await go(s.page, "/about"); await s.page.waitForTimeout(3000);
+    return [s, await sample(s, 5000)];
+  },
   // The visitor took the camera and let go: a still view.
   moduleStill: async () => {
     const s = await open(MODULE); await ready(s.page);
