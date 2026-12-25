@@ -246,7 +246,7 @@ function meaning(input: ReportInput): string {
 
 function unusualNote(years: number[] | null | undefined, latest: Point | undefined): string[] {
   if (!latest || !years?.includes(latest[0])) return [];
-  return ["This value stands out from the usual range. It is shown as the register has it."];
+  return ["This value stands out. It may be real or a slip in the register, and is shown as filed."];
 }
 
 function gas(series: Point[], unusual: number[] | null | undefined): ReportedGas {
@@ -281,7 +281,8 @@ export function buildReport(input: ReportInput): ReportModel {
     : gas(total, detail.unusual?.co2);
   const lastExcl = exclBiomass.at(-1);
   if (!onlyExcl && lastExcl) {
-    co2.notes.push(`Excluding biomass, a separate figure in the register: ${tonnes(lastExcl[1])} for ${lastExcl[0]}.`);
+    const odd = detail.unusual?.co2_excl_biomass?.includes(lastExcl[0]) ? " It stands out, and may be real or a slip." : "";
+    co2.notes.push(`Excluding biomass, a separate figure in the register: ${tonnes(lastExcl[1])} for ${lastExcl[0]}.${odd}`);
   }
 
   const satellite: Satellite =

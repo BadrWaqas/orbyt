@@ -337,6 +337,8 @@ function Reported({ gas, detail }: { gas: "nox" | "co2"; detail: RegisterDetail 
         <p className="site-note">
           The register also has a separate line, <Co2 /> excluding biomass: {tonnesText(excl[1])} t for {excl[0]}.
           It is a different measure and is not added to the total.
+          {(detail.unusual?.co2_excl_biomass ?? []).includes(excl[0]) &&
+            " This figure stands out from the site's others. It may be real or a slip in the register."}
         </p>
       )}
     </div>
