@@ -143,3 +143,10 @@ test("the parts of jsPDF that the report does not use stay out of the build", as
     assert.match(found.id, /src\/report\/notInstalled\.ts$/, name);
   }
 });
+
+test("a flagged NOx figure is not turned into a trend", async () => {
+  const m = await byId("fe3515b4"); // 4,123 t for 2022 and 9,073 t for 2023, both flagged
+  assert.match(m.nox.notes.join(" "), /stands out/);
+  assert.doesNotMatch(m.meaning, /higher than in|lower than in/);
+  assert.match((await byId("27eb1b72")).meaning, /43% lower than in 2018/);
+});

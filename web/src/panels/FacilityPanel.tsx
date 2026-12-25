@@ -209,6 +209,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
               </p>
               <p className="record-source mt-2">
                 NO<sub>x</sub> to air, {period.label}
+                {!us && (claimed.n_facilities ?? 1) > 1 && `, ${claimed.n_facilities} sites within 20 km`}
               </p>
               <p className="record-source">{claimed.source}</p>
               <p className="record-source">Basis: {basis}</p>

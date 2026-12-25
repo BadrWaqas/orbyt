@@ -8,7 +8,7 @@ import { VERDICT_LABEL } from "../panels/VerdictBlock";
 import { loadRegisterIndex, sitePath } from "../data/register";
 import type { Register, RegisterSite } from "../data/register";
 import { SiteFooter } from "../app/SiteFooter";
-import { go } from "../app/route";
+import { go, useRoute } from "../app/route";
 import { Co2, Co2Note, Nox } from "./gas";
 import { NotFound } from "./NotFound";
 import { buildIndex, search, type MatchKind } from "./search";
@@ -24,7 +24,10 @@ const EXAMPLES = ["Holcim", "Rotterdam", "Ireland", "Atherinolakkos"];
 
 type Load = { status: "idle" | "loading" | "error" } | { status: "ready"; data: Register };
 
-const readQuery = () => new URLSearchParams(window.location.search).get("q") ?? "";
+/** Longer than any name in the register. A pasted page would otherwise end up in the address. */
+const MAX_QUERY = 100;
+
+const readQuery = () => (new URLSearchParams(window.location.search).get("q") ?? "").slice(0, MAX_QUERY);
 
 /** What a group of results has in common. A shared word in a name is said to be just that. */
 function groupTitle(kind: MatchKind, query: string, sites: RegisterSite[], close: boolean): string {
@@ -75,6 +78,18 @@ export function CheckPage() {
     }, 250);
     return () => window.clearTimeout(timer);
   }, [query]);
+
+  // The header's own link to this page, or Back and Forward between two searches: the page stays
+  // and only the address changes, so the field follows it.
+  const route = useRoute();
+  const opened = useRef(route);
+  useEffect(() => {
+    if (opened.current === route) return;
+    opened.current = route;
+    setQuery(readQuery());
+    setShowAll(false);
+    setActive(-1);
+  }, [route]);
 
   const register = load.status === "ready" ? load.data : null;
   const index = useMemo(() => (register ? buildIndex(register) : null), [register]);
@@ -144,7 +159,7 @@ export function CheckPage() {
           ? ""
           : result && result.total === 0
             ? "No site found"
-            : `${result?.total ?? 0} sites found`;
+            : `${result?.total ?? 0} ${result?.total === 1 ? "site" : "sites"} found`;
 
   let row = 0; // counts across the groups, so the arrow keys walk one list
   return (
@@ -171,6 +186,7 @@ export function CheckPage() {
                 id={`${listId}-input`}
                 className="field check-input"
                 type="text"
+                maxLength={MAX_QUERY}
                 inputMode="search"
                 enterKeyHint="search"
                 role="combobox"
@@ -346,7 +362,7 @@ export function CheckPage() {
             </p>
           )}
 
-          {result && result.tokens.length > 0 && result.total === 0 && <NotFound query={query.trim()} />}
+          {result && result.total === 0 && settled.trim().length >= 2 && <NotFound query={settled.trim()} />}
           <SiteFooter />
         </div>
 

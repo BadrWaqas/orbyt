@@ -234,7 +234,10 @@ function meaning(input: ReportInput): string {
   if (!latest) {
     return "This page shows what the site reported and nothing more. A missing NO{x} value does not mean zero: sites only have to report a gas above a set amount.";
   }
-  const moved = change(detail.nox);
+  // No trend from a figure this page has just said may be a slip.
+  const doubted = new Set(detail.unusual?.nox ?? []);
+  const ends = [detail.nox[0][0], latest[0]];
+  const moved = ends.some((year) => doubted.has(year)) ? null : change(detail.nox as Point[]);
   const trend = moved ? `The NO{x} the site reported for ${latest[0]} is ${moved}. ` : "";
   return finding?.verdict === "inconclusive"
     ? `${trend}The satellite result is inconclusive, so it neither supports nor questions the reported figure.`

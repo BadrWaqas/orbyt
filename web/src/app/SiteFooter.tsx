@@ -46,6 +46,10 @@ export function SiteFooter() {
         <a className="page-link" href={LICENCES_URL} target="_blank" rel="noopener noreferrer">
           Data licences
         </a>
+        . Software:{" "}
+        <a className="page-link" href="/software-licences.txt">
+          licences of the open source code in this site
+        </a>
         .
       </p>
     </footer>

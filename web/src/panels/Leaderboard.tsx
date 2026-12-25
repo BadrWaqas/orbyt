@@ -43,6 +43,9 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
       </th>
       <td role="cell" className="num cell-reported" data-label={kind === "test" ? "Stack monitors" : "Reported"}>
         {f.claimed ? `${formatTonnes(f.claimed.value)} t` : <span className="none">None</span>}
+        {kind !== "test" && (f.claimed?.n_facilities ?? 1) > 1 && (
+          <span className="row-sub">{f.claimed?.n_facilities} sites within 20 km</span>
+        )}
       </td>
       <td role="cell" className="num cell-measured" data-label="Satellite estimate">
         {f.observed ? (

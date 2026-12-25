@@ -340,7 +340,7 @@ function Unusual({ years, count }: { years: readonly number[]; count: number }) 
     <p className="site-unusual">
       {count > 3
         ? `The ${figure} for ${which} ${is} more than ten times what this site usually reports.`
-        : `The ${figure} for ${which} ${is} among the highest 1% in its sector, and there are too few other years to compare it with.`}{" "}
+        : `The ${figure} for ${which} ${is} among the highest 1% in its sector, and there are too few other years to compare ${years.length === 1 ? "it" : "them"} with.`}{" "}
       This may be real or a slip in the register. We show what was filed.
     </p>
   );

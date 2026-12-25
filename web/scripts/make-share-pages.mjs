@@ -32,8 +32,9 @@ const MARK_START = "<!-- share-meta:start -->";
 const MARK_END = "<!-- share-meta:end -->";
 // LinkedIn and others keep a card by its address. Raise this when the cards change in a way a
 // stale copy would hide (v2: the shared cards rendered at 2400 x 1260), so the next scrape
-// fetches them again.
-const CARD_VERSION = "2";
+// fetches them again. v3: a card for several sites says how many reported its figure, and a failed
+// check says "Inconclusive".
+const CARD_VERSION = "3";
 
 /** Width and height of a JPEG, from its first frame header. */
 function jpegSize(bytes) {
@@ -131,9 +132,12 @@ await writeFile(
 // canonical address tells a search engine that they are all copies of it. As <name>.html the host
 // serves them at /<name>, the address the app uses, with no redirect.
 const PAGES = [
+  ["check", "Check a company", "Look up an industrial site in Europe: the NOx and CO2 it reported to the EU register, and whether a satellite check of its NOx was possible."],
+  ["near", "What's near me", "The large industrial sites around a town in Europe, and the NOx or CO2 each one reported for a year."],
   ["story", "Story", "How a satellite sees the plume of one power station, in five steps over the live globe."],
   ["leaderboard", "Leaderboard", "Every source checked so far: the reported figure, the satellite-based estimate and the gap with its interval."],
   ["method", "Method", "How a satellite image becomes an emission estimate, how it is tested and where it falls short."],
+  ["validation", "Validation", "The method tested on US power plants that measure their own stacks: every estimate against the monitors, with what failed."],
   ["data", "Data", "Every number on Orbyt Earth is in a file you can download and check."],
   ["about", "About", homeDescription],
   ["corrections", "Corrections", "What was changed on the site after it was published, and how to report an error."],
