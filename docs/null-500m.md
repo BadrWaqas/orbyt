@@ -1,6 +1,13 @@
-# Finishing the null test at 500 m (M4.5, PLAN.md 4.9 V3)
+# The null test at 500 m (M4.5, PLAN.md 4.9 V3)
 
-Status on 23 December 2026: **no 500 m result exists.** The published 0 of 20 false positives is a 100 m result. The 500 m run started on 23 November and stopped with 7 of 12 wind files on disk. This page is the shortest way to finish it.
+**Finished in December 2026: 20 of 20 sites ran, 0 passed every gate. PASS** by the criteria below, which were fixed on 23 December before any result. The report is `docs/validation/null_test_500m.md`.
+
+- The 95% upper bound of the false positive rate is about 14%, the same as at 100 m. The rate is not shown to be zero.
+- One near miss: ph-null-09 Appenzell fails only `lifetime_out_of_range`, with a fit of 35,800 t from 49 days. At 100 m no site failed fewer than two gates.
+- Rejected fits reach 44,900 t (Newport). The gates reject these places, not the size of the number.
+- Nothing was changed because of the result.
+
+The rest of this page is the plan the run followed, kept as it was written on 23 December, when 7 of the 12 wind files were on disk. "Missing" and "not tested" below mean on that day.
 
 ## The sequence
 

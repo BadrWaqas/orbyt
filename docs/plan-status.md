@@ -47,7 +47,7 @@ Every task of PLAN.md section 6 checked against the code and the published data,
 | M4.2 Validation plants | Done | `validation_plants.json`, 33 sites. Chosen from the monitors, not the catalogue |
 | M4.3 Comparisons | Done | `validate.py`, 66 estimates at two wind levels |
 | M4.4 Interpretation, METHODS | Done | `METHODS.md` 5 to 8, 500 m wind, c kept, `u_sys` 0.40 |
-| M4.5 Null test | Partly | 0 of 20 pass, but at 100 m. The published method uses 500 m and the test has not been repeated there |
+| M4.5 Null test | Done | 0 of 20 pass at 500 m, the wind the site uses, as at 100 m. The 95% upper bound of the false positive rate stays 14%, with one near miss (Appenzell) (`docs/validation/null_test_500m.md`) |
 | M4.6 /validation page | Done | Was missing: no route, no `validation.json`. Added now: `ValidationBody.tsx`, `ValidationScatter.tsx`, `validation_export.py` |
 | M5.1 Candidates | Done | `candidates.py`, `eu_set.py`, `eu_subjects.json` (15) |
 | M5.2 Batch and rolling windows | Done | `eu_run.py`, `windows.py`, 39 to 41 windows in each detail file |

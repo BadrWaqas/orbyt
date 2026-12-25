@@ -31,7 +31,6 @@ So this is mostly a method, a test of the method, and an honest list of places w
 
 Still to do:
 
-- Repeat the empty-site test with the wind level the method now uses.
 - Test more US plants above 6,000 t a year, to pin down the uncertainty.
 - Try the site on a real mid-range phone. So far it has only been measured on a simulated one, where flights ran below the 50 frames a second I was aiming for ([docs/perf/m7.5.md](docs/perf/m7.5.md)).
 - Automate the pipeline. I run it by hand on my laptop.
@@ -123,7 +122,7 @@ What to keep in mind:
 - Seven points is a small sample. The scatter over the calendar year is 0.41, but seven points only show that it is below about 0.8 (one-sided 95% bound). The 40% systematic uncertainty used for verdicts rests on this.
 - Against the monitors alone, all 7 together miss the targets I set (bias within 20%, correlation above 0.7): the bias is +26% and the correlation is 0.13. One site causes most of that. It has refineries and chemical plants nearby that the monitors do not cover, and its estimate is 4.7 times the monitors. The 6 estimates from the well isolated sites do meet both targets (+6%, 0.83).
 - The wind level (500 m) was chosen with these same US sites. They are not an independent test of that choice.
-- At 20 places with no large source, 0 passed every check. That test used the older 100 m wind and has not been repeated.
+- At 20 places with no large source, 0 passed every check, with the wind level the method uses now and with the older one. That still allows a false alarm rate of up to about 14% (95% bound). One place failed only one check, and the rejected numbers go up to 44,900 t, so the checks matter.
 - Europe has only 2 verdicts, so it says almost nothing about how the method does there. The US plants have tall stacks, and a low stack on a coast may behave differently.
 
 Every estimate, passed or failed, is in [docs/validation](docs/validation/validation_summary.md).

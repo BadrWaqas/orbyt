@@ -75,6 +75,12 @@ export function MethodBody() {
         under 4,000 tonnes a year, and only one passed between 4,000 and 6,000. Sources below that stay on the site
         and are labelled &quot;below reliable detection&quot;.
       </p>
+      <p>
+        We also ran the method at 20 places with no large source on record, for 2024. None passed every
+        check. That does not prove the false alarm rate is zero: with 20 places it could be as high as
+        about 14%. One place failed only a single check, and some of the rejected numbers were large, so
+        an estimate is only worth reading once it has passed them all.
+      </p>
 
       <h2>What this cannot do</h2>
       <ul>

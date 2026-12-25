@@ -402,7 +402,7 @@ Published with the unchanged `compare`, `us_public` and `publish`, and the share
 
 Fixed on the way: `compare` kept the satellite part of a detail file (`observed`, `profile`, `days`, `evidence`) from an earlier run when the headline no longer passed, so Melilla's file still held its 100 m curve and images. A detail file now loses those keys whenever its headline does not pass every gate (`compare.SATELLITE_KEYS`, test in `test_compare.py`). Plume images and share cards that no published file refers to any more were deleted (Martin Lake 2024, Thomas Hill 2023, Melilla 2023, and the cards `ph-us-1379-2024` and `ph-us-2168-2023`).
 
-Still open: the null test at 500 m (previous entry).
+Still open then: the null test at 500 m (previous entry). It ran in December, see 2026-12-25.
 
 ## 2026-11-23, M7.5 Performance pass
 
@@ -429,3 +429,11 @@ Still open: the null test at 500 m (previous entry).
 ## 2026-12-25, Leftovers: wording of chained clusters
 
 A cluster is chained, so "within 20 km" was not true for Maritsa East 2, Dan F, Martin Lake and Shawnee (audit-pipeline.md, finding 2, which only looked at Europe). The panel, the site page, the PDF report, the method page and METHODS.md now say that each member is within 20 km of another in the group. No figure changed. Whether to cut the group at 20 km instead is in `owner-decisions.md`.
+
+## 2026-12-25, M4.5: the null test at 500 m passes
+
+- Result, by the criteria of 23 December (`null_report.CRITERIA`): PASS. 20 of 20 sites have a complete estimate and none passes every gate. The 0 of 20 is now a result of the method the site uses, and no longer of the 100 m wind only.
+- Limits: 0 of 20 leaves a 95% upper bound of about 14% on the false positive rate, as before. Rejected fits reach 44,900 t (Newport), and five are above 25,000 t, so an empty place can give a large number and only the gates stop it.
+- Near miss: ph-null-09 Appenzell fails only `lifetime_out_of_range` (35,800 t, 49 days). At 100 m it failed three gates and every site at least two. One site is no basis for touching a gate.
+- `city_far`: sites in a city's shadow failed 2.9 gates on average and far sites 3.5. None passed, so this still does not settle the 500,000 rule.
+- No gate, constant, site or wind level changed.

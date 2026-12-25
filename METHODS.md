@@ -101,7 +101,7 @@ Results at both wind levels (full tables, including the estimate-by-estimate com
 
 Against the PLAN.md 4.9 pass marks, 500 m wind: the bias (ratio of sums) is inside 20% for tier 1 against the monitors (+6%, V1) and for both tiers against the whole footprint (-3%, V1f). Both tiers against the monitors alone miss the mark (+26%, V1), because of R S Nelson, where refineries and chemical plants add NOx the monitors do not see. The correlation is 0.83 for tier 1 against V1 and 0.66 for both tiers against V1f, against 0.47 and 0.63 at 100 m. With 6 or 7 points whose references span less than a factor of 3, a correlation mostly measures noise, so the log scatter is the number to quote, and it is the same at both levels.
 
-The estimates that fail a gate spread more at 500 m (tier 1 scatter 0.65 to 0.86). The gates remove them, which is what they are for, but it is also a reason to repeat the null test at 500 m (section 9).
+The estimates that fail a gate spread more at 500 m (tier 1 scatter 0.65 to 0.86). The gates remove them, which is what they are for, and at 500 m the null test still finds no false positive (below).
 
 Why only 7 of 66 pass (the same at both levels):
 
@@ -114,7 +114,12 @@ Why tier 2 reads about 3 times its monitors (worked out with the 100 m wind; at 
 - Industry inside the footprint, confirmed with the NEI. R S Nelson has 12,600 t of NOx from refineries and chemical plants within 20 km (5.8 times its monitors) and Sabine has 10,300 t (Port Arthur and Beaumont refineries, 3.7 times). Against the whole footprint, R S Nelson 2023 (which passes every gate) goes from 4.1 to 0.69. Midland (tier 1) is flagged too: the NEI lists the Midland Cogeneration Venture at 6,800 short tons, 2,900 t above what CEMS reports for it. W A Parish has almost nothing unmonitored inside 20 km, so its excess comes from Houston, downwind, and not from industry in the footprint.
 - Downwind sources, as above. Footprints that fail the hotspot check, alone or with `city_far`, read 2.3 to 2.6 times their whole footprint (geometric mean). The one footprint that fails only `city_far` (J H Campbell, 2 estimates) reads 1.6 times. So the hotspot check is needed, which the null test (M4.5) could not show. `city_far` on its own rests on one footprint and stays provisional. Neither threshold was varied.
 
-Null test (M4.5, V3), 100 m wind: 0 of 20 empty sites pass every gate. Not yet repeated at 500 m.
+Null test (M4.5, V3): the same pipeline at 20 places with no listed source of 500 t or more within 60 km, for 2024. With the 500 m wind the site uses, 0 of 20 pass every gate (run in December 2026, `docs/validation/null_test_500m.md`), the same as with the 100 m wind (`docs/validation/null_test.md`). By the criteria written before the 500 m run this is a pass. What it does and does not show:
+
+- With 0 of 20, the 95% upper bound of the false positive rate is about 14%. A rate of one in ten, for example, is not ruled out.
+- The numbers at empty places are not small. The rejected 500 m fits run up to 44,900 t a year (Newport, Rhode Island), and five are above 25,000 t. Only the gates keep them off the site.
+- One place came close. Appenzell in Switzerland failed only `lifetime_out_of_range` at 500 m, with a fit of 35,800 t from 49 days. At 100 m it failed three gates, and no site failed fewer than two.
+- 20 places cannot show that 500 m is as safe as 100 m, and the places were not checked for sources the registers do not list. No gate or constant was changed because of the result.
 
 ## 8. Wind level
 
@@ -140,7 +145,7 @@ The European subjects got the same 500 m wind from July 2022 to October 2026: on
 - One average air mass correction instead of a per-pixel one. It is the largest simplification, and it cannot be told apart from a wind-speed error with stack monitors.
 - Wind from a 28 km reanalysis grid at a single level, about 500 m above ground. The level is a calibration choice with c (section 8), not a measured plume height.
 - The level was chosen on US power plants, all with tall stacks. A low stack on a coast may follow a lower, sea-breeze wind. Melilla (section 10) is the case: its estimate fell to about 0.6 times the 100 m one while its wind barely changed.
-- The null test (V3) ran with the 100 m wind and has not been repeated at 500 m. The wind files it needs are not complete ([docs/null-500m.md](docs/null-500m.md)). All 10 European sites sit inside the Europe box, but the box stops at 850 hPa and the two Alpine sites lie higher than that. Of the 10 US sites, 4 sit inside the US box (Big Spring, Faribault, Marion, Brunswick) and 6 outside it (Kanab, Superior, Walla Walla, Mendocino, Plattsburgh, Newport). At Aosta (target 712 to 745 hPa) the 500 m wind will be coarser than elsewhere: ERA5 has no 725 hPa level, so it is interpolated between 750 and 700 hPa, a step of 50 hPa instead of 25.
+- The null test (V3) has 20 sites and one year, so it cannot exclude a false positive rate below about 14% (section 7). For the 500 m wind, all 10 European sites sit inside the Europe box, but the box stops at 850 hPa and the two Alpine sites lie higher than that. Of the 10 US sites, 4 sit inside the US box (Big Spring, Faribault, Marion, Brunswick) and 6 outside it (Kanab, Superior, Walla Walla, Mendocino, Plattsburgh, Newport). Those 8 have wind files of their own. At Aosta (target 712 to 745 hPa) the wind is coarser than elsewhere: ERA5 has no 725 hPa level, so it is interpolated between 750 and 700 hPa, a step of 50 hPa instead of 25.
 - Subjects under about 6,000 t/yr rarely pass the gates on real data. They stay candidates (the floor is 2,000 t) but are labelled "below reliable detection" (`candidates.reliable_min_t`, `detection` in findings.json).
 - The 13 tier 1 US plants are on the public map as test sites, with the stack monitor total as the record and both years of the comparison in the panel (PLAN.md 1.7 fallback).
 - The fan widens to 76 km, so a city or industrial area 40 to 90 km away can enter it. The isolation checks and the plume-start gate guard against this, and the US validation shows they are needed.
