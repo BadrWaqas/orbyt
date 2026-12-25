@@ -101,6 +101,13 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* A long register name often ends with the plant's own name, so it gets smaller and is not cut. */
+.sc-title-long {
+  font-size: 29px;
+  line-height: 35px;
+  -webkit-line-clamp: 5;
+}
+
 .sc-meta {
   margin-top: 10px;
   font-size: 22px;
@@ -168,6 +175,24 @@ body {
 .sc-verdict .gap-ends,
 .sc-verdict .gap-caption > span {
   display: none;
+}
+
+/* The ratio sits at the end of the verdict line, so the figures above keep their room. */
+.sc-verdict {
+  position: relative;
+}
+
+.sc-verdict .gap-caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  line-height: 26px;
+}
+
+.sc-measured .sc-title {
+  font-size: 40px;
+  line-height: 46px;
 }
 
 .sc-verdict-line {

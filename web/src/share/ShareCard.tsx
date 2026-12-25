@@ -56,10 +56,12 @@ export function ShareCard({ finding, evidence }: Props) {
     ? "The satellite check ran, and a quality check failed."
     : finding.detection && !finding.detection.reliable
       ? "Below the size where the method measures reliably."
-      : "Reported figure only.";
+      : us
+        ? "Stack monitor figure only."
+        : "Reported figure only.";
 
   return (
-    <div className="share-card" data-card-ready="false">
+    <div className={observed ? "share-card sc-measured" : "share-card"} data-card-ready="false">
       <div className="sc-art" aria-hidden="true">
         {evidence ? (
           <>
@@ -77,7 +79,7 @@ export function ShareCard({ finding, evidence }: Props) {
         <Brand label="Pollution Hunter" />
 
         <div>
-          <h1 className="sc-title">{title}</h1>
+          <h1 className={title.length > 50 ? "sc-title sc-title-long" : "sc-title"}>{title}</h1>
           <p className="sc-meta">{meta}</p>
         </div>
 
