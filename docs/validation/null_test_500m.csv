@@ -1,0 +1,21 @@
+subject_id,name,region,stratum,nearest_big_city,days_used,est_t_yr,gates_failed,n_gates_failed,passes_all_gates
+ph-null-01,"Tripoli, Greece",europe,far,Athens (130 km),157,4568.718994182588,"poor_fit,source_offset,lifetime_out_of_range,low_signal_to_noise",4,False
+ph-null-02,"Dumfries, United Kingdom",europe,far,Edinburgh (100 km),34,5293.873702811705,"too_few_days,poor_fit,source_offset,lifetime_out_of_range,low_signal_to_noise",5,False
+ph-null-03,"Nevers, France",europe,far,Lyon (185 km),66,2424.427556597186,"poor_fit,source_offset,lifetime_out_of_range,low_signal_to_noise",4,False
+ph-null-04,"Lovec, Bulgaria",europe,far,Sofia (125 km),133,1.1693143896050048e-14,"poor_fit,source_offset,lifetime_out_of_range,low_signal_to_noise",4,False
+ph-null-05,"Olbia, Italy",europe,far,Rome (270 km),181,25811.256273987077,"source_offset,lifetime_out_of_range",2,False
+ph-null-06,"Diekirch, Luxembourg",europe,shadow,Saarbrucken (91 km),61,10625.39417964125,"poor_fit,source_offset,lifetime_out_of_range,low_signal_to_noise",4,False
+ph-null-07,"Aosta, Italy",europe,shadow,Turin (79 km),109,11967.80387214683,"poor_fit,source_offset,lifetime_out_of_range",3,False
+ph-null-08,"Vila Real, Portugal",europe,shadow,Braga (64 km),140,9154.044826982697,"source_offset,low_signal_to_noise",2,False
+ph-null-09,"Appenzell, Switzerland",europe,shadow,Zurich (66 km),49,35830.2907480282,lifetime_out_of_range,1,False
+ph-null-10,"Soro, Denmark",europe,shadow,Kobenhavn (68 km),108,5103.692041531221,"poor_fit,source_offset,low_signal_to_noise",3,False
+ph-null-11,"Kanab, United States of America",us,far,Las Vegas (258 km),193,1588.9142716285548,"poor_fit,source_offset,lifetime_out_of_range,low_signal_to_noise",4,False
+ph-null-12,"Superior, United States of America",us,far,St. Paul (212 km),132,34675.84444413067,"poor_fit,low_signal_to_noise",2,False
+ph-null-13,"Big Spring, United States of America",us,far,Ft. Worth (392 km),216,27957.44267242799,"source_offset,low_signal_to_noise",2,False
+ph-null-14,"Walla Walla, United States of America",us,far,Vancouver (336 km),143,7027.191764601767,"poor_fit,source_offset,lifetime_out_of_range,low_signal_to_noise",4,False
+ph-null-15,"Mendocino, United States of America",us,far,San Francisco (209 km),184,6165.117360449219,"poor_fit,source_offset,lifetime_out_of_range,low_signal_to_noise",4,False
+ph-null-16,"Faribault, United States of America",us,shadow,St. Paul (74 km),135,17426.86708762048,"poor_fit,source_offset,low_signal_to_noise",3,False
+ph-null-17,"Marion, United States of America",us,shadow,Indianapolis (100 km),145,7692.5706143637735,"poor_fit,source_offset,lifetime_out_of_range,low_signal_to_noise",4,False
+ph-null-18,"Brunswick, United States of America",us,shadow,Jacksonville (93 km),147,10186.321926802355,"poor_fit,lifetime_out_of_range,low_signal_to_noise",3,False
+ph-null-19,"Plattsburgh, United States of America",us,shadow,Montreal (90 km),111,5261.279284345757,"poor_fit,source_offset,lifetime_out_of_range,low_signal_to_noise",4,False
+ph-null-20,"Newport, United States of America",us,shadow,Providence (38 km),158,44860.502718153184,"poor_fit,low_signal_to_noise",2,False
