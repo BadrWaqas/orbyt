@@ -1,7 +1,7 @@
 {
-  "built_at": "2026-12-23T10:02:02Z",
+  "built_at": "2026-12-25T03:44:19Z",
   "data_version": "2026-12",
-  "commit": "30b60f0",
+  "commit": "2dac05f",
   "modules": [
     {
       "id": "pollution-hunter",

@@ -437,3 +437,11 @@ A cluster is chained, so "within 20 km" was not true for Maritsa East 2, Dan F, 
 - Near miss: ph-null-09 Appenzell fails only `lifetime_out_of_range` (35,800 t, 49 days). At 100 m it failed three gates and every site at least two. One site is no basis for touching a gate.
 - `city_far`: sites in a city's shadow failed 2.9 gates on average and far sites 3.5. None passed, so this still does not settle the 500,000 rule.
 - No gate, constant, site or wind level changed.
+
+## 2026-12-25, UK and Norway sites
+
+**UK: a second register, kept apart.** Defra's UK PRTR goes to its own folder, `register-uk/`, with its own source, licence and site ids. `register/` and its rows are unchanged: the export was split into `build` and `assemble` so both registers share one set of rules, and a rerun on the v16 table gave the same files byte for byte. The XML is read and not the CSV, whose 2022 and 2023 previews hold one pollutant per site.
+
+**Norway: not added.** No single official file with site, year, value and position was found, and its CO2 page covers fossil CO2 only. Details and what to ask for are in `docs/uk-norway.md`.
+
+**Open.** The UK loader has not read a real file yet, and no page reads the new folder.
