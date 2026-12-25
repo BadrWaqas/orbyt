@@ -27,7 +27,7 @@ All screenshots were taken with a software renderer and without the vector base 
 
 **Pages.** Replaced in December by the Earth beside the pages, below.
 
-**Site links.** Check a company, Near me, Explore, Leaderboard, Method, About. Under 900 px they are behind a Menu button. Story, Validation, Data and Corrections are in the footer.
+**Site links.** Check a company, Near me, Globe, Results, How it works, About. Under 900 px they are behind a Menu button, with Method and Data. How it works, Method, Validation, Data and Corrections are in the footer.
 
 **Site.** The site page shows the plume of a checked site.
 
@@ -46,7 +46,7 @@ Before and after pictures are in `docs/screenshots/polish/`, the old screen on t
 
 ## Shared pieces
 
-In `design/index.css` under "Shared pieces": `.button-primary`, `.button-secondary`, `.field`, `.chip`, `.pair` with `.pair-record` and `.pair-instrument`, `.unit`, `.notice`, `.skeleton-block`, `.data-list`. New tokens: `--limb`, `--limb-deep`, `--edge`, `--size-display`, `--size-page`, `--size-number`, `--control-h`.
+In `design/index.css` under "Shared pieces": `.button-primary`, `.button-secondary`, `.field`, `.chip`, `.pair` with `.pair-record` and `.pair-instrument`, `.unit`, `.notice`, `.skeleton-block`. New tokens: `--limb`, `--limb-deep`, `--edge`, `--size-display`, `--size-page`, `--size-number`, `--control-h`.
 
 ## Differences from PLAN.md section 9
 

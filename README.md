@@ -30,7 +30,7 @@ As of 25 December 2026, data version 2026-12, method `ph-emg-1.2`.
 | Sites you can look up, with every year they reported | 2,660 that reported NOx or CO2 since 2022. CO2 is shown as reported and is not checked by satellite |
 | Modules live | 1 of 6. The other five are marked "soon" and have no data |
 
-The site has a search for a company or site, a page of what is near a town, a one-page PDF report for each site, the globe with monthly NO2, a leaderboard, and pages for the method, the test against US monitors, the data files and corrections.
+The site has a search for a company or site, a page of what is near a town, a one-page PDF report for each site, the globe with monthly NO2, a results page, a one-minute tour, a story about one plant on Crete, and pages for the method, the test against US monitors, the data files and corrections.
 
 So this is mostly a method, a test of the method, and an honest list of places where it does not work yet. No site has been flagged as higher or lower than reported.
 

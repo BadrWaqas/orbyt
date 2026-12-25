@@ -181,6 +181,7 @@
     right: auto;
     bottom: calc(var(--tour-h, 0px) + 12px);
     left: var(--margin-outer);
+    text-align: left;
   }
 
   main:has(> .tour) .facility-panel-scroll,

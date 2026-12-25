@@ -21,7 +21,7 @@ publish refuses a link to a finding that is not there.
 
 | File under `/data/v1/register/` | Content |
 |---|---|
-| `index.json` | 2,660 rows, about 130 KB compressed. The site loads it when the search gets focus, not before |
+| `index.json` | 2,660 rows, about 130 KB compressed. The site loads it shortly after the page, or with the first letter when the browser is set to save data |
 | `sites/<xx>.json` | 256 files by the first two characters of the id, about 13 KB at most. Full yearly series |
 
 The shape is in `core/contracts.py` (`RegisterIndex`, `RegisterDetail`). The loader is
@@ -66,8 +66,9 @@ reason, from the register and the limits in `pollution_hunter/config.yaml`:
 | `not_tested` | None of the above | 6 |
 
 The counts include the 15 sites with a published estimate or an inconclusive test, whose finding is shown
-in place of the reason. The city and NO2 map checks of `candidates.py` need data this step does not read, so
-"Not checked yet" says that they can still rule a site out.
+in place of the reason. The city and NO2 map checks of `candidates.py` need data this step does not read. A
+`not_tested` site with a 2024 figure can only have failed one of them, so its page says "Too close to other
+pollution to check".
 
 ## Search
 
