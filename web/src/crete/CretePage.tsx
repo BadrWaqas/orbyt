@@ -440,7 +440,7 @@ function CreteStory({ facts, plant, other, finding }: StoryProps) {
               <a href={LAST_UNIT_LINK} target="_blank" rel="noreferrer">
                 Local press
               </a>{" "}
-              says its last unit went off on 17 December, months after the estimates fell.
+              says its last unit went off on 17 December 2025, months after the estimates fell.
             </p>
             <p>
               The last estimate still holds {facts.monthsBefore} full months from before the cable, so the cable alone
