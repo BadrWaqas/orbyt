@@ -2,6 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useSt
 import type { KeyboardEvent } from "react";
 
 import { useFindings } from "../data/findings";
+import { useEarthScene, type EarthPoint, type EarthScene } from "../earth/scene";
 import { cityName, countryName, formatTonnes } from "../data/format";
 import type { Verdict } from "../data/types";
 import { VERDICT_LABEL } from "../panels/VerdictBlock";
@@ -13,10 +14,9 @@ import { Co2, Co2Note, Nox } from "./gas";
 import { NotFound } from "./NotFound";
 import { buildIndex, search, type MatchKind } from "./search";
 import { SiteLink } from "./SiteLink";
-import { SiteMap } from "./SiteMap";
 
-// The search page. One field, and under it what it found. The register lookup is only fetched
-// once the visitor goes to the field, so opening the page costs nothing extra.
+// The search page. One field, and under it what it found. The register lookup (130 KB) follows once
+// the page is up, or with the first letter for a visitor who has asked their browser to save data.
 
 const FIRST_SHOWN = 12;
 /** Real entries: a company name on many sites, a city, a country and one with a satellite check. */
@@ -41,6 +41,8 @@ export function CheckPage() {
   const [load, setLoad] = useState<Load>({ status: "idle" });
   const [active, setActive] = useState(-1);
   const [hovered, setHovered] = useState<string | null>(null);
+  // A finger in the field brings the keyboard up, which covers half the screen.
+  const [typing, setTyping] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [byAmount, setByAmount] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -63,7 +65,12 @@ export function CheckPage() {
   // over the page before anything has been read. A link with a search in it loads either way.
   useEffect(() => {
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) input.current?.focus();
+    // The sites on the Earth are the page's picture, so their list follows once the page is up.
+    const thrifty = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
     if (readQuery()) fetchIndex();
+    if (thrifty) return;
+    const timer = window.setTimeout(fetchIndex, 400);
+    return () => window.clearTimeout(timer);
   }, [fetchIndex]);
 
   // The address keeps the search, so it can be shared and Back returns to it.
@@ -97,6 +104,38 @@ export function CheckPage() {
   const lit = useMemo(
     () => (result && result.tokens.length > 0 ? new Set(flat.map((s) => s.id)) : null),
     [result, flat],
+  );
+
+  // Every site of the register as a point on the Earth. Together they draw Europe. The points are
+  // all one size: this is where the reports come from, and says nothing about how much. A search
+  // lights the ones it found, and the Earth comes closer to them.
+  const map = useMemo(() => {
+    if (!register) return { points: [], frame: null };
+    const points: EarthPoint[] = [];
+    const frame: EarthPoint[] = [];
+    for (const { id, lat, lon } of register.sites) {
+      if (lat === null || lon === null) continue;
+      const found = lit?.has(id) ?? false;
+      const point: EarthPoint = { id, lat, lon, kind: found ? "lit" : "site" };
+      points.push(point);
+      if (found) frame.push(point);
+    }
+    return { points, frame: frame.length > 0 ? frame : null };
+  }, [register, lit]);
+  const pointedAt = hovered ?? (active >= 0 ? (flat[active]?.id ?? null) : null);
+  useEarthScene(
+    useMemo<EarthScene>(
+      () => ({
+        layout: "map",
+        lon: 9,
+        lat: 50,
+        lights: 0.15,
+        points: map.points,
+        frame: map.frame,
+        marked: pointedAt ? (map.points.find((p) => p.id === pointedAt) ?? null) : null,
+      }),
+      [map, pointedAt],
+    ),
   );
   const placed = useMemo(() => register?.sites.filter((s) => s.lat !== null).length ?? 0, [register]);
   const limit = showAll ? flat.length : FIRST_SHOWN;
@@ -148,7 +187,7 @@ export function CheckPage() {
 
   let row = 0; // counts across the groups, so the arrow keys walk one list
   return (
-    <article className="page check-page">
+    <article className="page check-page" data-searching={searching || typing}>
       <div className="check-layout">
         <div className="check-main">
           <h1 className="check-title">Check a company</h1>
@@ -183,7 +222,11 @@ export function CheckPage() {
                 autoCapitalize="off"
                 spellCheck={false}
                 value={query}
-                onFocus={fetchIndex}
+                onFocus={() => {
+                  fetchIndex();
+                  setTyping(window.matchMedia("(pointer: coarse)").matches);
+                }}
+                onBlur={() => setTyping(false)}
                 onChange={(e) => change(e.target.value)}
                 onKeyDown={onKeyDown}
               />
@@ -351,11 +394,6 @@ export function CheckPage() {
         </div>
 
         <figure className="check-figure">
-          <SiteMap
-            sites={register?.sites ?? []}
-            lit={searching ? lit : null}
-            active={hovered ?? (active >= 0 ? (flat[active]?.id ?? null) : null)}
-          />
           {register && (
             <figcaption>
               {lit && searching
