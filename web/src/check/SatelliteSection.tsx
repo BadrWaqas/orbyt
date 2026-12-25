@@ -6,6 +6,7 @@ import { sitePath } from "../data/register";
 import type { Finding, NoCheckReason } from "../data/types";
 import { hrefFor } from "../app/route";
 import { ClusterNote } from "../panels/ValidationCheck";
+import { FigureVersion, GapCaveat } from "../panels/FindingNotes";
 import { VERDICT_LABEL, VerdictBlock, VerdictIcon } from "../panels/VerdictBlock";
 import { Nox } from "./gas";
 import { SiteLink } from "./SiteLink";
@@ -92,6 +93,8 @@ function Estimate({ finding }: { finding: Finding }) {
         The range on the bar is wider than the interval above, because it also holds the error we found
         when we tested the method against US stack monitors.
       </p>
+      <GapCaveat finding={finding} detail={detail.status === "ready" ? detail.data : null} />
+      <FigureVersion finding={finding} />
       <p>
         <SiteLink className="button-secondary" href={hrefFor("module", finding.subject.id)}>
           See the plume and the evidence
