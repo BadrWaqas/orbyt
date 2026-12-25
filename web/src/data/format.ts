@@ -77,7 +77,7 @@ export function formatRatio(value: number): string {
   return `${oneDecimal.format(value)}\u00d7`;
 }
 
-/** "1.1x reported (0.6 to 2.3)", the text beside the gap bar. */
-export function ratioText(r: { value: number; lo: number; hi: number }): string {
-  return `${formatRatio(r.value)} reported (${oneDecimal.format(r.lo)} to ${oneDecimal.format(r.hi)})`;
+/** "1.1x reported (0.6 to 2.3)", the text beside the gap bar. A US test site has monitors instead. */
+export function ratioText(r: { value: number; lo: number; hi: number }, against = "reported"): string {
+  return `${formatRatio(r.value)} ${against} (${oneDecimal.format(r.lo)} to ${oneDecimal.format(r.hi)})`;
 }

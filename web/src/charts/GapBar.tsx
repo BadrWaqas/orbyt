@@ -25,7 +25,7 @@ interface Props {
   ratio: Ratio;
   /** Compact for the leaderboard rows: no ticks, no text. */
   mini?: boolean;
-  /** A test site: the gap is shown in grey, since it carries no verdict. */
+  /** A test site, set against its stack monitors: in grey, since it carries no verdict. */
   neutral?: boolean;
 }
 
@@ -34,7 +34,8 @@ export function GapBar({ ratio, mini = false, neutral = false }: Props) {
   const lo = at(ratio.lo);
   const hi = at(ratio.hi);
   const clipped = ratio.lo < AXIS_MIN || ratio.hi > AXIS_MAX;
-  const label = `${ratioText(ratio)}. Reported is 1.0x.`;
+  const against = neutral ? "the monitors" : "reported";
+  const label = `${ratioText(ratio, against)}. ${neutral ? "The monitors are" : "Reported is"} 1.0x.`;
   return (
     <figure className={mini ? "gap-bar gap-bar-mini" : "gap-bar"} aria-label={label}>
       <div className="gap-track" role="img" aria-label={label}>
@@ -61,15 +62,15 @@ export function GapBar({ ratio, mini = false, neutral = false }: Props) {
           <div className="gap-ends" aria-hidden="true">
             <span>satellite lower</span>
             <span className="gap-reported" style={{ left: `${at(1)}%` }}>
-              reported
+              {neutral ? "monitors" : "reported"}
             </span>
             <span>satellite higher</span>
           </div>
           <figcaption className="gap-caption">
-            {ratioText(ratio)}.
+            {ratioText(ratio, against)}.
             <span className="text-text-3">
               {" "}
-              The dot is the estimate, the line its 95% interval, the shaded part 0.8 to 1.25 times reported.
+              The dot is the estimate, the line its 95% interval, the shaded part 0.8 to 1.25 times {against}.
               {clipped && " The interval runs past the ends of the bar."}
             </span>
           </figcaption>

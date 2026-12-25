@@ -41,7 +41,7 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
           {[cityName(f.subject.city), countryName(f.subject.country)].filter(Boolean).join(", ")}
         </span>
       </th>
-      <td role="cell" className="num cell-reported" data-label="Reported">
+      <td role="cell" className="num cell-reported" data-label={kind === "test" ? "Stack monitors" : "Reported"}>
         {f.claimed ? `${formatTonnes(f.claimed.value)} t` : <span className="none">None</span>}
       </td>
       <td role="cell" className="num cell-measured" data-label="Satellite estimate">
@@ -62,6 +62,7 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
             <GapBar ratio={ratio} mini neutral={kind === "test"} />
             <span className="gap-cell-text">
               {formatRatio(ratio.value)}{" "}
+              {kind === "test" && "the monitors "}
               <span className="text-text-3">
                 ({formatRatio(ratio.lo)} to {formatRatio(ratio.hi)})
               </span>
@@ -133,7 +134,7 @@ export function Leaderboard({ findings }: { findings: FindingsState }) {
       <p>
         Every source with a satellite verdict, plus the US power plants we use to test the method.
         Sorted by the lower end of the gap&apos;s interval, the most cautious reading. A source whose
-        quality checks failed is listed as inconclusive, at the bottom, with no gap claimed.
+        quality checks failed is listed as inconclusive, at the bottom, with no gap claimed. For a US plant the reported column holds what its stack monitors measured.
       </p>
       <div className="filters">
         <label>
