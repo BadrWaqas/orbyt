@@ -42,7 +42,5 @@ def test_methods_quotes_the_500m_null_result_as_published():
     largest = max(float(r["est_t_yr"]) for r in rows)
     text = METHODS.read_text(encoding="utf-8")
     assert f"up to {round(largest, -2):,.0f} t a year" in text
-    assert (
-        f"with a fit of {round(float(near[0]['est_t_yr']), -2):,.0f} t from {near[0]['days_used']} days"
-        in text
-    )
+    fit, days = round(float(near[0]["est_t_yr"]), -2), near[0]["days_used"]
+    assert f"with a fit of {fit:,.0f} t from {days} days" in text
