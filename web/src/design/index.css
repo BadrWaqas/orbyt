@@ -274,8 +274,7 @@ main[data-globe="ready"] .globe-layer {
 }
 
 @media (max-width: 389px) {
-  .facility-panel .pair-record,
-  .facility-panel .pair-instrument {
+  :is(.facility-panel, .method-figure) :is(.pair-record, .pair-instrument) {
     font-size: 40px;
   }
 }

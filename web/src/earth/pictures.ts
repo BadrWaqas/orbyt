@@ -2,6 +2,8 @@
 // globe uses (globe/style.ts, globe/daylight.ts), so the Earth beside a page is the Earth of the
 // home screen. They are read back as plain pixels, because paint.ts works without WebGL.
 
+import { request } from "../data/request";
+
 const TILE_PX = 512;
 const WINDOW_TILES = 4;
 const DAY_IMAGE = "/img/earth-day.webp";
@@ -24,7 +26,7 @@ export interface DayPicture {
 }
 
 async function loadImage(src: string): Promise<ImageBitmap> {
-  const response = await fetch(src);
+  const response = await request(src);
   if (!response.ok) throw new Error(`${src} answered ${response.status}`);
   return createImageBitmap(await response.blob());
 }

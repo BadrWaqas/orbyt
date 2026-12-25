@@ -25,11 +25,24 @@ All screenshots were taken with a software renderer and without the vector base 
 
 **Method.** Each step stands beside the data of one real check: 24 of its days, five days turned to the wind, the average, the fit and the result. The five turned days were picked because their plumes are easy to see, and the caption says so.
 
-**Pages.** They open under the edge of the Earth, drawn from the poster the home screen already loads. Stars are off where there is text. The header gets a dark ground once a page is scrolled.
+**Pages.** Replaced in December by the Earth beside the pages, below.
 
 **Site links.** Check a company, Near me, Explore, Leaderboard, Method, About. Under 900 px they are behind a Menu button. Story, Validation, Data and Corrections are in the footer.
 
-**Check, site, near me.** The site page shows the plume of a checked site. The search page keeps its own picture, every site in Europe as a point, so the Earth is off there. Those points do not glow: they are reported figures, and only measurements glow (PLAN.md 9.1).
+**Site.** The site page shows the plume of a checked site.
+
+## One Earth beside every page (December)
+
+Before and after pictures are in `docs/screenshots/polish/`, the old screen on the left.
+
+- **What it is.** `web/src/earth/` paints the same Earth as the globe (same night tiles, same day picture, same sun) on a 2D canvas. Each page turns it to the place it is about: a site page to the site, with a ring on it, validation to the United States, results to the checked sites. From one page to the next it turns, and from the home screen it moves up from where that Earth stood.
+- **What it costs.** No WebGL and no graphics card. It paints only while it turns (small, about 90,000 pixels a frame, 6 ms on the build machine) and once in full at rest, in pieces of 7 ms. It never paints while the globe is on screen. The first page loads up to about 0.6 MB of pictures the globe also uses, sharper ones for close views.
+- **Without it.** No pictures, no script chunk or a slow connection: the page stands on black. Reduced motion: it cuts from place to place.
+- **Check a company.** Every site of the register is a point at its own coordinates, all the same size. A search lights the ones it found and the Earth comes closer. City lights are turned down there, so they are not taken for sites. The register lookup (130 KB) now loads shortly after the page, unless the browser is set to save data.
+- **Text column.** All pages start at the left on one line, as the home screen and the search do.
+- **Globe.** "Explore the globe" arrives over Europe instead of the whole Earth, and stays still there. Sea and land close in are lighter. A link straight to the globe still opens with the whole Earth and the hero lines.
+- **Phone.** The day of an open facility's plume is two short lines in the header, clear of the plume. The panel gives the two numbers and the verdict before its picture.
+- **How it works.** The third card shows the averaged plume and the fourth the gap bar. The first card says to scroll on a phone, and the last card stops in place.
 
 ## Shared pieces
 

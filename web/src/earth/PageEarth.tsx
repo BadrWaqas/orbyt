@@ -19,6 +19,7 @@ const MOVING_PIXELS = 90_000; // while it turns it is painted small, then once i
 const STILL_PIXELS = 1_500_000;
 const SLICE_MS = 7; // the full picture is painted in pieces, so typing and scrolling stay smooth
 const WAIT_FOR_SHARP_MS = 1200;
+const LATEST_MS = 2500; // on a slow connection the page goes to black after this and gets its Earth later
 const WIDE_FROM_PX = 900;
 const SIDE_FROM_PX = 1180;
 export const MAP_FROM_PX = 1080;
@@ -252,6 +253,7 @@ class Engine {
       () => null,
     );
     // The whole Earth first. The sharper pictures of the place come while it turns.
+    const late = window.setTimeout(this.onReady, LATEST_MS); // the globe behind a page may not stay
     try {
       const [day, wide] = await Promise.all([loadDay(), loadNight(2, 0, 0)]);
       if (!current()) return;
@@ -259,6 +261,8 @@ class Engine {
     } catch {
       if (current()) this.onReady(); // the page stands on black without it
       return;
+    } finally {
+      window.clearTimeout(late);
     }
     this.lights = scene.lights ?? 1;
 
@@ -294,9 +298,9 @@ class Engine {
     if (next) this.pictures = next;
     await this.settle(job, scene);
     if (!next) {
-      const late = await sharp;
-      if (!late || !current()) return;
-      this.pictures = late;
+      const sharper = await sharp;
+      if (!sharper || !current()) return;
+      this.pictures = sharper;
       await this.settle(job, scene);
     }
   }
