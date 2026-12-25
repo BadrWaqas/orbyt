@@ -43,7 +43,7 @@ No banned word from rule 3 is used about any operator. The verdict labels match 
 
 ## Not fixed: outside this task's files
 
-1. **`web/scripts/make-share-pages.mjs`** writes the text under every shared link. It still says "95% interval" (make it "95% sampling interval") and "No satellite estimate yet." (make it "No satellite estimate."). The picture's alt text gives the estimate with no interval. For the 13 inconclusive sites it should say "Inconclusive: a quality check failed."
+1. **`web/scripts/make-share-pages.mjs`** writes the text under every shared link. It still says "95% interval" (make it "95% sampling interval") and "No satellite estimate yet." (make it "No satellite estimate."). The picture's alt text gives the estimate with no interval. For the 13 inconclusive sites it should say "Inconclusive: a quality check failed." **Done on 25 December** in `web/scripts/share-words.mjs`, with a test.
 2. **Share pictures.** The numbers on the card checked (Atherinolakkos) are current, but every facility picture carries the old wording. Run `npm run share:cards`, look at them, then raise `CARD_VERSION`.
 3. **`CORRECTIONS.md`** says "Nothing has been published yet". The site is live. See the first decision below.
 

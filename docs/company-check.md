@@ -98,6 +98,7 @@ The UK's last year in v16 is 2019 and Norway's is 2017, so both are outside the 
 
 ## Share pages
 
-`web/scripts/make-site-pages.mjs` writes `dist/site/<slug>.html` for each site (21 MB in total) with its
-own title and description. They use the home page's picture. The host has to serve `/site/<slug>` from
-`<slug>.html`. Without that the app shell still opens the right site.
+`web/scripts/make-site-pages.mjs` writes `dist/site/<slug>.html` for each site with its own title,
+description and picture. The picture, `dist/img/site/<id>.png`, is drawn in the same step
+([share-cards.md](share-cards.md)). The host has to serve `/site/<slug>` from `<slug>.html`. Without that the
+app shell still opens the right site, but the link shows the home picture.
