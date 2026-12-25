@@ -117,7 +117,7 @@ Why: the M3.5 result showed that the PLAN.md 4.5 rule passes Belchatow when it s
 
 Result for 2024: 839 footprints, 97 of 2,000 t or more, 8 pass all four. Without the 3 sigma floor 0 passed and 95 of 97 failed the hotspot test, which was a useless rule, so the floor is a fix to a rule that had no noise term. No threshold was moved to rescue Belchatow, which still fails (Lodz at 57 km, and a hotspot).
 
-Passing: Atherinolakkos (Crete) 7,600 t, Maritsa East 2 (Bulgaria) 5,630 t, Los Guinchos (Tenerife) 4,020, Aalborg Portland 2,665, Dan F platform 2,643, Tornio 2,353, Thira 2,250, Eemshaven 2,020. Most are islands or weak-signal sites. Own enhancement is 4 to 12 micromol/m2 against a map noise of 1 to 5, and only Atherinolakkos and Los Guinchos are visible on the 0.1 degree map (`own_detectable`).
+Passing: Atherinolakkos (Crete) 7,600 t, Maritsa East 2 (Bulgaria) 5,630 t, Los Guinchos (La Palma) 4,020, Aalborg Portland 2,665, Dan F platform 2,643, Tornio 2,353, Thira 2,250, Eemshaven 2,020. Most are islands or weak-signal sites. Own enhancement is 4 to 12 micromol/m2 against a map noise of 1 to 5, and only Atherinolakkos and Los Guinchos are visible on the 0.1 degree map (`own_detectable`).
 
 Checked with the real pipeline (extract, ERA5 100 m wind, observe), nothing tuned:
 
