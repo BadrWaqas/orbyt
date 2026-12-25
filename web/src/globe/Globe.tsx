@@ -36,6 +36,7 @@ const SPIN_DEG_PER_S = 2; // PLAN.md 9.6
 const GLOBE_FILL = 0.72; // share of the shorter viewport side the globe should cover
 const GLOBE_TOP_MARGIN_PX = 24; // on a short window the globe shrinks to keep this much above it
 const PHONE_MAX_WIDTH_PX = 768; // below Tailwind's md breakpoint
+const GLOBE_FILL_PHONE = 0.96; // a phone has height to spare
 const START: [number, number] = [14, 28]; // Europe and Africa facing the viewer
 
 // The intro (PLAN.md 9.7) opens a little further out and a little to the east, and drifts in
@@ -105,9 +106,22 @@ function openingView(el: HTMLElement): View {
   const w = el.clientWidth;
   const h = el.clientHeight;
   const hero = heroHeightPx(w, h);
-  const diameter = Math.min(GLOBE_FILL * Math.min(w, h), h - hero - GLOBE_TOP_MARGIN_PX);
+  const fill = w < PHONE_MAX_WIDTH_PX ? GLOBE_FILL_PHONE : GLOBE_FILL;
+  const diameter = Math.min(fill * Math.min(w, h), h - hero - GLOBE_TOP_MARGIN_PX);
   // Bottom padding lifts the globe's centre, so it clears the hero text.
   return { zoom: zoomForDiameter(diameter), padding: { ...NO_PADDING, bottom: hero } };
+}
+
+// "Explore the globe" arrives over Europe, where nearly all the sites are, close enough to tell
+// their circles apart. The zoom is for a window of 1170 px and follows the window from there.
+const EUROPE: [number, number] = [11, 48];
+const EUROPE_ZOOM = 3.3;
+const EUROPE_ZOOM_MIN = 2.25; // a phone gives up the edges of Europe for circles a finger can tell apart
+const EUROPE_WINDOW_PX = 1170;
+
+function europeZoom(el: HTMLElement): number {
+  const across = Math.min(el.clientWidth, 1.3 * el.clientHeight);
+  return Math.max(EUROPE_ZOOM_MIN, EUROPE_ZOOM + Math.log2(across / EUROPE_WINDOW_PX));
 }
 
 /** The home view: the whole Earth, at the size and place app/layout.ts gives it. */
@@ -478,10 +492,10 @@ export function Globe({
     map.on("zoom", noteExplore);
 
     /** Ease the camera to one of the two views, and take up the slow turn again on arrival. */
-    const moveTo = (view: View, lng: number, ms: number) => {
+    const moveTo = (view: View, lng: number, ms: number, lat = START[1]) => {
       const token = ++moveToken;
       spinning = false; // before the move starts: stopping the old one must not restart the spin
-      const camera = { center: [lng, START[1]] as [number, number], ...view, pitch: 0, bearing: 0 };
+      const camera = { center: [lng, lat] as [number, number], ...view, pitch: 0, bearing: 0 };
       if (reducedMotion) {
         map.jumpTo(camera);
         return;
@@ -516,13 +530,14 @@ export function Globe({
       opening = openingView(el);
       setInteractive(chapterRef.current === null);
       const lng = map.getCenter().lng;
-      const turn = turnDeg(lng, START[0]);
+      const turn = turnDeg(lng, EUROPE[0]);
       // Into the story, or straight to a facility from another page: the camera is already on its
       // way there, and a dive to the opening view would call it back.
       if (chapterRef.current || selectedRef.current) return;
-      touched = false;
+      touched = true; // it holds still there: Europe is what there is to look at
       // The further the Earth has to turn to bring Europe round, the longer the dive.
-      moveTo(opening, lng + turn, DIVE_MS + DIVE_TURN_MS * (Math.abs(turn) / 180));
+      const view = { zoom: Math.max(opening.zoom, europeZoom(el)), padding: NO_PADDING };
+      moveTo(view, lng + turn, DIVE_MS + DIVE_TURN_MS * (Math.abs(turn) / 180), EUROPE[1]);
     };
 
     enterRef.current = (next) => {
