@@ -1,4 +1,4 @@
-import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
+import type { ExpressionSpecification, Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
 
 // The night-side Earth close in (PLAN.md 9.2). Ocean and land are a step bluer and lighter than the
 // --earth-* tokens, which the panel's plume frames are laid over, so they carry on from the picture
@@ -29,6 +29,15 @@ const EARTH_FADE_FROM_ZOOM = 5;
 const EARTH_FADE_TO_ZOOM = 7.5;
 const COAST_FROM_ZOOM = 3.5;
 const COAST_TO_ZOOM = 5;
+
+/**
+ * Once the picture of the Earth is there, it covers the plain land colour completely until it
+ * starts to fade. So the land is not drawn under it: one layer less over the whole globe.
+ */
+export function hideLandUnderEarth(map: MapLibreMap): void {
+  if (!map.isSourceLoaded("earth")) return; // no picture, the land stays
+  map.setLayerZoomRange("land", EARTH_FADE_FROM_ZOOM, 24);
+}
 
 export const nightStyle: StyleSpecification = {
   version: 8,

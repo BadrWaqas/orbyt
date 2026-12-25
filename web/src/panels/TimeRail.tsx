@@ -34,9 +34,10 @@ function firstHasRoom(all: string[]): boolean {
 }
 
 /** The layer manifest, once it has arrived. Null before that, and for good if there is none. */
-export function useNo2Layers(): No2Layers | null {
+export function useNo2Layers(wanted: boolean): No2Layers | null {
   const [layers, setLayers] = useState<No2Layers | null>(null);
   useEffect(() => {
+    if (!wanted) return;
     let gone = false;
     loadNo2Layers().then(
       (loaded) => {
@@ -47,7 +48,7 @@ export function useNo2Layers(): No2Layers | null {
     return () => {
       gone = true;
     };
-  }, []);
+  }, [wanted]);
   return layers;
 }
 

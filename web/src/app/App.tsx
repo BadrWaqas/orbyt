@@ -131,13 +131,19 @@ export function App() {
   if (view !== "home" && !hasLeftHome) setHasLeftHome(true);
   const entry = useRef(view).current; // the view this page load opened on
 
+  // The map is only fetched once a view needs it. From then on the one instance lives for the
+  // whole session (PLAN.md 2.7), and every view drives the same camera.
+  const [globeWanted, setGlobeWanted] = useState(onGlobe);
+  if (onGlobe && !globeWanted) setGlobeWanted(true);
+
   const [no2Visible, setNo2Visible] = useState(false);
   const showLegend = useCallback(() => setNo2Visible(true), []);
   // The NO2 layers the pipeline published: the annual mean and the months for the time rail.
-  const no2Layers = useNo2Layers();
+  const no2Layers = useNo2Layers(globeWanted);
   const months = useMemo(() => no2Layers?.monthly?.periods ?? [], [no2Layers]);
 
-  const findings = useFindings();
+  // The pages that need the findings ask for them by themselves. The leaderboard is given them.
+  const findings = useFindings(globeWanted || view === "leaderboard");
   const list = findings.status === "ready" ? findings.data.findings : null;
   const showcaseId = findings.status === "ready" ? (findings.data.showcase ?? null) : null;
 
@@ -196,11 +202,6 @@ export function App() {
     setUnknownFacility(!selected);
     if (!selected) select(null);
   }, [list, selectedId, selected, select, inStory]);
-
-  // The map is only fetched once a view needs it. From then on the one instance lives for the
-  // whole session (PLAN.md 2.7), and every view drives the same camera.
-  const [globeWanted, setGlobeWanted] = useState(onGlobe);
-  if (onGlobe && !globeWanted) setGlobeWanted(true);
 
   // The live map cross-fades in when it has drawn its first complete frame.
   const [globeReady, setGlobeReady] = useState(false);

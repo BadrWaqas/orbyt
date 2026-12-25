@@ -189,6 +189,19 @@ main[data-globe="ready"] .globe-layer {
   }
 }
 
+/* A device that could not keep up (globe/quality.ts): the glass over the moving map is not
+   blurred again for every frame. */
+:root[data-quality="2"] .glass {
+  background: var(--panel-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* There the drift rests too, so the legend does not speak of it. */
+:root[data-quality="2"] .drift-note {
+  display: none;
+}
+
 /* ==========================================================================================
    Shared pieces. Any page can use these: they carry no layout of their own.
 
@@ -1725,6 +1738,11 @@ main:not([data-view="home"]) .home-planned {
 
   .orbit-satellite {
     animation: orbit 32s linear infinite;
+  }
+
+  /* Out of sight away from the home screen, but the browser would go on moving it. */
+  main:not([data-view="home"]) .orbit-satellite {
+    animation-play-state: paused;
   }
 
   .page {

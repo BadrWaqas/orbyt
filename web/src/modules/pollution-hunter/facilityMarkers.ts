@@ -96,8 +96,11 @@ function haloOpacity(): ExpressionSpecification {
 function toGeoJson(findings: Finding[]): FeatureCollection<Point> {
   return {
     type: "FeatureCollection",
+    // Largest first, so small markers sit on top of big ones. The order of the list does this, and
+    // not a circle-sort-key: with one, MapLibre draws every marker in a draw call of its own.
     features: findings
       .filter((f) => f.claimed)
+      .sort((a, b) => b.claimed!.value - a.claimed!.value)
       .map((f) => ({
         type: "Feature",
         geometry: { type: "Point", coordinates: [f.subject.lon, f.subject.lat] },
@@ -162,7 +165,6 @@ export function addFacilityMarkers(
       id: LAYER_ID,
       type: "circle",
       source: SOURCE_ID,
-      layout: { "circle-sort-key": ["-", ["get", "tonnes"]] }, // small markers sit on top of big ones
       paint: {
         "circle-radius": byZoom(["*", ORBIT_SCALE, ["get", "r"]], ["get", "r"]),
         "circle-color": dotToRing(["case", isMeasured, AMBER, LEDGER], ["case", isSelected, LEDGER, GLASS]),
