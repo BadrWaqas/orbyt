@@ -118,7 +118,7 @@ export function FacilityPanel({ finding, lastYear, onClose }: Props) {
     >
       <SheetHandle sheet={panel} snap={snap} onSnap={setSnap} />
       <div ref={scroller} className="facility-panel-scroll" data-more={more}>
-        <div>
+        <div className="panel-body">
           <PanelBody key={shown.id} finding={shown} lastYear={lastYear} onClose={onClose} />
         </div>
       </div>
@@ -172,7 +172,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
 
   return (
     <>
-      <header className="flex items-start gap-2">
+      <header className="panel-first flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <h2 className="panel-title [overflow-wrap:anywhere]">{title}</h2>
           {/* The register's own name, in full, wherever the title is a short one. */}
@@ -200,7 +200,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
           detail.status === "loading" && <div className="plume-hero plume-hero-wait skeleton-block" />
         ))}
 
-      <div className="pair mt-5">
+      <div className="panel-first pair mt-5">
         <div className="min-w-0">
           <p className="label">{us ? "Stack monitors" : "Reported"}</p>
           {claimed ? (
@@ -245,9 +245,9 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
           )}
         </div>
       </div>
-      {period.note && <p className="record-source mt-2">{period.note}</p>}
+      {period.note && <p className="panel-first record-source mt-2">{period.note}</p>}
       {!us && !observed && (
-        <p className="mt-4 text-[14px] leading-5 text-text-2">
+        <p className="panel-first mt-4 text-[14px] leading-5 text-text-2">
           <SiteLink className="page-link" href={sitePath({ id: subject.id.replace("ph-eu-", ""), name: subject.name })}>
             Why there is no estimate, and its CO<sub>2</sub>
           </SiteLink>

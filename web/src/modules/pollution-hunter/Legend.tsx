@@ -98,12 +98,15 @@ function SiteDay({ site }: { site: SiteDays }) {
     // The date changes several times a second, so it is kept from screen readers. The flipbook
     // in the panel says the same thing in a form they can step through.
     <div className="border-hairline lg:mt-3 lg:border-t lg:pt-3" aria-hidden="true">
-      <p className="text-[12px] leading-4 text-text-2">Around the open facility, one clear day at a time</p>
-      <p className="mt-1 text-[14px] leading-5 text-no2 [font-variant-numeric:tabular-nums]">{formatDay(day.date)}</p>
+      <p className="hidden text-[12px] leading-4 text-text-2 lg:block">Around the open facility, one clear day at a time</p>
+      <p className="legend-day text-[14px] leading-5 text-no2 lg:mt-1 [font-variant-numeric:tabular-nums]">{formatDay(day.date)}</p>
       <p className="mt-1 hidden text-[12px] leading-4 text-text-3 lg:block">
         NO<sub>2</sub> above background. Brightest at {site.fullScale} µmol/m² or more.
       </p>
-      <p className="mt-1 text-[12px] leading-4 text-text-3 motion-reduce:hidden">
+      <p className="text-[12px] leading-4 text-text-2 lg:hidden">
+        NO<sub>2</sub> that day<span className="motion-reduce:hidden">, drift illustrative</span>
+      </p>
+      <p className="mt-1 hidden text-[12px] leading-4 text-text-3 motion-reduce:!hidden lg:block">
         One picture a day. The drift between them is illustrative and follows that day's wind.
       </p>
     </div>

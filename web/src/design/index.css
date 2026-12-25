@@ -1623,8 +1623,19 @@ main[data-view="home"] .home[data-kind="stack"] .home-flow {
 /* On a small window the legend is a strip under the header, the colours beside the circles, so
    it stays off the globe. With a facility open only the day's name is left of it. */
 @media (max-width: 1023px) {
+  /* An open facility has its plume here, so its day is one short line that covers none of it: on
+     a phone in the header, where the links are put away, beside a side panel at the lower left. */
   .legend[data-site="true"] {
-    width: 188px;
+    top: auto;
+    bottom: 48px;
+    left: var(--margin-outer);
+    right: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    text-shadow: 0 0 6px #000, 0 0 2px #000;
   }
 
   .legend[data-site="false"] {
@@ -1648,6 +1659,33 @@ main[data-view="home"] .home[data-kind="stack"] .home-flow {
   main[data-panel="open"] .legend {
     left: var(--margin-outer);
     right: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .legend[data-site="true"] {
+    top: calc(max(var(--margin-outer), env(safe-area-inset-top)) - 6px);
+    bottom: auto;
+    left: auto;
+    right: var(--margin-outer);
+    text-align: right;
+  }
+
+  /* The two numbers and the verdict come first on a sheet that is half a screen high. The map
+     above it shows the plume already, so the panel's own picture of it follows after them. */
+  .panel-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-body > .panel-first {
+    order: -2;
+  }
+
+  .panel-body > .panel-verdict {
+    order: -1;
+    margin-top: 16px;
+    padding-top: 12px;
   }
 }
 
@@ -2875,7 +2913,7 @@ main:not([data-view="home"]) .home-planned {
 
 .story-column {
   margin: 0;
-  padding: 0 var(--margin-outer) 40dvh;
+  padding: 0 var(--margin-outer);
   list-style: none;
 }
 
@@ -2960,6 +2998,11 @@ main:not([data-view="home"]) .home-planned {
   margin-top: 20px;
 }
 
+.story-actions .text-button {
+  margin-right: 12px;
+  padding: 0;
+}
+
 .story-hint {
   position: absolute;
   left: 50%;
@@ -2976,7 +3019,6 @@ main:not([data-view="home"]) .home-planned {
 @media (min-width: 768px) {
   .story-column {
     width: 440px;
-    padding-bottom: 50dvh;
   }
 
   .story-chapter {
@@ -3033,6 +3075,10 @@ main:not([data-view="home"]) .home-planned {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .story-next svg {
+    animation: story-next 900ms ease-in-out 4 alternate; /* twice, then it rests */
+  }
+
   .story-card {
     transition:
       opacity 400ms ease,
@@ -3045,6 +3091,12 @@ main:not([data-view="home"]) .home-planned {
   }
 }
 
+@keyframes story-next {
+  to {
+    translate: 0 4px;
+  }
+}
+
 @keyframes story-hint {
   to {
     translate: -50% 4px;
@@ -3054,6 +3106,59 @@ main:not([data-view="home"]) .home-planned {
 /* Through the story the globe is the chapters': the pointer goes to the text, not the map. */
 main[data-view="story"] .maplibregl-canvas-container {
   cursor: default;
+}
+
+/* The plume of the third chapter runs to the edges of its card, as in the panel. */
+.story-card {
+  --panel-pad: 20px;
+}
+
+@media (min-width: 768px) {
+  .story-card {
+    --panel-pad: 24px;
+  }
+}
+
+.story-card .plume-hero {
+  margin-top: 14px;
+}
+
+.story-card .plume-hero-frame {
+  height: 132px;
+}
+
+/* The card says what the bar shows in its own words. */
+.story-pair .gap-caption {
+  display: none;
+}
+
+/* On a phone the first card says that there is more: a wide window has the hint on the globe. */
+.story-next {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .story-next {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hairline);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .story-next path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 }
 
 /* The number pair inside the fourth chapter's card: the record on the left, the instrument on
