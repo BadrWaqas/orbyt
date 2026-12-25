@@ -252,7 +252,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
       <VerdictBlock finding={finding} />
       <GapCaveat finding={finding} detail={ready} />
       {finding.cluster && <ClusterNote cluster={finding.cluster} />}
-      <MethodDrawer finding={finding} />
+      <MethodDrawer finding={finding} detail={ready} />
       {finding.detection && <DetectionNote detection={finding.detection} cluster={finding.cluster} />}
 
       {us && detail.status === "ready" && detail.data.id === finding.id && detail.data.validation && (

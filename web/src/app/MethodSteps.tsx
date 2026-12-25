@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 
+import { DayFrame } from "../charts/DayFrame";
 import { GapBar } from "../charts/GapBar";
 import { PlumeImage } from "../charts/PlumeImage";
 import { PlumeProfileChart } from "../charts/PlumeProfile";
 import { CLEAR_DAYS } from "../data/clearDays";
 import { useFindingDetail, useFindings } from "../data/findings";
 import { formatDay, formatTonnes } from "../data/format";
-import type { DayRow, FlipbookSheet } from "../data/types";
+import { spread } from "../data/methodDiagram";
+import type { DayRow } from "../data/types";
 import { VERDICT_LABEL, VerdictIcon, verdictColour } from "../panels/VerdictBlock";
 import { Chem } from "./Chem";
 import { METHOD_STEPS } from "./methodText";
@@ -15,33 +17,6 @@ import { METHOD_STEPS } from "./methodText";
 // story facility. Nothing here is drawn for the page. Without the data the words stand alone.
 
 const DAYS_IN_GRID = 24;
-
-interface FrameProps {
-  src: string;
-  sheet: FlipbookSheet;
-  day: DayRow;
-  /** Turn the picture so the wind blows to the right. */
-  turned?: boolean;
-}
-
-/** One day around the source, north up, from the flipbook's sheet. */
-function Frame({ src, sheet, day, turned = false }: FrameProps) {
-  const at = day.frame as number;
-  const share = (i: number, n: number) => (n > 1 ? (i / (n - 1)) * 100 : 0);
-  // The wind blows toward the bearing opposite the one it comes from. East is 90.
-  const turn = 90 - ((day.wind_dir_deg + 180) % 360);
-  return (
-    <span
-      className="day-frame"
-      style={{
-        backgroundImage: `url(${src})`,
-        backgroundSize: `${sheet.columns * 100}% ${sheet.rows * 100}%`,
-        backgroundPosition: `${share(at % sheet.columns, sheet.columns)}% ${share(Math.floor(at / sheet.columns), sheet.rows)}%`,
-        rotate: turned ? `${turn}deg` : undefined,
-      }}
-    />
-  );
-}
 
 export function MethodSteps() {
   const findings = useFindings();
@@ -57,8 +32,7 @@ export function MethodSteps() {
   const figures: ReactNode[] = [];
   if (finding && observed && evidence && profile && days) {
     const withFrame = days.filter((d) => d.frame !== null && d.frame !== undefined);
-    const every = withFrame.length / DAYS_IN_GRID;
-    const grid = Array.from({ length: Math.min(DAYS_IN_GRID, withFrame.length) }, (_, i) => withFrame[Math.floor(i * every)]);
+    const grid = spread(withFrame, DAYS_IN_GRID);
     const picked = CLEAR_DAYS.map((date) => withFrame.find((d) => d.date === date)).filter((d): d is DayRow => !!d);
     const sheet = { src: evidence.flipbook, sheet: evidence.flipbook_sheet };
     const year = finding.period.label;
@@ -66,7 +40,7 @@ export function MethodSteps() {
       <figure>
         <div className="day-grid" role="img" aria-label={`${grid.length} daily satellite pictures of the area around the power station. A plume shows on some of them.`}>
           {grid.map((d) => (
-            <Frame key={d.date} {...sheet} day={d} />
+            <DayFrame key={d.date} {...sheet} day={d} />
           ))}
         </div>
         <figcaption>
@@ -81,11 +55,11 @@ export function MethodSteps() {
           <div className="day-turns" role="img" aria-label="Five days as the satellite saw them, with plumes pointing different ways, and the same five turned so every plume points right.">
             <span className="axis-text">As seen</span>
             {picked.map((d) => (
-              <Frame key={d.date} {...sheet} day={d} />
+              <DayFrame key={d.date} {...sheet} day={d} />
             ))}
             <span className="axis-text">Turned</span>
             {picked.map((d) => (
-              <Frame key={d.date} {...sheet} day={d} turned />
+              <DayFrame key={d.date} {...sheet} day={d} turned />
             ))}
           </div>
           <figcaption>

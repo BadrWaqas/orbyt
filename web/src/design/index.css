@@ -2326,6 +2326,94 @@ main:not([data-view="home"]) .home-planned {
   color: var(--ledger);
 }
 
+/* The small diagrams under each step, from the facility's own data (panels/MethodDiagrams.tsx). */
+.method-diagram {
+  display: block;
+  margin: 10px 0 18px;
+}
+
+.method-note {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+}
+
+.method-days {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+}
+
+.method-winds {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.method-stack {
+  display: block;
+  width: 100%;
+  height: 84px;
+  object-fit: cover;
+  border-radius: var(--radius-chip);
+}
+
+.method-curve {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.method-range {
+  position: relative;
+  display: block;
+  height: 28px;
+  border-left: 1px solid var(--text-3);
+}
+
+.method-range::before {
+  content: "";
+  position: absolute;
+  inset: 13px 0 auto;
+  height: 1px;
+  background: var(--hairline);
+}
+
+.method-range > span {
+  position: absolute;
+  top: 14px;
+  translate: 0 -50%;
+}
+
+.method-range-full {
+  height: 2px;
+  background: var(--hue-no2-mark);
+}
+
+.method-range-sampling {
+  height: 8px;
+  border-radius: 2px;
+  background: var(--hue-no2-mark);
+}
+
+.method-range > .method-range-dot {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--panel-solid);
+  border-radius: 9999px;
+  background: var(--hue-no2-glow);
+  translate: -50% -50%;
+}
+
+.method-range > .method-range-claimed {
+  width: 2px;
+  height: 22px;
+  background: var(--ledger);
+  translate: -50% -50%;
+}
+
 .page-body ul {
   padding-left: 1.2em;
   list-style: disc;
