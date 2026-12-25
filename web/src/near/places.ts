@@ -1,3 +1,4 @@
+import { request as ask } from "../data/request.ts";
 import { distanceKm, type Point } from "./geo.ts";
 
 // The towns the search knows, and the search itself. The files come from GeoNames through
@@ -261,7 +262,7 @@ const requests = new Map<string, Promise<Place[]>>();
 function load(name: "towns" | "villages"): Promise<Place[]> {
   const known = requests.get(name);
   if (known) return known;
-  const request = fetch(`${BASE}/${name}.json`)
+  const request = ask(`${BASE}/${name}.json`)
     .then((r) => {
       if (!r.ok) throw new Error(`${name}.json answered ${r.status}`);
       return r.json() as Promise<PlacesFile>;

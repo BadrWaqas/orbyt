@@ -1,0 +1,595 @@
+/* "The plume that disappeared" (CretePage.tsx). The page is one scroller: a stage that stays put
+   with the pictures, and the words passing it. Wide windows set the words at the left over the
+   stage, phones set them under it. Colours: amber is the satellite, paper is the register
+   (PLAN.md 9.1), and the blue of the limb is the cable. */
+
+.crete {
+  --crete-text: 500px; /* TEXT_PX in CreteMap.tsx */
+  padding: 0;
+  background: var(--earth-ocean);
+  outline: none;
+}
+
+.crete::before {
+  display: none; /* the pages' picture of the Earth */
+}
+
+.crete-body {
+  position: relative;
+}
+
+/* The header stands on the same sea as the pictures. */
+main[data-view="page"]:has(.crete) .site-header::before {
+  background: linear-gradient(to bottom, var(--earth-ocean) 80%, transparent);
+}
+
+/* The stage ------------------------------------------------------------------------------- */
+
+.crete-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--earth-ocean);
+}
+
+.crete-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.crete-scene[data-shown="true"] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.crete-map,
+.crete-map > svg {
+  position: absolute;
+  inset: 0;
+}
+
+/* The average plume of the opening. The source is a quarter of the way along the picture, so it
+   stands right of the words and the wind carries the glow off the edge. */
+.crete-stack img {
+  position: absolute;
+  left: 34%;
+  top: 46%;
+  width: max(92vw, 1100px);
+  max-width: none;
+  translate: 0 -50%;
+  mask-image: radial-gradient(ellipse 52% 50% at 42% 50%, #000 55%, transparent 100%);
+}
+
+.crete-land {
+  fill: #10171f;
+}
+
+.crete-coast {
+  fill: none;
+  stroke: #46566a;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.crete-days {
+  position: absolute;
+  mix-blend-mode: lighten;
+  mask-image:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
+}
+
+.crete-days > div {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.crete-days > div[data-front="true"] {
+  opacity: 1;
+}
+
+.crete-days-fade {
+  opacity: 0;
+}
+
+.crete-days-fade[data-shown="true"] {
+  opacity: 1;
+}
+
+.crete-site {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.crete-place,
+.crete-island,
+.crete-scale text,
+.crete-cable-word {
+  font-family: var(--family-instrument);
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--earth-ocean);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.crete-minor {
+  font-size: 12px;
+  fill: var(--text-2);
+}
+
+.crete-island {
+  fill: var(--earth-label);
+}
+
+.crete-scale path {
+  fill: none;
+  stroke: var(--text-2);
+}
+
+.crete-scale text {
+  font-size: 12px;
+  fill: var(--text-2);
+}
+
+.crete-day-label {
+  position: absolute;
+  right: 32px;
+  top: 96px;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: end;
+  gap: 8px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.crete-day-label p > span {
+  display: block;
+  font-size: 21px;
+  line-height: 26px;
+  font-weight: 600;
+  font-stretch: 112%;
+  color: var(--text);
+}
+
+.crete-day-label > :first-child {
+  grid-area: 2 / 1 / auto / span 2;
+  justify-self: end;
+}
+
+.crete-day-label path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.crete-cable,
+.crete-cable-halo {
+  fill: none;
+  stroke: var(--limb);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.crete-cable-halo {
+  stroke-width: 12;
+  opacity: 0.16;
+}
+
+.crete-cable-end {
+  fill: var(--limb);
+}
+
+.crete-cable-word {
+  fill: var(--limb);
+}
+
+/* The charts ------------------------------------------------------------------------------- */
+
+.crete-plot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  left: calc(var(--crete-text) + 24px);
+  right: 48px;
+  top: 96px;
+  bottom: 48px;
+}
+
+.crete-key {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.crete-key .chart-legend {
+  margin-top: 6px;
+}
+
+.crete-key-failed {
+  opacity: 0;
+}
+
+.crete-key-failed[data-shown="true"] {
+  opacity: 1;
+}
+
+.crete-two {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.crete-chart {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.crete-chart > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.crete-window rect {
+  fill: var(--hue-no2-glow);
+  opacity: 0.38;
+}
+
+.crete-window circle {
+  fill: var(--hue-no2-glow);
+}
+
+.crete-window {
+  opacity: 0;
+}
+
+.crete-window[data-shown="true"] {
+  opacity: 1;
+}
+
+.crete .crete-failed {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.25;
+}
+
+.crete-reported {
+  stroke: var(--ledger);
+  stroke-width: 3;
+}
+
+.crete-label text {
+  font-family: var(--family-instrument);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--text-2);
+  paint-order: stroke;
+  stroke: var(--earth-ocean);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+.crete-label text.crete-label-value {
+  font-size: 18px;
+  font-weight: 600;
+  font-stretch: 112%;
+  fill: var(--hue-no2-glow);
+}
+
+.crete-empty-note {
+  font-family: var(--family-instrument);
+  font-size: 14px;
+  fill: var(--text-2);
+}
+
+.crete-chart-name {
+  font-family: var(--family-instrument);
+  font-size: 16px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.crete-event line {
+  stroke: var(--limb);
+  stroke-width: 1.5;
+}
+
+.crete-event[data-kind="off"] line {
+  stroke: var(--text-2);
+  stroke-dasharray: 3 4;
+}
+
+.crete-event text {
+  font-family: var(--family-instrument);
+  font-size: 13px;
+  font-weight: 500;
+  fill: var(--limb);
+}
+
+.crete-event[data-kind="off"] text {
+  fill: var(--text-2);
+}
+
+/* The words -------------------------------------------------------------------------------- */
+
+.crete-steps {
+  position: relative;
+  pointer-events: none; /* the chart under them answers the pointer */
+}
+
+.crete-steps section > div {
+  pointer-events: auto;
+}
+
+.crete-steps p {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--text);
+}
+
+.crete-steps h1 {
+  font-weight: 600;
+  font-stretch: 118%;
+  font-size: clamp(36px, 5.4vw, 72px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.crete-steps h2 {
+  font-weight: 600;
+  font-stretch: 110%;
+  font-size: 36px;
+  line-height: 40px;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.crete-steps h2.crete-record {
+  font-family: var(--family-record);
+  font-weight: 400;
+  font-stretch: normal;
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums;
+  color: var(--ledger);
+}
+
+.crete-steps a {
+  text-decoration: underline;
+  text-decoration-color: var(--text-3);
+  text-underline-offset: 4px;
+}
+
+.crete-steps a:hover {
+  text-decoration-color: currentColor;
+}
+
+.crete .crete-small {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.crete-measured {
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--hue-no2-glow);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The end: a plain page. -------------------------------------------------------------------- */
+
+.crete-end {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--hairline);
+  background: var(--void);
+  padding: 24px var(--margin-outer) 72px;
+}
+
+.crete-end .page-body {
+  margin-top: 0;
+}
+
+.crete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.crete-table {
+  border-block: 1px solid var(--hairline);
+}
+
+.crete-table summary {
+  padding: 12px 0;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.crete-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.crete-table :is(th, td) {
+  padding: 8px 12px 8px 0;
+  border-top: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.crete-table td {
+  color: var(--text);
+}
+
+.crete-table .crete-small {
+  padding: 12px 0;
+}
+
+@media (min-width: 900px) {
+  /* The coast fades out before it reaches the words. */
+  .crete-map {
+    mask-image: linear-gradient(to right, transparent 260px, #000 calc(var(--crete-text) + 80px));
+  }
+
+  .crete-steps {
+    width: var(--crete-text);
+    margin-top: -100dvh; /* over the stage */
+    padding-left: max(var(--margin-outer), 48px);
+  }
+
+  .crete-steps section {
+    display: flex;
+    align-items: center;
+    min-height: 100dvh;
+  }
+
+  .crete-steps section[data-step="title"] {
+    align-items: flex-end;
+    padding-bottom: 72px;
+  }
+
+  .crete-steps section[data-step="title"] > div {
+    width: 640px;
+  }
+
+  .crete-steps h1 {
+    width: 9.5em;
+  }
+
+  .crete-steps section[data-step="title"] p {
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 899px) {
+  .crete-stage {
+    z-index: 1;
+    height: 58dvh;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .crete-stack img {
+    left: -14%;
+    top: 54%;
+    width: 250vw;
+  }
+
+  .crete-plot {
+    left: 8px;
+    right: 12px;
+    top: 64px;
+    bottom: 6px;
+    gap: 6px;
+  }
+
+  .crete-key {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .crete-key .chart-legend {
+    margin-top: 2px;
+    gap: 2px 14px;
+    font-size: 12px;
+  }
+
+  .crete-day-label {
+    right: 16px;
+    top: 64px;
+  }
+
+  .crete-steps {
+    padding: 0 20px;
+  }
+
+  .crete-steps section {
+    padding: 20px 0 32dvh;
+  }
+
+  .crete-steps section[data-step="unknown"] {
+    padding-bottom: 16dvh;
+  }
+
+  .crete-steps h2 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .crete-steps p {
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 25px;
+  }
+
+  .crete-label text.crete-label-value {
+    font-size: 16px;
+  }
+
+  .crete-event text {
+    font-size: 12px;
+  }
+
+  .crete-chart-name {
+    font-size: 14px;
+  }
+}
+
+/* A small phone: the marks keep their names, the sentence over them goes. */
+@media (max-width: 899px) and (max-height: 700px) {
+  .crete-key > p {
+    display: none;
+  }
+}
+
+/* Motion. Without it every picture changes by a cut, and says the same. */
+@media (prefers-reduced-motion: no-preference) {
+  .crete-scene {
+    transition:
+      opacity 500ms ease,
+      visibility 500ms;
+  }
+
+  .crete-days > div {
+    transition: opacity 350ms linear;
+  }
+
+  .crete-days-fade,
+  .crete-window,
+  .crete-key-failed {
+    transition: opacity 400ms ease;
+  }
+
+  .crete-scene :is(.crete-cable, .crete-cable-halo) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .crete-scene[data-shown="true"] :is(.crete-cable, .crete-cable-halo) {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1800ms 300ms ease-in-out;
+  }
+}

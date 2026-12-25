@@ -108,6 +108,7 @@ function toGeoJson(findings: Finding[]): FeatureCollection<Point> {
           year: f.period.label,
           r: fullRadiusPx(f.claimed!.value),
           measured: f.observed !== null,
+          monitored: f.validation_site === true,
         },
       })),
   };
@@ -250,12 +251,13 @@ export function addFacilityMarkers(
       return;
     }
     map.setFeatureState({ source: SOURCE_ID, id }, { hover: true });
-    const { name, tonnes, year, r, measured } = hit.properties as {
+    const { name, tonnes, year, r, measured, monitored } = hit.properties as {
       name: string;
       tonnes: number;
       year: string;
       r: number;
       measured: boolean;
+      monitored: boolean;
     };
     const body = document.createElement("div");
     const title = document.createElement("p");
@@ -263,7 +265,7 @@ export function addFacilityMarkers(
     title.textContent = name;
     const reported = document.createElement("p");
     reported.className = "marker-tip-reported";
-    reported.textContent = `${formatTonnes(tonnes)} t of NOx reported for ${year}`;
+    reported.textContent = `${formatTonnes(tonnes)} t of NOx ${monitored ? "measured at the stacks" : "reported"} for ${year}`;
     body.append(title, reported);
     if (measured) {
       const estimate = document.createElement("p");

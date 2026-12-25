@@ -10,14 +10,14 @@ import type { View } from "./route";
 const LINKS: readonly { to: View; name: string }[] = [
   { to: "check", name: "Check a company" },
   { to: "near", name: "Near me" },
-  { to: "module", name: "Explore" },
-  { to: "leaderboard", name: "Leaderboard" },
-  { to: "method", name: "Method" },
+  { to: "module", name: "Globe" },
+  { to: "leaderboard", name: "Results" },
+  { to: "story", name: "How it works" },
   { to: "about", name: "About" },
 ];
 /** Only in the menu, where there is room. In the row they are left to the footer. */
 const MORE: readonly { to: View; name: string }[] = [
-  { to: "story", name: "Story" },
+  { to: "method", name: "Method" },
   { to: "data", name: "Data" },
 ];
 

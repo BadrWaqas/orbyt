@@ -79,6 +79,26 @@ test("a site without an estimate gives its own reason and no number", async () =
   assert.equal((await byId("27eb1b72")).satellite.verdictLabel, "Inconclusive");
 });
 
+test("no cluster is described as lying within 20 km, since its members are chained", async () => {
+  const finding = findings.find((f) => f.subject.id === "ph-eu-27eb1b72");
+  assert.equal(finding.claimed.n_facilities, 4);
+  // No cluster has an estimate today, so one is made up here to read the words around it.
+  const m = buildReport({
+    site: sites.find((s) => s.id === "27eb1b72"),
+    detail: shards.get("27")["27eb1b72"],
+    source,
+    lastYear: Number(period),
+    finding: { ...finding, observed: { value: 1, lo: 1, hi: 1, unit: "t/yr", interval_basis: "sampling", n_days: 50, method: "test" } },
+    findingDetail: null,
+    dataVersion: "2026-12",
+    methodVersion: "ph-emg-1.2",
+    now: new Date(2026, 11, 23, 12),
+  });
+  assert.match(m.meaning, /4 reporting sites of this group, each within 20 km of another in the group/);
+  assert.match(m.satellite.basis, /Covers 4 sites, each within 20 km of another in the group\.$/);
+  assert.doesNotMatch(words(m), /(sites|everything) within 20 km/);
+});
+
 test("the two CO2 figures are never mixed and CO2 always carries its note", async () => {
   const only = await byId("7a33126a");
   assert.equal(only.co2.label, "CO{2} excluding biomass, to air");
@@ -115,4 +135,18 @@ test("map distances are true from the site, and shapes are cut at the edge", () 
   assert.ok(Math.abs(y - 111.195) < 0.01);
   const cut = clipToSquare([[-10, -10], [10, -10], [10, 10], [-10, 10]], 5);
   assert.ok(cut.length === 4 && cut.every(([a, b]) => Math.abs(a) === 5 && Math.abs(b) === 5));
+});
+
+test("the parts of jsPDF that the report does not use stay out of the build", async () => {
+  for (const name of ["html2canvas", "dompurify", "canvg"]) {
+    const found = await vite.pluginContainer.resolveId(name);
+    assert.match(found.id, /src\/report\/notInstalled\.ts$/, name);
+  }
+});
+
+test("a flagged NOx figure is not turned into a trend", async () => {
+  const m = await byId("fe3515b4"); // 4,123 t for 2022 and 9,073 t for 2023, both flagged
+  assert.match(m.nox.notes.join(" "), /stands out/);
+  assert.doesNotMatch(m.meaning, /higher than in|lower than in/);
+  assert.match((await byId("27eb1b72")).meaning, /43% lower than in 2018/);
 });

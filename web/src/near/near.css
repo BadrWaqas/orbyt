@@ -619,13 +619,12 @@ main:has(.near-ask[data-compact="true"]) .page-earth[data-shown="true"][data-lay
   }
 
   .near-controls {
-    flex-wrap: nowrap;
     gap: 12px;
   }
 
   .near-choice label {
     min-width: 0;
-    padding: 0 12px;
+    padding: 0 clamp(8px, 2.9vw, 12px);
     white-space: nowrap;
   }
 }

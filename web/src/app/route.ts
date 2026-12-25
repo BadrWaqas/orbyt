@@ -9,6 +9,7 @@ import { useSyncExternalStore } from "react";
 //   /story                               the scroll story, over the same globe
 //   /leaderboard, /method, /validation, /data, /about, /corrections  pages
 //   /check, /site/<name>-<id>            look up a site in the register (web/src/check/)
+//   /the-plume-that-disappeared          the Crete story, one site told in a scroll (crete/)
 //   /near?town=<town>&r=<km>&gas=co2     what is near me, see near/address.ts
 //
 // A link that names a facility always opens Pollution Hunter, whatever its path. Links shared
@@ -23,7 +24,8 @@ export type PageView =
   | "data"
   | "about"
   | "corrections"
-  | "near";
+  | "near"
+  | "crete";
 export type View = "home" | "module" | "story" | PageView;
 
 export interface Route {
@@ -47,6 +49,7 @@ const PAGE_PATHS: Record<PageView, string> = {
   about: "/about",
   corrections: "/corrections",
   near: "/near",
+  crete: "/the-plume-that-disappeared",
 };
 const SHARE_PATH = /^\/f\/(?:.*-)?(ph-[a-z]+-[0-9a-z]+)$/; // see data/slug.mjs
 const PAGE_VIEWS = Object.keys(PAGE_PATHS) as PageView[];

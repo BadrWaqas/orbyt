@@ -34,6 +34,10 @@ const WORKERS = 4;
 const READY_TIMEOUT_MS = 30_000;
 
 async function launch() {
+  // A browser elsewhere on the machine: ORBYT_BROWSER=/path/to/chrome npm run share:cards
+  if (process.env.ORBYT_BROWSER) {
+    return chromium.launch({ executablePath: process.env.ORBYT_BROWSER, args: ["--no-sandbox"] });
+  }
   for (const channel of ["msedge", "chrome"]) {
     try {
       return await chromium.launch({ channel, headless: true });

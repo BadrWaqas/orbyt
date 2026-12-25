@@ -25,7 +25,7 @@ export const MAP_FROM_PX = 1080;
 const MOST_ZOOM = 3.4;
 
 /** What each page turns the Earth to. A page can ask for something closer (scene.ts). */
-const PLACES: Record<PageView, EarthScene> = {
+const PLACES: Record<Exclude<PageView, "crete">, EarthScene> = {
   check: { layout: "map", lon: 9, lat: 50, lights: 0.15 },
   site: { layout: "corner", lon: 12, lat: 48 },
   leaderboard: { layout: "corner", lon: 10, lat: 40 }, // the sources on the list are drawn on it
@@ -146,7 +146,7 @@ export function PageEarth({ page, fromHome, findings, onReady }: PageEarthProps)
 
   const asked = useAskedScene();
   const scene = useMemo<EarthScene | null>(() => {
-    if (!page) return null;
+    if (!page || page === "crete") return null; // the story of Crete has a stage of its own
     if (asked) return asked;
     const place = PLACES[page];
     if (page !== "leaderboard" || !findings) return place;
@@ -178,7 +178,7 @@ export function PageEarth({ page, fromHome, findings, onReady }: PageEarthProps)
   }, [scene, fromHome]);
 
   return (
-    <div className="page-earth" data-shown={page !== null} data-layout={scene?.layout} aria-hidden="true">
+    <div className="page-earth" data-shown={scene !== null} data-layout={scene?.layout} aria-hidden="true">
       <canvas ref={picture} />
       <canvas ref={marks} className="page-earth-marks" />
     </div>

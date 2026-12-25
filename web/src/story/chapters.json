@@ -1,7 +1,7 @@
 [
   {
     "id": "orbit",
-    "title": "Every day, one look at the whole sky.",
+    "title": "Every day, one look at the whole planet.",
     "body": "The TROPOMI instrument on Sentinel-5P maps nitrogen dioxide over the whole planet once a day, in pixels about five kilometres across. NO2 forms where fuel burns. Averaged over a year, big cities and industrial areas stand out.",
     "camera": { "center": [14, 28], "zoom": "opening", "pitch": 0, "bearing": 0 },
     "show": { "markers": false, "facility": null, "time": "annual" }
@@ -23,13 +23,13 @@
   {
     "id": "check",
     "title": "The two numbers, side by side.",
-    "body": "We only call a gap when it is larger than the error we found by testing the method at US plants. Most checks so far are inconclusive. The few verdicts are consistent with what was reported. An estimate is not a finding of non-compliance.",
+    "body": "We only say the two differ when the gap is larger than the error we found by testing the method at US plants. Most checks so far are inconclusive. The few verdicts are consistent with what was reported. An estimate is not a finding of non-compliance.",
     "camera": { "center": "showcase", "zoom": 6.2, "pitch": 30, "bearing": 0 },
     "show": { "markers": true, "facility": "showcase", "time": "annual" }
   },
   {
     "id": "years",
-    "title": "Four years of breathing.",
+    "title": "Higher in winter, lower in summer.",
     "body": "Month by month from July 2022, the NO2 over Europe swells in winter, when it lasts longer in the air, and thins in summer. Explore the globe to drag through the months yourself, or open a site to see what it reported and, where a check passed, what the satellite saw.",
     "camera": { "center": [12, 48], "zoom": 3.4, "pitch": 0, "bearing": 0 },
     "show": { "markers": true, "facility": null, "time": "play" }

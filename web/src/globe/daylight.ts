@@ -1,5 +1,7 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap } from "maplibre-gl";
 
+import { request } from "../data/request";
+
 // Daylight on the Earth, seen from orbit.
 //
 // The map underneath is the Earth at night. This layer lays one picture of the same Earth by day
@@ -206,7 +208,7 @@ export function makeDaylight(startLevel: number): Daylight {
       map = owner;
       gone = false;
       program = null; // added again after a lost context, the old one went with it
-      void fetch(DAY_IMAGE)
+      void request(DAY_IMAGE)
         .then((response) => {
           if (!response.ok) throw new Error(`${DAY_IMAGE} answered ${response.status}`);
           return response.blob();

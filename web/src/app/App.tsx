@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ComponentType, CSSProperties, UIEvent } from "react";
 
+import { clearDayIndex } from "../data/clearDays";
 import { useFindingDetail, useFindings } from "../data/findings";
 import type { PageEarthProps } from "../earth/PageEarth";
 import { Stars } from "../globe/Stars";
@@ -62,6 +63,7 @@ const PageEarth = lazy<ComponentType<PageEarthProps>>(() =>
   ),
 );
 
+const CretePage = lazy(() => import("../crete/CretePage"));
 const CheckPages = lazy(() => import("../check/CheckPages").then((m) => ({ default: m.CheckPages })));
 
 // The intro (PLAN.md 9.7): the one orchestrated moment. It belongs to Pollution Hunter and plays
@@ -128,7 +130,7 @@ export function App() {
   useMonthLink(view === "module", selectedId);
 
   useEffect(() => {
-    const here = inStory ? "Story" : inModule ? "Pollution Hunter" : page ? PAGE_TITLES[page] : null;
+    const here = inStory ? "How it works" : inModule ? "Pollution Hunter" : page ? PAGE_TITLES[page] : null;
     document.title = here ? `${here} | Orbyt Earth` : "Orbyt Earth";
   }, [inModule, inStory, page]);
 
@@ -175,13 +177,13 @@ export function App() {
     };
   }, [inStory]);
   // The last chapter plays the months; the others show the annual mean. The chapters with a
-  // facility play its daily frames, whatever the motion setting: a single frame is often a
-  // cloudy day, and the chapter is about the plume.
+  // facility play its daily frames. For a visitor who prefers stillness the months stay on the
+  // annual mean and the plume holds one clear day (below), since many single days are cloudy.
   useEffect(() => {
     if (!chapter) return;
     if (chapter.show.time === "play" && !reducedMotion()) timeClock.setPlaying(true);
     else timeClock.reset();
-    if (chapter.show.facility) plumeClock.setPlaying(true);
+    if (chapter.show.facility && !reducedMotion()) plumeClock.setPlaying(true);
   }, [chapter]);
   const year = findings.status === "ready" ? findings.data.period : null;
   const facts = useMemo<ChapterFacts | null>(
@@ -306,7 +308,20 @@ export function App() {
     return { plume, frames, fullScale: evidence.flipbook_sheet.full_scale_umol_m2 };
   }, [selected, detailData]);
   const siteId = site?.plume.id;
-  useEffect(() => plumeClock.rewind(), [siteId]);
+  // The day the story's globe stands still on, or null while its frames play.
+  const [stillDay, setStillDay] = useState<string | null>(null);
+  useEffect(() => {
+    const frames = site?.frames;
+    if (!inStory || !frames || !reducedMotion()) {
+      setStillDay(null);
+      plumeClock.rewind();
+      return;
+    }
+    const index = clearDayIndex(frames);
+    plumeClock.scrubTo(index);
+    setStillDay(frames[index].date);
+    // The frames belong to the site, so its id is enough.
+  }, [siteId, inStory]);
   const [sitePlumeShown, setSitePlumeShown] = useState(false);
 
   // The hero belongs to the module's opening view. It steps aside once the visitor zooms in or
@@ -446,12 +461,24 @@ export function App() {
           </Suspense>
         </Boundary>
       )}
-      {page && page !== "check" && page !== "site" && <Page view={page} findings={findings} />}
+      {page === "crete" && (
+        <Boundary fallback={<PageNotLoaded />}>
+          <Suspense fallback={null}>
+            <CretePage />
+          </Suspense>
+        </Boundary>
+      )}
+      {page && page !== "check" && page !== "site" && page !== "crete" && (
+        <Boundary key={page} fallback={<PageNotLoaded />}>
+          <Page view={page} findings={findings} />
+        </Boundary>
+      )}
       {inStory && globeFailure && <GlobeNotice failure={globeFailure} className="story-notice" />}
       {inStory && (
         <Story
           facts={facts}
           showcase={list?.find((f) => f.subject.id === showcaseId) ?? null}
+          stillDay={sitePlumeShown ? stillDay : null}
           onChapter={setChapterIndex}
         />
       )}
@@ -487,7 +514,7 @@ export function App() {
         {inModule && globeFailure && (
           <div className={heroHidden ? "" : "pointer-events-auto"}>
             <GlobeNotice failure={globeFailure} className="mt-2" />
-            {unknownFacility && <p className="globe-notice">That facility is not in the current data.</p>}
+            {unknownFacility && <p className="globe-notice">That site is not in the current data.</p>}
             {list && <FacilityPicker findings={list} className="mt-2" />}
           </div>
         )}
@@ -499,7 +526,7 @@ export function App() {
             style={at(INTRO_AT_MS.button)}
             onClick={explore}
           >
-            {globeFailure ? "See an example" : "Explore the globe"}
+            See an example
           </button>
         )}
       </section>
@@ -508,7 +535,7 @@ export function App() {
         !inStory &&
         (findings.status === "error" ? (
           <p className="glass absolute bottom-[max(48px,env(safe-area-inset-bottom))] left-1/2 w-max max-w-[calc(100%-2*var(--margin-outer))] -translate-x-1/2 px-4 py-1 text-[14px] leading-5 text-text-2">
-            Could not load the facilities.{" "}
+            Could not load the sites.{" "}
             <button type="button" className="text-button underline underline-offset-4" onClick={findings.retry}>
               Try again
             </button>
@@ -519,11 +546,10 @@ export function App() {
           !globeFailure &&
           (unknownFacility || explored) && (
             <p role="status" className="module-prompt glass">
-              {unknownFacility && "That facility is not in the current data. "}
-              Pick a facility on the globe
+              {unknownFacility ? "That site is not in the current data." : "Pick a circle to open a site"}
               {showcaseId && (
                 <button type="button" className="text-button" onClick={explore}>
-                  Show me a plume
+                  See an example
                 </button>
               )}
             </p>
@@ -532,7 +558,7 @@ export function App() {
       {/* A link to a facility, and the data is slow: say so, where there would be nothing. */}
       {inModule && !inStory && selectedId && findings.status === "loading" && (
         <p className="glass late-notice pointer-events-none absolute bottom-[max(48px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-2 text-[14px] leading-5 text-text-2" role="status">
-          Loading the facility
+          Loading the site
         </p>
       )}
 

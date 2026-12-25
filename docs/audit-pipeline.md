@@ -8,6 +8,8 @@ The maths is right and the published numbers follow from the data and the rules.
 
 ## For the owner to decide
 
+Update, 25 December: finding 1 is published and logged, the wording in finding 2 is corrected (the US sites Martin Lake and Shawnee are chained past 20 km too). The rest of 2, and 3 to 5, are in `owner-decisions.md`.
+
 | # | Severity | Finding | Evidence | What to do |
 |---|---|---|---|---|
 | 1 | Medium, public | Auvere (`ph-eu-75284d11-2024`) says its reported total adds up 5 facilities. The 1,616 t is the sum of 4. | `cluster.n_facilities` 5, `claimed.n_facilities` 4. The 5 came from the 2023 footprint. The only one of the 316 findings where the two differ. | The code is fixed (ab400e3). Rerun `compare` and `publish`, and log it in CORRECTIONS.md. |

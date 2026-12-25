@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 
 import { GapBar } from "../charts/GapBar";
 import { Link } from "../app/Link";
 import { hrefFor, selectFacility } from "../app/route";
 import type { FindingsState } from "../data/findings";
 import { cityName, countryName, formatRatio, formatTonnes } from "../data/format";
+import type { Verdict } from "../data/types";
 import { leaderboardRows, type Row } from "../data/leaderboard";
 import { VERDICT_LABEL, VerdictIcon, verdictColour } from "./VerdictBlock";
 
@@ -21,7 +22,7 @@ const VERDICT_FILTERS: [VerdictFilter, string][] = [
 
 const rowVerdict = (r: Row): VerdictFilter => (r.kind === "test" ? "test" : (r.finding.verdict as VerdictFilter));
 
-function Cells({ row, rank }: { row: Row; rank: number | null }) {
+function Cells({ row }: { row: Row }) {
   const { finding: f, ratio, kind } = row;
   const title = f.subject.display_name ?? f.subject.name;
   const open = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -31,7 +32,6 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
   };
   return (
     <tr role="row">
-      <td role="cell" className="rank">{rank ?? ""}</td>
       <th role="rowheader" scope="row">
         <a href={hrefFor("module", f.subject.id)} onClick={open} className="nav-link">
           {title}
@@ -41,8 +41,11 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
           {[cityName(f.subject.city), countryName(f.subject.country)].filter(Boolean).join(", ")}
         </span>
       </th>
-      <td role="cell" className="num cell-reported" data-label="Reported">
+      <td role="cell" className="num cell-reported" data-label={kind === "test" ? "Stack monitors" : "Reported"}>
         {f.claimed ? `${formatTonnes(f.claimed.value)} t` : <span className="none">None</span>}
+        {kind !== "test" && (f.claimed?.n_facilities ?? 1) > 1 && (
+          <span className="row-sub">{f.claimed?.n_facilities} neighbouring sites together</span>
+        )}
       </td>
       <td role="cell" className="num cell-measured" data-label="Satellite estimate">
         {f.observed ? (
@@ -62,6 +65,7 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
             <GapBar ratio={ratio} mini neutral={kind === "test"} />
             <span className="gap-cell-text">
               {formatRatio(ratio.value)}{" "}
+              {kind === "test" && "the monitors "}
               <span className="text-text-3">
                 ({formatRatio(ratio.lo)} to {formatRatio(ratio.hi)})
               </span>
@@ -86,6 +90,27 @@ function Cells({ row, rank }: { row: Row; rank: number | null }) {
   );
 }
 
+/** The page's answer: how many sites were checked and what came out, counted from the data. */
+function Outcome({ rows }: { rows: Row[] }) {
+  const europe = rows.filter((r) => r.kind !== "test");
+  const n = (v: Verdict) => europe.filter((r) => r.finding.verdict === v).length;
+  const none = (["higher", "lower"] as const).filter((v) => n(v) === 0);
+  return (
+    <p>
+      We have run the satellite check on {europe.length} European sites so far:{" "}
+      {[
+        n("higher") && `${n("higher")} came out higher than reported`,
+        n("lower") && `${n("lower")} came out lower than reported`,
+        `${n("consistent")} came out consistent with what was reported`,
+        `${n("inconclusive")} came out inconclusive, so those have no estimate`,
+      ]
+        .filter(Boolean)
+        .join(" and ")}
+      .{none.length > 0 && ` None came out ${none.join(" or ")} than reported.`}
+    </p>
+  );
+}
+
 export function Leaderboard({ findings }: { findings: FindingsState }) {
   const rows = useMemo(
     () => (findings.status === "ready" ? leaderboardRows(findings.data.findings) : []),
@@ -97,7 +122,7 @@ export function Leaderboard({ findings }: { findings: FindingsState }) {
 
   if (findings.status === "loading") {
     return (
-      <div role="status" aria-label="Loading the checked sources" className="space-y-3">
+      <div role="status" aria-label="Loading the checked sites" className="space-y-3">
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i} className="skeleton-block h-14" />
         ))}
@@ -107,7 +132,7 @@ export function Leaderboard({ findings }: { findings: FindingsState }) {
   if (findings.status === "error") {
     return (
       <div className="notice" role="alert">
-        <p className="notice-title">The checked sources did not load</p>
+        <p className="notice-title">The checked sites did not load</p>
         <p>Check your connection, then try again.</p>
         <button type="button" className="button-secondary" onClick={findings.retry}>
           Try again
@@ -124,16 +149,18 @@ export function Leaderboard({ findings }: { findings: FindingsState }) {
       (sector === "all" || r.finding.subject.sector === sector) &&
       (verdict === "all" || rowVerdict(r) === verdict),
   );
-  // Rank counts only rows that have a ratio, in the order of the full list.
-  const rank = new Map<Row, number>();
-  rows.filter((r) => r.ratio).forEach((r, i) => rank.set(r, i + 1));
+  const count = (v: VerdictFilter) => rows.filter((r) => v === "all" || rowVerdict(r) === v).length;
+  const groups = [
+    { name: "European sites", rows: shown.filter((r) => r.kind !== "test") },
+    { name: "US power plants we test the method on", rows: shown.filter((r) => r.kind === "test") },
+  ].filter((g) => g.rows.length > 0);
 
   return (
     <>
+      <Outcome rows={rows} />
       <p>
-        Every source with a satellite verdict, plus the US power plants we use to test the method.
-        Sorted by the lower end of the gap&apos;s interval, the most cautious reading. A source whose
-        quality checks failed is listed as inconclusive, at the bottom, with no gap claimed.
+        The check only works for large sites that stand on their own.{" "}
+        <Link to="check" className="page-link">Look up a company</Link> to see what any other site reported.
       </p>
       <div className="filters">
         <label>
@@ -163,7 +190,7 @@ export function Leaderboard({ findings }: { findings: FindingsState }) {
           <select value={verdict} onChange={(e) => setVerdict(e.target.value as VerdictFilter)}>
             {VERDICT_FILTERS.map(([v, text]) => (
               <option key={v} value={v}>
-                {text}
+                {text} ({count(v)})
               </option>
             ))}
           </select>
@@ -171,11 +198,10 @@ export function Leaderboard({ findings }: { findings: FindingsState }) {
       </div>
       <div className="table-wrap">
         <table role="table" className="leaderboard">
-          <caption className="sr-only">Checked sources, most cautious gap first</caption>
+          <caption className="sr-only">Checked sites, European ones first, then the US test sites</caption>
           <thead role="rowgroup">
             <tr role="row">
-              <th scope="col">#</th>
-              <th scope="col">Source</th>
+              <th scope="col">Site</th>
               <th scope="col">Reported</th>
               <th scope="col">Satellite estimate</th>
               <th scope="col" className="gap-head">
@@ -191,16 +217,25 @@ export function Leaderboard({ findings }: { findings: FindingsState }) {
             </tr>
           </thead>
           <tbody role="rowgroup">
-            {shown.map((r) => (
-              <Cells key={r.finding.id} row={r} rank={rank.get(r) ?? null} />
+            {groups.map((g) => (
+              <Fragment key={g.name}>
+                <tr role="row" className="group-row">
+                  <th role="rowheader" scope="rowgroup" colSpan={6}>
+                    {g.name}
+                  </th>
+                </tr>
+                {g.rows.map((r) => (
+                  <Cells key={r.finding.id} row={r} />
+                ))}
+              </Fragment>
             ))}
           </tbody>
         </table>
       </div>
       {shown.length === 0 && (
         <div className="notice">
-          <p className="notice-title">No checked source matches these filters</p>
-          <p>Only {rows.length} sources have been checked so far, so some combinations are empty.</p>
+          <p className="notice-title">No checked site matches these filters</p>
+          <p>Only {rows.length} sites have been checked so far, so some combinations are empty.</p>
           <button
             type="button"
             className="button-secondary"
@@ -215,9 +250,9 @@ export function Leaderboard({ findings }: { findings: FindingsState }) {
         </div>
       )}
       <p className="text-[12px] leading-4 text-text-3">
-        The interval under each estimate covers sampling noise only. The ratio&apos;s interval adds the 40%
+        Each group is in order of the lower end of the ratio's interval, the most cautious reading. The interval under each estimate covers sampling noise only. The ratio&apos;s interval adds the 40%
         systematic uncertainty for European sites, but not for US test sites, which are compared with
-        their stack monitors and have no verdict. The other {findings.data.count - rows.length} facilities are on the
+        their stack monitors and have no verdict. The other {findings.data.count - rows.length} sites are on the
         globe with their reported figures. <Link to="module" className="nav-link">Open the globe</Link>.
       </p>
     </>

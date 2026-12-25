@@ -9,7 +9,7 @@ import { VERDICT_LABEL } from "../panels/VerdictBlock";
 import { loadRegisterIndex, sitePath } from "../data/register";
 import type { Register, RegisterSite } from "../data/register";
 import { SiteFooter } from "../app/SiteFooter";
-import { go } from "../app/route";
+import { go, useRoute } from "../app/route";
 import { Co2, Co2Note, Nox } from "./gas";
 import { NotFound } from "./NotFound";
 import { buildIndex, search, type MatchKind } from "./search";
@@ -20,11 +20,19 @@ import { SiteLink } from "./SiteLink";
 
 const FIRST_SHOWN = 12;
 /** Real entries: a company name on many sites, a city, a country and one with a satellite check. */
-const EXAMPLES = ["Holcim", "Rotterdam", "Ireland", "Atherinolakkos"];
+const EXAMPLES = [
+  { name: "Holcim", what: "company" },
+  { name: "Rotterdam", what: "city" },
+  { name: "Ireland", what: "country" },
+  { name: "Atherinolakkos", what: "checked by satellite" },
+];
 
 type Load = { status: "idle" | "loading" | "error" } | { status: "ready"; data: Register };
 
-const readQuery = () => new URLSearchParams(window.location.search).get("q") ?? "";
+/** Longer than any name in the register. A pasted page would otherwise end up in the address. */
+const MAX_QUERY = 100;
+
+const readQuery = () => (new URLSearchParams(window.location.search).get("q") ?? "").slice(0, MAX_QUERY);
 
 /** What a group of results has in common. A shared word in a name is said to be just that. */
 function groupTitle(kind: MatchKind, query: string, sites: RegisterSite[], close: boolean): string {
@@ -82,6 +90,18 @@ export function CheckPage() {
     }, 250);
     return () => window.clearTimeout(timer);
   }, [query]);
+
+  // The header's own link to this page, or Back and Forward between two searches: the page stays
+  // and only the address changes, so the field follows it.
+  const route = useRoute();
+  const opened = useRef(route);
+  useEffect(() => {
+    if (opened.current === route) return;
+    opened.current = route;
+    setQuery(readQuery());
+    setShowAll(false);
+    setActive(-1);
+  }, [route]);
 
   const register = load.status === "ready" ? load.data : null;
   const index = useMemo(() => (register ? buildIndex(register) : null), [register]);
@@ -183,7 +203,7 @@ export function CheckPage() {
           ? ""
           : result && result.total === 0
             ? "No site found"
-            : `${result?.total ?? 0} sites found`;
+            : `${result?.total ?? 0} ${result?.total === 1 ? "site" : "sites"} found`;
 
   let row = 0; // counts across the groups, so the arrow keys walk one list
   return (
@@ -192,8 +212,8 @@ export function CheckPage() {
         <div className="check-main">
           <h1 className="check-title">Check a company</h1>
           <p className="check-intro">
-            See what an industrial site in Europe reported for NO<sub>x</sub> and CO<sub>2</sub>, and
-            whether a satellite has checked it. The search covers 30 countries. The UK and Norway are not in it.
+            Type a name to see how much NO<sub>x</sub> and CO<sub>2</sub> its industrial sites reported, and the
+            satellite check where there is one. It covers 30 European countries, without the UK and Norway.
           </p>
 
           <form role="search" className="check-form" onSubmit={(e) => e.preventDefault()}>
@@ -210,6 +230,7 @@ export function CheckPage() {
                 id={`${listId}-input`}
                 className="field check-input"
                 type="text"
+                maxLength={MAX_QUERY}
                 inputMode="search"
                 enterKeyHint="search"
                 role="combobox"
@@ -255,10 +276,10 @@ export function CheckPage() {
             <div className="check-examples">
               <p id={`${listId}-try`}>Try one of these</p>
               <ul aria-labelledby={`${listId}-try`}>
-                {EXAMPLES.map((name) => (
+                {EXAMPLES.map(({ name, what }) => (
                   <li key={name}>
                     <button type="button" onClick={() => change(name)}>
-                      {name}
+                      {name} <span className="text-[14px] text-text-2">{what}</span>
                     </button>
                   </li>
                 ))}
@@ -273,13 +294,15 @@ export function CheckPage() {
                 <div>
                   <dt>Its own figures</dt>
                   <dd>
-                    The <Nox /> and <Co2 /> it reported to the EU register, year by year since 2007.
+                    The <Nox /> (nitrogen oxides, from burning fuel) and <Co2 /> it reported to the EU register,
+                    year by year since 2007.
                   </dd>
                 </div>
                 <div>
                   <dt>A satellite check</dt>
                   <dd>
-                    For <Nox />, where one was possible. Most sites are too small for it, and the page says so.
+                    For <Nox /> only{verdicts.size > 0 && <>, and for {verdicts.size} sites so far</>}. Most are too
+                    small for a satellite to check, and the page says why.
                   </dd>
                 </div>
                 <div>
@@ -389,7 +412,7 @@ export function CheckPage() {
             </p>
           )}
 
-          {result && result.tokens.length > 0 && result.total === 0 && <NotFound query={query.trim()} />}
+          {result && result.total === 0 && settled.trim().length >= 2 && <NotFound query={settled.trim()} />}
           <SiteFooter />
         </div>
 

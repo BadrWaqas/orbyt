@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { sharePath } from "../src/data/slug.mjs";
+import { shareWords } from "./share-words.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(root, "dist");
@@ -31,8 +32,9 @@ const MARK_START = "<!-- share-meta:start -->";
 const MARK_END = "<!-- share-meta:end -->";
 // LinkedIn and others keep a card by its address. Raise this when the cards change in a way a
 // stale copy would hide (v2: the shared cards rendered at 2400 x 1260), so the next scrape
-// fetches them again.
-const CARD_VERSION = "2";
+// fetches them again. v3: a card for several sites says how many reported its figure, and a failed
+// check says "Inconclusive".
+const CARD_VERSION = "3";
 
 /** Width and height of a JPEG, from its first frame header. */
 function jpegSize(bytes) {
@@ -54,54 +56,8 @@ async function cardImage(id) {
   return { url: `${SITE_URL}/img/share/${id}.jpg?v=${CARD_VERSION}`, width, height };
 }
 
-const whole = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
-const regions = new Intl.DisplayNames(["en"], { type: "region" });
-const tonnes = (n) => whole.format(n);
-const country = (iso2) => {
-  try {
-    return regions.of(iso2) ?? iso2;
-  } catch {
-    return iso2;
-  }
-};
-
-// PLAN.md 7.2: the verdict words are fixed. Keep in step with VERDICT_LABEL in VerdictBlock.tsx.
-const VERDICT = {
-  higher: "Higher than reported",
-  consistent: "Consistent with reported",
-  lower: "Lower than reported",
-  inconclusive: "Inconclusive",
-  unpaired: "Nothing to compare",
-};
-
 const esc = (text) =>
   String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-/** The wording of one finding, in the same two-facts-and-a-caveat voice as the panel. */
-function words(f) {
-  const { subject, period, claimed, observed, verdict } = f;
-  const name = subject.display_name ?? subject.name;
-  const us = f.validation_site === true;
-  const record = us ? "Stack monitors" : "Reported";
-  const parts = [];
-  if (claimed) parts.push(`${record} for ${period.label}: ${tonnes(claimed.value)} t of NOx (${claimed.source}).`);
-  if (observed) {
-    const days = observed.n_days ? `, from ${observed.n_days} clear days` : "";
-    parts.push(
-      `Satellite-based estimate: ${tonnes(observed.value)} t, 95% interval ${tonnes(observed.lo)} to ${tonnes(observed.hi)}${days}.`,
-    );
-    if (us) parts.push("A test site for the method.");
-    else if (verdict) parts.push(`${VERDICT[verdict]}.`);
-    parts.push("An estimate, not a finding of non-compliance.");
-  } else {
-    parts.push("No satellite estimate yet.");
-  }
-  const title = `${name}, ${country(subject.country)}`;
-  const alt = claimed
-    ? `Share card for ${name}: ${record.toLowerCase()} ${tonnes(claimed.value)} t${observed ? `, satellite estimate ${tonnes(observed.value)} t` : ", no satellite estimate yet"}.`
-    : `Share card for ${name}.`;
-  return { title, description: parts.join(" "), alt };
-}
 
 function metaBlock({ title, description, url, image, alt }) {
   const tags = [
@@ -176,22 +132,32 @@ await writeFile(
 // canonical address tells a search engine that they are all copies of it. As <name>.html the host
 // serves them at /<name>, the address the app uses, with no redirect.
 const PAGES = [
-  ["story", "Story", "How a satellite sees the plume of one power station, in five steps over the live globe."],
-  ["leaderboard", "Leaderboard", "Every source checked so far: the reported figure, the satellite-based estimate and the gap with its interval."],
+  ["check", "Check a company", "Look up an industrial site in Europe: the NOx and CO2 it reported to the EU register, and whether a satellite check of its NOx was possible."],
+  ["near", "What's near me", "The large industrial sites around a town in Europe, and the NOx or CO2 each one reported for a year."],
+  ["story", "How it works", "How a satellite sees the plume of one power station, in five steps over the live globe."],
+  ["leaderboard", "Results", "Every site checked so far: the reported figure, the satellite-based estimate and the gap with its interval."],
   ["method", "Method", "How a satellite image becomes an emission estimate, how it is tested and where it falls short."],
+  ["validation", "Validation", "The method tested on US power plants that measure their own stacks: every estimate against the monitors, with what failed."],
   ["data", "Data", "Every number on Orbyt Earth is in a file you can download and check."],
   ["about", "About", homeDescription],
   ["corrections", "Corrections", "What was changed on the site after it was published, and how to report an error."],
+  [
+    "the-plume-that-disappeared",
+    "The plume that disappeared",
+    "A power station on Crete, a satellite estimate that fell through 2025, and what we do not know about why. A 90 second story.",
+    "ph-eu-12a5336d-2024",
+  ],
 ];
-for (const [name, title, description] of PAGES) {
+for (const [name, title, description, card] of PAGES) {
+  const subject = card && payload.findings.find((f) => f.id === card);
   await writeFile(
     path.join(DIST, `${name}.html`),
     patch(shell, {
       title: `${title} | ${SITE_NAME}`,
       description,
       url: `${SITE_URL}/${name}`,
-      image: await cardImage("home"),
-      alt: "Reported on paper. Measured from orbit. A night globe over Europe.",
+      image: await cardImage(card ?? "home"),
+      alt: subject ? words(subject).alt : "Reported on paper. Measured from orbit. A night globe over Europe.",
     }),
   );
 }
@@ -202,7 +168,7 @@ for (const f of payload.findings) {
   const rel = sharePath(f.subject);
   if (slugs.has(rel)) throw new Error(`Two findings share the address ${rel}`);
   slugs.add(rel);
-  const { title, description, alt } = words(f);
+  const { title, description, alt } = shareWords(f);
   const params = new URLSearchParams({ m: "pollution-hunter", f: f.subject.id });
   const html = patch(shell, {
     title: `${title} | ${SITE_NAME}`,

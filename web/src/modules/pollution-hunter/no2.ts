@@ -1,3 +1,5 @@
+import { request } from "../../data/request";
+
 // The global NO2 layer: scale, colour ramp and tile sets (PLAN.md 9.2).
 // The ramp and the scale mirror RAMP, LO_UMOL and HI_UMOL in
 // pipeline/orbyt/modules/pollution_hunter/layers.py, which colours the tiles.
@@ -52,7 +54,7 @@ let layersRequest: Promise<No2Layers> | null = null;
 
 /** The layer manifest. Fetched once, and asked for early so it is there before the map is. */
 export function loadNo2Layers(): Promise<No2Layers> {
-  layersRequest ??= fetch(LAYERS_URL).then((response) => {
+  layersRequest ??= request(LAYERS_URL).then((response) => {
     if (!response.ok) throw new Error(`${LAYERS_URL} answered ${response.status}`);
     return response.json() as Promise<No2Layers>;
   });

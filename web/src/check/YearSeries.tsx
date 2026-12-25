@@ -21,6 +21,8 @@ function niceStep(max: number): number {
   return nice * power;
 }
 
+const HALF_YEAR_PX = 15; // half of a year's label, so the last one is not cut at the edge
+
 const short = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
 /** Axis values: "2,000", "250k", "7.5M". The full number is on the chart and in the table. */
 function axisText(v: number): string {
@@ -99,7 +101,7 @@ export function YearSeries({ gas, series, lastYear, unusual }: Props) {
             </g>
           ))}
           {years.map((year) => (
-            <text key={year} x={x(year)} y={HEIGHT_PX - 6} textAnchor="middle" className="chart-axis">
+            <text key={year} x={Math.min(x(year), width - HALF_YEAR_PX)} y={HEIGHT_PX - 6} textAnchor="middle" className="chart-axis">
               {year}
             </text>
           ))}
