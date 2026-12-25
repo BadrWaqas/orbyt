@@ -28,7 +28,9 @@ export function MethodBody() {
         We also choose sources with care. A source is dropped if a second large source or a big city
         sits close enough to blur the plume, or if a nearby hotspot of NO<sub>2</sub> would be mistaken
         for it. A source that fails only the second-source check is kept as a cluster, compared with
-        the total of everything the register lists inside 20 km, and graded C.
+        the total of a group of register sites, and graded C. The group is chained: a site joins when it
+        lies within 20 km of any site already in it, so the furthest ones can be more than 20 km from
+        the main source.
       </p>
 
       <h2>How a verdict is reached</h2>

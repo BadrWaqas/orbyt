@@ -1,4 +1,5 @@
 import { ERA5_ATTRIBUTION, STANDING_LINE } from "../app/credits";
+import { CHAINED } from "../data/footprint";
 import { countryName, formatOneDecimal, formatRatio, formatTonnes } from "../data/format";
 import { CO2_NOTE, sitePath } from "../data/register";
 import type { RegisterDetail, RegisterSite } from "../data/register";
@@ -212,7 +213,7 @@ function meaning(input: ReportInput): string {
     const n = finding.claimed?.n_facilities ?? 1;
     const reported = finding.claimed
       ? n > 1
-        ? `The ${n} reporting sites within 20 km reported ${tonnes(finding.claimed.value)} of NO{x} for ${finding.period.label}.`
+        ? `The ${n} reporting sites of this group, ${CHAINED}, reported ${tonnes(finding.claimed.value)} of NO{x} for ${finding.period.label}.`
         : `The site reported ${tonnes(finding.claimed.value)} of NO{x} for ${finding.period.label}.`
       : `Nothing was reported for ${finding.period.label}.`;
     const estimate = `The satellite-based estimate for the area is ${tonnes(observed.value)} (95% interval ${formatTonnes(observed.lo)} to ${formatTonnes(observed.hi)}).`;
@@ -287,7 +288,7 @@ export function buildReport(input: ReportInput): ReportModel {
           year: Number(finding.period.label),
           value: observed.value,
           interval: `95% interval ${formatTonnes(observed.lo)} to ${formatTonnes(observed.hi)} t`,
-          basis: `${observed.interval_basis === "sampling" ? "Sampling noise only. " : ""}${observed.n_days ? `${observed.n_days} clear days. ` : ""}Covers everything within 20 km.`,
+          basis: `${observed.interval_basis === "sampling" ? "Sampling noise only. " : ""}${observed.n_days ? `${observed.n_days} clear days. ` : ""}${(finding.claimed?.n_facilities ?? 1) > 1 ? `Covers ${finding.claimed?.n_facilities} sites, ${CHAINED}.` : "Covers everything within 20 km."}`,
           verdict: finding.verdict,
           verdictLabel: finding.verdict ? VERDICT_LABEL[finding.verdict] : null,
           ratio: finding.ratio
@@ -337,7 +338,7 @@ export function buildReport(input: ReportInput): ReportModel {
     ],
     limits: [
       "A year with no value does not mean zero. Sites report a gas only above a set amount, and some reports are missing.",
-      "An estimate comes from clear, windy middays, not the whole year, and includes everything within 20 km. It carries about 40% uncertainty beyond the interval shown.",
+      "An estimate comes from clear, windy middays, not the whole year, and includes other sources close to the site. It carries about 40% uncertainty beyond the interval shown.",
       "This page says nothing about permits or compliance.",
     ],
     sources: [

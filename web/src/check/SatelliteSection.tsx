@@ -1,5 +1,6 @@
 import { PlumeHero } from "../charts/PlumeHero";
 import { useFindingDetail } from "../data/findings";
+import { CHAINED } from "../data/footprint";
 import { formatTonnes } from "../data/format";
 import type { RegisterDetail, RegisterSite } from "../data/register";
 import { sitePath } from "../data/register";
@@ -68,7 +69,7 @@ function Estimate({ finding }: { finding: Finding }) {
           </p>
           <p className="record-source mt-2">
             <Nox />, {period.label}
-            {n > 1 && `, ${n} sites within 20 km`}
+            {n > 1 && `, ${n} sites, ${CHAINED}`}
           </p>
         </div>
         <div>
@@ -121,8 +122,8 @@ function Tried({ finding }: { finding: Finding }) {
       </p>
       {n > 1 && finding.claimed && (
         <p>
-          The check covers everything within 20 km, because a satellite sees nearby sites as one plume. That
-          is {n} register sites, with {formatTonnes(finding.claimed.value)} t of <Nox /> between them.
+          The check covers a group of {n} register sites, {CHAINED}, because a satellite sees nearby sites as
+          one plume. They reported {formatTonnes(finding.claimed.value)} t of <Nox /> between them.
         </p>
       )}
     </>
@@ -143,8 +144,8 @@ function NoCheck({ site, detail }: { site: RegisterSite; detail: RegisterDetail 
         <>
           <p className="check-lead">Counted in the check of a site nearby</p>
           <p>
-            A satellite sees everything within 20 km as one plume, so this site has no estimate of its own. It
-            is one of the sites counted in the check of{" "}
+            A satellite sees nearby sites as one plume, so this site has no estimate of its own. It is one of
+            the sites counted in the check of{" "}
             {detail.part_of && (
               <SiteLink
                 className="page-link"

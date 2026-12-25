@@ -79,6 +79,26 @@ test("a site without an estimate gives its own reason and no number", async () =
   assert.equal((await byId("27eb1b72")).satellite.verdictLabel, "Inconclusive");
 });
 
+test("no cluster is described as lying within 20 km, since its members are chained", async () => {
+  const finding = findings.find((f) => f.subject.id === "ph-eu-27eb1b72");
+  assert.equal(finding.claimed.n_facilities, 4);
+  // No cluster has an estimate today, so one is made up here to read the words around it.
+  const m = buildReport({
+    site: sites.find((s) => s.id === "27eb1b72"),
+    detail: shards.get("27")["27eb1b72"],
+    source,
+    lastYear: Number(period),
+    finding: { ...finding, observed: { value: 1, lo: 1, hi: 1, unit: "t/yr", interval_basis: "sampling", n_days: 50, method: "test" } },
+    findingDetail: null,
+    dataVersion: "2026-12",
+    methodVersion: "ph-emg-1.2",
+    now: new Date(2026, 11, 23, 12),
+  });
+  assert.match(m.meaning, /4 reporting sites of this group, each within 20 km of another in the group/);
+  assert.match(m.satellite.basis, /Covers 4 sites, each within 20 km of another in the group\.$/);
+  assert.doesNotMatch(words(m), /(sites|everything) within 20 km/);
+});
+
 test("the two CO2 figures are never mixed and CO2 always carries its note", async () => {
   const only = await byId("7a33126a");
   assert.equal(only.co2.label, "CO{2} excluding biomass, to air");

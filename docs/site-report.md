@@ -63,7 +63,7 @@ Titles and register text are Source Serif 4, the rest is Mona Sans, as on the si
 
 ## The map
 
-Natural Earth 1:50m, public domain. It is centred on the site, 1,000 km across, and distances from the centre are true. The ring is the 20 km area an estimate covers. Crimea is drawn as part of Ukraine. Other borders are Natural Earth's own, which include Kosovo as a separate shape.
+Natural Earth 1:50m, public domain. It is centred on the site, 1,000 km across, and distances from the centre are true. The ring is 20 km around the site, the area an estimate covers unless the site heads a chained group (METHODS.md 1). Crimea is drawn as part of Ukraine. Other borders are Natural Earth's own, which include Kosovo as a separate shape.
 
 ## Checks
 

@@ -8,7 +8,9 @@ Changes from `ph-emg-1.1`: the wind level (100 m to 500 m) and `u_sys` (0.35 to 
 
 ## 1. What is estimated
 
-The NOx emission of a subject (a facility, or every register facility within 20 km of it), in tonnes per year expressed as NO2 mass, the same convention as the EU register and the US stack monitors. It is a satellite-based estimate from clear, windy middays (about 13:30 local time). It is not the annual total and it says nothing about permits or compliance.
+The NOx emission of a subject (a facility, or a group of register facilities), in tonnes per year expressed as NO2 mass, the same convention as the EU register and the US stack monitors. It is a satellite-based estimate from clear, windy middays (about 13:30 local time). It is not the annual total and it says nothing about permits or compliance.
+
+A group is chained: a facility joins when it lies within 20 km of any facility already in the group, so a member can be more than 20 km from the largest one. In the published data this happens at two of the 15 European subjects, both inconclusive. At Maritsa East 2, two of the four plants are 21.3 and 21.8 km away (5,630 t for the group, 3,599 t inside 20 km). At the Dan F platform, two of the five are 24.6 and 33.1 km away (2,643 t, 2,005 t inside 20 km). The US test sites are grouped the same way: the largest effect is Martin Lake, where one plant 23.7 km away adds about 360 t to 7,000 to 8,300, and at Shawnee two small ones 36 and 39 km away add about 70 t. The label "below reliable detection" of a facility that was not run, and the reasons given on the site pages, use a plain 20 km circle instead.
 
 ## 2. Data
 

@@ -6,6 +6,7 @@ import { EstimateSeriesChart, EstimateSeriesTable, hasEstimates } from "../chart
 import { PlumeHero } from "../charts/PlumeHero";
 import { ReportedSeriesChart, ReportedSeriesTable } from "../charts/ReportedSeries";
 import { useFindingDetail } from "../data/findings";
+import { CHAINED } from "../data/footprint";
 import { BASIS_LABEL, cityName, countryName, formatTonnes } from "../data/format";
 import { sharePath } from "../data/slug.mjs";
 import type { Finding } from "../data/types";
@@ -252,7 +253,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
       <GapCaveat finding={finding} detail={ready} />
       {finding.cluster && <ClusterNote cluster={finding.cluster} />}
       <MethodDrawer finding={finding} />
-      {finding.detection && <DetectionNote detection={finding.detection} />}
+      {finding.detection && <DetectionNote detection={finding.detection} cluster={finding.cluster} />}
 
       {us && detail.status === "ready" && detail.data.id === finding.id && detail.data.validation && (
         <ValidationCheck validation={detail.data.validation} />
@@ -336,7 +337,7 @@ function PanelBody({ finding, lastYear, onClose }: Props & { finding: Finding })
         )}
         <p className="mt-3 text-[12px] leading-4 text-text-3">
           {us
-            ? "Hourly stack measurements summed over the calendar year, for every monitored power plant within 20 km."
+            ? `Hourly stack measurements summed over the calendar year, for the plant and any monitored plants grouped with it, ${CHAINED}.`
             : "The register flags each value as measured, calculated or estimated. The public data files for this release leave that flag out."}
           {rolling &&
             " Each satellite point covers 12 months and sits at their middle, so neighbours share 11 months. A gap means a quality check failed. The band is sampling noise only. Verdicts use calendar years, marked with a dot, the only windows the register can be compared with. The table has every year."}

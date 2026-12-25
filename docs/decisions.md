@@ -425,3 +425,7 @@ Still open: the null test at 500 m (previous entry).
 **The `orbyt` command.** `orbyt/cli.py` runs the existing stages by the names of PLAN.md 2.3. Standard library and not Typer, because every stage already parses its own options.
 
 **Full status.** `docs/plan-status.md`.
+
+## 2026-12-25, Leftovers: wording of chained clusters
+
+A cluster is chained, so "within 20 km" was not true for Maritsa East 2, Dan F, Martin Lake and Shawnee (audit-pipeline.md, finding 2, which only looked at Europe). The panel, the site page, the PDF report, the method page and METHODS.md now say that each member is within 20 km of another in the group. No figure changed. Whether to cut the group at 20 km instead is in `owner-decisions.md`.
