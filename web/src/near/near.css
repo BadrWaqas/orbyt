@@ -629,6 +629,17 @@
   }
 }
 
+/* The two rows of buttons need 351 px side by side, more than a 360 px phone has left. */
+@media (max-width: 375px) {
+  .near-controls {
+    gap: 8px;
+  }
+
+  .near-choice label {
+    padding: 0 10px;
+  }
+}
+
 /* Three towns to start from, before one has been chosen. */
 .near-start {
   margin-top: 28px;

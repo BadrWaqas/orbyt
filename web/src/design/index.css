@@ -42,6 +42,12 @@ body {
   outline-offset: 2px;
 }
 
+/* The whole screen can hold the focus after a change of view. A ring round all of it says nothing. */
+main:focus-visible,
+.home:focus-visible {
+  outline: none;
+}
+
 /* The two voices (PLAN.md 9.1). Serif and paper tone for what was reported. */
 .voice-record {
   font-family: var(--family-record);
@@ -797,6 +803,15 @@ sub {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   fill: var(--text-3);
+}
+
+/* A word on the plume image itself, which is white in the middle. */
+.chart-axis-on-plume {
+  fill: var(--text);
+  stroke: var(--void);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
 .chart-value {

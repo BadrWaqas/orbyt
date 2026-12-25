@@ -1,3 +1,4 @@
+import { focusGlobe } from "../app/focus";
 import { ReportButton } from "../report/ReportButton";
 import { TREND_NOTES } from "../data/siteNotes";
 import { useEffect, useRef, useState } from "react";
@@ -74,8 +75,8 @@ export function FacilityPanel({ finding, lastYear, onClose }: Props) {
     const from = opener.current;
     if (from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
     if (document.activeElement === from) return;
-    // It is gone or hidden by now, like the hero's button: the globe takes the focus.
-    document.querySelector<HTMLElement>(".maplibregl-canvas")?.focus({ preventScroll: true });
+    // It is gone or hidden by now, like the hero's button.
+    focusGlobe();
   }, [closing]);
   useEffect(() => {
     if (!shownId) return;

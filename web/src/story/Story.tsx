@@ -29,7 +29,7 @@ function NumberPair({ finding }: { finding: Finding }) {
   const { claimed, observed, subject, period, ratio } = finding;
   if (!claimed || !observed) return null;
   return (
-    <div className="story-pair" aria-label={`${subject.display_name ?? subject.name}, ${period.label}`}>
+    <div className="story-pair" role="group" aria-label={`${subject.display_name ?? subject.name}, ${period.label}`}>
       <p className="story-pair-name">
         {subject.display_name ?? subject.name}, {period.label}
       </p>

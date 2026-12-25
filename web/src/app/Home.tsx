@@ -197,6 +197,7 @@ export function Home({ shown, layout, example, onEnter, onOpen, onTour, failure 
       className="home"
       data-kind={layout.kind}
       aria-label="Home"
+      tabIndex={-1}
       aria-hidden={!shown}
       inert={!shown}
       style={css({ "--home-title-top": `${Math.round(layout.titleTop)}px` })}
