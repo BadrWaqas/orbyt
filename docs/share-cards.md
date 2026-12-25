@@ -78,7 +78,7 @@ longer tells the story, there is no such picture and the page falls back to the 
 - The latest reported NOx and total CO2, each with its own year. "Last reported for 2007" when the site has
   newer figures for the other gas. A missing figure says "Not reported". A reported zero of NOx says so.
 - Under every CO2 figure: "Reported by the site. Orbyt does not check CO2 by satellite."
-- "May be a slip in the register" where the register export marks the latest value as unusual: 9 sites, 10
+- "May be a slip in the register" where the register export marks the latest value as unusual: 17 sites, 18
   figures. The link text says that it may be real or a slip.
 - The satellite result only for the 15 sites that have one: 2 with an estimate and its interval, 13
   inconclusive with no number. Where a check covers several sites together, it says how many. The other
@@ -104,10 +104,5 @@ Inspector.
 
 ## Known limits
 
-- **Values that look too low are not flagged.** The rule for unusual values only looks for high ones. Five
-  latest CO2 figures are close to a thousandth of the median the site reported before, which looks like
-  thousand tonnes filed as tonnes: Elkem Ísland (362 t against 346,500), Alcoa Fjarðaál (507 against 517,500),
-  CEMEX Czech Republic (537 against 559,000), Lovochemie (192 against 232,000) and Molta (2 against 2,037).
-  The page and the picture show them as filed. The rule is in the pipeline and was not changed here.
 - The maps are Natural Earth at 1:50m, so small islands and the coast on the `/near` picture are coarse.
 - `CARD_VERSION` in `make-share-pages.mjs` still has to be raised by hand when the committed pictures change.

@@ -320,7 +320,7 @@ function Reported({ gas, detail }: { gas: "nox" | "co2"; detail: RegisterDetail 
       {latest && (
         <div className="site-chart">
           <YearSeries gas={gas === "nox" ? "NOx" : "CO2"} series={series} lastYear={LAST_YEAR} unusual={unusual} />
-          {unusual.length > 0 && <Unusual years={unusual} count={series.length} />}
+          {unusual.length > 0 && <Unusual years={unusual} series={series} />}
         </div>
       )}
       {excl && (
@@ -333,14 +333,24 @@ function Reported({ gas, detail }: { gas: "nox" | "co2"; detail: RegisterDetail 
   );
 }
 
-function Unusual({ years, count }: { years: readonly number[]; count: number }) {
-  const which = years.join(" and ");
-  const [figure, is] = years.length === 1 ? ["figure", "is"] : ["figures", "are"];
+/** The pipeline marks a year as too high or too low (register/config.yaml). Which one it is shows
+    against the middle of the site's other years. */
+function Unusual({ years, series }: { years: readonly number[]; series: RegisterDetail["nox"] }) {
+  const value = new Map(series);
+  const low = years.filter((year) => {
+    const others = series.filter(([y]) => y !== year).map(([, v]) => v).sort((x, y) => x - y);
+    return others.length >= 3 && (value.get(year) ?? 0) < others[Math.floor(others.length / 2)];
+  });
+  const high = years.filter((year) => !low.includes(year));
+  const said = (list: readonly number[]) =>
+    `The ${list.length === 1 ? "figure" : "figures"} for ${list.join(" and ")} ${list.length === 1 ? "is" : "are"}`;
   return (
     <p className="site-unusual">
-      {count > 3
-        ? `The ${figure} for ${which} ${is} more than ten times what this site usually reports.`
-        : `The ${figure} for ${which} ${is} among the highest 1% in its sector, and there are too few other years to compare ${years.length === 1 ? "it" : "them"} with.`}{" "}
+      {low.length > 0 && `${said(low)} less than a hundredth of what this site usually reports. `}
+      {high.length > 0 &&
+        (series.length > 3
+          ? `${said(high)} more than ten times what this site usually reports. `
+          : `${said(high)} among the highest 1% in its sector, and there are too few other years to compare ${high.length === 1 ? "it" : "them"} with. `)}
       This may be real or a slip in the register. We show what was filed.
     </p>
   );

@@ -110,11 +110,16 @@ def test_unusual_values_are_marked_and_not_changed(built):
 
 
 def test_unusual_years_rules():
-    cfg = {"jump_factor": 10, "min_other_years": 3}
+    cfg = {"jump_factor": 10, "drop_factor": 100, "min_other_years": 3}
     steady = [[2020, 100], [2021, 110], [2022, 90], [2023, 1100]]
     assert export.unusual_years(steady, 1e9, cfg, 2022) == [2023]
     assert export.unusual_years(steady, 1e9, cfg, 2024) == []
     # Too few years to compare: only a value above the sector's top is marked.
+    # Thousand tonnes entered as tonnes is marked. A zero and a halving are not.
+    usual = [[2019, 216020], [2020, 209732], [2021, 236857]]
+    assert export.unusual_years([*usual, [2022, 191.734]], 1e9, cfg, 2022) == [2022]
+    assert export.unusual_years([*usual, [2022, 0]], 1e9, cfg, 2022) == []
+    assert export.unusual_years([*usual, [2022, 100000]], 1e9, cfg, 2022) == []
     assert export.unusual_years([[2023, 500]], 400, cfg, 2022) == [2023]
     assert export.unusual_years([[2023, 300]], 400, cfg, 2022) == []
 
