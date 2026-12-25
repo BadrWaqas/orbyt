@@ -25,13 +25,19 @@ function outlineDiameterPx(zoom: number, latitudeDeg: number, heightPx: number):
 
 export function followGlobe(map: maplibregl.Map): () => void {
   let last = "";
+  let drawnOn: HTMLDivElement | null = null;
+  // Asking the page for a size in every frame makes it work out its layout in every frame.
+  const box = map.getContainer();
+  let { clientWidth: width, clientHeight: height } = box;
+  const measure = () => {
+    ({ clientWidth: width, clientHeight: height } = box);
+  };
   const follow = () => {
     const el = limb.current;
     if (!el) return;
-    const box = map.getContainer();
     const centre = map.getCenter();
-    const diameter = outlineDiameterPx(map.getZoom(), centre.lat, box.clientHeight);
-    const share = diameter / Math.max(box.clientWidth, box.clientHeight);
+    const diameter = outlineDiameterPx(map.getZoom(), centre.lat, height);
+    const share = diameter / Math.max(width, height);
     const opacity = Math.min(1, Math.max(0, (FADE_TO - share) / (FADE_TO - FADE_FROM)));
     // A tilted camera sees the Earth's edge somewhere else, so the light goes with the tilt too.
     const shown = opacity * Math.max(0, 1 - map.getPitch() / 20);
@@ -40,13 +46,19 @@ export function followGlobe(map: maplibregl.Map): () => void {
       shown === 0
         ? "hidden"
         : `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) scale(${(diameter / LIMB_BASE_PX).toFixed(4)})`;
-    if (next === last && next === "hidden") return;
-    last = next;
+    const look = `${next} ${shown.toFixed(3)}`;
+    if (look === last && drawnOn === el) return; // the slow turn moves neither
+    last = look;
+    drawnOn = el;
     el.style.visibility = shown === 0 ? "hidden" : "visible";
     if (shown === 0) return;
     el.style.transform = next;
     el.style.opacity = shown.toFixed(3);
   };
   map.on("render", follow);
-  return () => map.off("render", follow);
+  map.on("resize", measure);
+  return () => {
+    map.off("render", follow);
+    map.off("resize", measure);
+  };
 }
